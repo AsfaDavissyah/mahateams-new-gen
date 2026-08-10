@@ -391,7 +391,7 @@ export async function loginAndAttendWithQrAction(
           dayOfWeek,
         },
       },
-      select: { isWorkday: true },
+      select: { isWorkday: true, isOptional: true },
     }),
     prisma.calendarEvent.findFirst({
       where: {
@@ -507,11 +507,11 @@ export async function loginAndAttendWithQrAction(
 
   // C. Jika hari ini adalah Hari Libur Nasional / Cuti Bersama atau Libur Mingguan (dan tidak ada jadwal WFO khusus / Hari Pengganti)
   const isHardHoliday = holiday?.type === "NATIONAL_HOLIDAY" || holiday?.type === "COMPANY_LEAVE";
-  const isOptionalMondayWfo = dayOfWeek === 1 && !isHardHoliday && personalSchedule?.workMode !== "WFH";
+  const isOptionalWorkday = (weeklyRule?.isOptional || (dayOfWeek === 1 && !weeklyRule)) && !isHardHoliday && personalSchedule?.workMode !== "WFH";
   const isWeekendOrHoliday =
     ((holiday && !replacementWorkday) ||
       (weeklyRule?.isWorkday === false && personalSchedule?.workMode !== "WFO" && !replacementWorkday)) &&
-    !isOptionalMondayWfo;
+    !isOptionalWorkday;
   if (isWeekendOrHoliday) {
     return completeQrAuthentication({
       success: true,

@@ -889,11 +889,7 @@ export function AdminDashboardClient({
                                 )}>
                                   {schedule.workMode}
                                 </span>
-                              ) : isSundayOrMonday ? null : (
-                                <span className="rounded px-1 py-0.5 text-[8px] font-medium border bg-zinc-100 dark:bg-zinc-900 text-zinc-655 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800">
-                                  WFO
-                                </span>
-                              )}
+                              ) : null}
                             </div>
                           </div>
 
@@ -908,7 +904,7 @@ export function AdminDashboardClient({
                                     : h.type === "COMPANY_LEAVE"
                                     ? "bg-orange-50 dark:bg-orange-950/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-900"
                                     : "bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
-                                )}
+                                  )}
                                 title={h.title}
                               >
                                 {h.title}
@@ -919,23 +915,15 @@ export function AdminDashboardClient({
                               <div className="text-[8px] font-bold px-1 py-0.5 rounded border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400 text-center select-none font-semibold">
                                 Holiday
                               </div>
-                            ) : attendanceRecord ? (
-                              <p className="truncate text-[8px] text-zinc-500 font-medium italic">
-                                Mode: {attendanceRecord.workMode}
-                              </p>
                             ) : schedule?.note ? (
                               <p className="truncate text-[8px] text-zinc-400 font-medium" title={schedule.note}>
                                 {schedule.note}
                               </p>
                             ) : hasReplacement ? (
                               <p className="truncate text-[8px] text-zinc-500 font-semibold" title="Replacement Workday">
-                                Replacement (WFO)
+                                Replacement Day
                               </p>
-                            ) : isSundayOrMonday ? null : (
-                              <p className="truncate text-[8px] text-zinc-300 dark:text-zinc-600 font-medium">
-                                Default WFO
-                              </p>
-                            )}
+                            ) : null}
                           </div>
                         </div>
                       );

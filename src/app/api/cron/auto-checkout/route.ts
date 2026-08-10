@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
+import { isExtraWorkday } from "@/lib/workday-balance";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
       id: true,
       ownerStudioId: true,
       userId: true,
+      extraWorkdayBalanceApplied: true,
     },
   });
 
@@ -43,21 +45,36 @@ export async function GET(request: Request) {
     const autoCheckOutTime = new Date(`${todayKey}T00:00:00.000Z`);
     autoCheckOutTime.setUTCHours(h - 7, m, 0, 0); // Convert Jakarta time to UTC
 
-    await prisma.attendanceRecord.update({
-      where: { id: record.id },
-      data: {
-        checkOutAt: autoCheckOutTime,
-        updatedAt: new Date(),
-      },
-    });
+    const extraWorkday = await isExtraWorkday(todayDate, record.ownerStudioId);
+    const applyExtra = extraWorkday && !record.extraWorkdayBalanceApplied;
 
-    // Create a notification for the member
-    await prisma.notification.create({
-      data: {
-        userId: record.userId,
-        title: "Auto Check-out",
-        message: `The system detected that you did not check out today. You have been automatically checked out at ${checkoutTime} WIB.`,
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.attendanceRecord.update({
+        where: { id: record.id },
+        data: {
+          checkOutAt: autoCheckOutTime,
+          ...(applyExtra && { extraWorkdayBalanceApplied: true }),
+          updatedAt: new Date(),
+        },
+      });
+
+      if (applyExtra) {
+        await tx.user.update({
+          where: { id: record.userId },
+          data: { workDayBalance: { increment: 1 } },
+        });
+      }
+
+      // Create a notification for the member
+      await tx.notification.create({
+        data: {
+          userId: record.userId,
+          title: "Auto Check-out",
+          message: `The system detected that you did not check out today. You have been automatically checked out at ${checkoutTime} WIB.${
+            extraWorkday ? " Your workday balance has been credited (+1) for working on an optional/extra workday." : ""
+          }`,
+        },
+      });
     });
 
     checkOutCount++;

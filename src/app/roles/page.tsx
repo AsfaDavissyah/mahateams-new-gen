@@ -154,8 +154,15 @@ async function getRoleData(actor: Awaited<ReturnType<typeof requireAnyRole>>) {
   };
 }
 
-export default async function RolesPage() {
-  const currentUser = await requireAnyRole(["SUPER_ADMIN", "ADMIN"]);
+export default async function RolesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string }>;
+}) {
+  const [currentUser, params] = await Promise.all([
+    requireAnyRole(["SUPER_ADMIN", "ADMIN"]),
+    searchParams,
+  ]);
   const data = await getRoleData(currentUser);
   const canEditRoles = currentUser.role === "SUPER_ADMIN";
 
@@ -176,6 +183,7 @@ export default async function RolesPage() {
         users={data.users as unknown as Parameters<typeof RolesClient>[0]["users"]}
         studios={data.studios}
         mentors={data.mentors}
+        initialSearch={params?.search ?? ""}
       />
     </DashboardShell>
   );

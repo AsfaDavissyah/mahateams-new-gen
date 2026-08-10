@@ -76,7 +76,7 @@ export default async function MemberSchedulesPage() {
           </CardHeader>
           <CardContent>
             <Badge variant={todaySchedule?.workMode === "WFH" ? "secondary" : "outline"}>
-              {todaySchedule?.workMode ?? "Default WFO"}
+              {todaySchedule?.workMode ?? "WFO"}
             </Badge>
             {todaySchedule?.note ? (
               <p className="mt-2 text-sm text-zinc-500">{todaySchedule.note.replace("WFH diatur oleh Super Admin", "WFH set by Super Admin")}</p>

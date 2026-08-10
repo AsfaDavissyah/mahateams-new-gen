@@ -30,7 +30,7 @@ export async function materializeDailyAlpha(now = new Date()) {
         weeklyWorkRules: {
           where: { dayOfWeek },
           take: 1,
-          select: { isWorkday: true },
+          select: { isWorkday: true, isOptional: true },
         },
         calendarEvents: {
           where: {
@@ -74,9 +74,9 @@ export async function materializeDailyAlpha(now = new Date()) {
       continue;
     }
 
-    const isDefaultWorkday =
-      studio.weeklyWorkRules[0]?.isWorkday ?? false;
-    const scheduleFilter = isDefaultWorkday
+    const rule = studio.weeklyWorkRules[0];
+    const isMandatoryWorkday = Boolean(rule?.isWorkday && !rule?.isOptional);
+    const scheduleFilter = isMandatoryWorkday
       ? {
           personalSchedules: {
             none: { workDate: attendanceDate, workMode: "WFH" as const },

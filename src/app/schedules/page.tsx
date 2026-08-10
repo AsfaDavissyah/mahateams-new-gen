@@ -176,8 +176,21 @@ async function getScheduleData({
       ])
     : [[], 0, [], []];
 
-  const targetStudioId = selectedUser?.defaultStudioId ?? (filterStudioId !== "all" ? filterStudioId : null);
-  let offDaysOfWeek = [0, 1]; // Default: Sunday (0) and Monday (1)
+  let targetStudioId = (filterStudioId && filterStudioId !== "all" ? filterStudioId : null) ?? selectedUser?.defaultStudioId;
+  if (!targetStudioId && !isSuperAdmin) {
+    targetStudioId = actor.defaultStudioId ?? null;
+  }
+  if (!targetStudioId) {
+    const firstStudio = await prisma.studio.findFirst({
+      where: { isActive: true },
+      select: { id: true },
+      orderBy: { name: "asc" },
+    });
+    targetStudioId = firstStudio?.id ?? null;
+  }
+
+  let offDaysOfWeek: number[] = [];
+  let optionalDaysOfWeek: number[] = [];
   if (targetStudioId) {
     const weeklyRules = await prisma.weeklyWorkRule.findMany({
       where: { studioId: targetStudioId },
@@ -185,7 +198,10 @@ async function getScheduleData({
     });
     if (weeklyRules.length > 0) {
       offDaysOfWeek = weeklyRules
-        .filter((r) => !r.isWorkday || r.isOptional)
+        .filter((r) => !r.isWorkday)
+        .map((r) => (r.dayOfWeek === 7 ? 0 : r.dayOfWeek));
+      optionalDaysOfWeek = weeklyRules
+        .filter((r) => r.isWorkday && r.isOptional)
         .map((r) => (r.dayOfWeek === 7 ? 0 : r.dayOfWeek));
     }
   }
@@ -198,6 +214,7 @@ async function getScheduleData({
     calendarEvents,
     attendanceRecords,
     offDaysOfWeek,
+    optionalDaysOfWeek,
   };
 }
 
@@ -356,7 +373,7 @@ export default async function WorkSchedulesPage({
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center gap-2">
               <CalendarDays className="size-4 text-zinc-700" />
-              Default WFO
+              Required WFO
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -412,18 +429,27 @@ export default async function WorkSchedulesPage({
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-7 overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800 bg-card">
-            {dayLabels.map((label) => {
-              const isOffColumn = label === "Mon" || label === "Sun";
+            {dayLabels.map((label, idx) => {
+              const jsDayOfWeek = (idx + 1) % 7;
+              const isOffColumn = data.offDaysOfWeek.includes(jsDayOfWeek);
+              const isOptionalColumn = data.optionalDaysOfWeek.includes(jsDayOfWeek);
               return (
                 <div
                   key={label}
                   className={`border-b border-zinc-200 dark:border-zinc-800 px-2 py-2 text-center text-xs font-semibold ${
                     isOffColumn
-                      ? "bg-zinc-100/70 text-zinc-500 dark:bg-zinc-900/80 dark:text-zinc-500"
+                      ? "bg-zinc-100/90 text-zinc-400 dark:bg-zinc-900/90 dark:text-zinc-500"
+                      : isOptionalColumn
+                      ? "bg-sky-50/70 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300"
                       : "bg-zinc-50 text-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-300"
                   }`}
                 >
-                  {label}
+                  <div className="flex items-center justify-center gap-1">
+                    <span>{label}</span>
+                    {isOptionalColumn && (
+                      <span className="text-[9px] font-medium text-sky-600 dark:text-sky-400">(Opt)</span>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -441,9 +467,10 @@ export default async function WorkSchedulesPage({
               const isPastDay = day.dateKey < todayKey;
 
               const dayOfWeek = day.date.getDay();
-              const offDays = data.offDaysOfWeek ?? [0, 1];
-              const isSundayOrMonday = dayOfWeek === 0 || dayOfWeek === 1;
-              const isStudioOffDay = isSundayOrMonday || offDays.includes(dayOfWeek) || (dayOfWeek === 0 && offDays.includes(7));
+              const offDays = data.offDaysOfWeek;
+              const optionalDays = data.optionalDaysOfWeek;
+              const isStudioOffDay = offDays.includes(dayOfWeek);
+              const isOptionalDay = optionalDays.includes(dayOfWeek);
 
               const dayHolidays = holidayMap.get(day.dateKey) ?? [];
               const hasHoliday = dayHolidays.some(h => 
@@ -453,13 +480,23 @@ export default async function WorkSchedulesPage({
               );
               const hasReplacement = dayHolidays.some(h => h.type === "REPLACEMENT_WORKDAY");
               const isRealHoliday = hasHoliday && !hasReplacement;
+              const isDisabledLook = isStudioOffDay || isRealHoliday || isOptionalDay;
+
+              const isAttended = Boolean(
+                attendance &&
+                (attendance.status === "PRESENT" ||
+                  attendance.status === "ON_TIME" ||
+                  attendance.status === "LATE")
+              );
 
               return (
                 <div
                   key={day.dateKey}
                   className={`min-h-32 border-b border-r border-zinc-100 dark:border-zinc-800 p-2 flex flex-col justify-between transition-colors ${
-                    isStudioOffDay
-                      ? "bg-zinc-50/70 dark:bg-zinc-900/30"
+                    isRealHoliday || isStudioOffDay
+                      ? "bg-zinc-100/75 dark:bg-zinc-900/75 opacity-90"
+                      : isOptionalDay
+                      ? "bg-sky-50/25 dark:bg-sky-950/20 opacity-95"
                       : "bg-transparent"
                   }`}
                 >
@@ -468,20 +505,24 @@ export default async function WorkSchedulesPage({
                       <span
                         className={
                           isToday
-                            ? "flex size-7 items-center justify-center rounded-full bg-zinc-950 dark:bg-zinc-100 text-sm font-semibold text-white dark:text-zinc-950"
+                            ? "flex size-7 items-center justify-center rounded-full bg-zinc-950 dark:bg-zinc-100 text-sm font-semibold text-white dark:text-zinc-950 shadow-xs"
+                            : isDisabledLook && !isAttended
+                            ? isOptionalDay
+                              ? "text-sm font-semibold text-sky-800/60 dark:text-sky-300/60 select-none"
+                              : "text-sm font-semibold text-zinc-400 dark:text-zinc-600 select-none"
                             : "text-sm font-semibold text-zinc-900 dark:text-zinc-100"
                         }
                       >
                         {day.dayNumber}
                       </span>
-                      {isRealHoliday ? (
+                      {isRealHoliday && !isAttended ? (
                         <Badge
                           variant="secondary"
                           className="bg-red-100 dark:bg-red-950/40 text-red-800 dark:text-red-300 border-red-200 dark:border-red-900 font-semibold"
                         >
                           Holiday
                         </Badge>
-                      ) : isPastDay && attendance ? (
+                      ) : attendance ? (
                         attendance.status === "PRESENT" || attendance.status === "ON_TIME" ? (
                           <Badge variant="secondary" className="bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900 font-semibold">
                             ON TIME
@@ -522,42 +563,25 @@ export default async function WorkSchedulesPage({
                         >
                           WFH
                         </Badge>
-                      ) : isStudioOffDay ? null : (
-                        <Badge
-                          variant="secondary"
-                          className="bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800"
-                        >
-                          WFO
-                        </Badge>
-                      )}
+                      ) : null}
                     </div>
 
-                    <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                      {isRealHoliday ? (
-                        "Holiday"
-                      ) : isPastDay && attendance ? (
-                        `Status: ${attendance.status}`
-                      ) : isWfh ? (
-                        (schedule?.note ?? "WFH from monthly schedule").replace("WFH diatur oleh Super Admin", "WFH set by Super Admin")
-                      ) : hasReplacement ? (
-                        "Replacement Day (WFO)"
-                      ) : isStudioOffDay ? null : (
-                        "Default WFO"
-                      )}
-                    </p>
-
-                    {/* ── Holiday badges ── */}
-                    {dayHolidays.map((ev, i) => (
-                      <div
-                        key={i}
-                        className={`mt-1 truncate rounded px-1.5 py-0.5 text-[10px] font-semibold leading-tight ${
-                          EVENT_COLORS[ev.type] ?? "bg-zinc-100 text-zinc-600"
-                        }`}
-                        title={ev.title}
-                      >
-                        {ev.title}
+                    {/* ── Calendar Event badges only ── */}
+                    {dayHolidays.length > 0 && (
+                      <div className="mt-2 flex flex-col gap-1">
+                        {dayHolidays.map((ev, i) => (
+                          <div
+                            key={i}
+                            className={`truncate rounded px-1.5 py-0.5 text-[10px] font-semibold leading-tight ${
+                              EVENT_COLORS[ev.type] ?? "bg-zinc-100 text-zinc-600"
+                            }`}
+                            title={ev.title}
+                          >
+                            {ev.title}
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
                   </div>
 
                   {!isRealHoliday && !isStudioOffDay && !isPastDay && canManage && data.selectedUser ? (

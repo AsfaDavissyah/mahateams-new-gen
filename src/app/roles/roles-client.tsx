@@ -33,6 +33,7 @@ import { createUserAction, updateUserAction, resetUserPinAction } from "./action
 import { getMood } from "@/lib/moods";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { AttendanceDetailDialog, type DetailRecord } from "@/app/laporan-presensi/attendance-detail-dialog";
 
 type UserWithRelations = {
@@ -111,16 +112,26 @@ function workDayBalanceClass(balance: number) {
   return "border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-300";
 }
 
+function getInternDaysRemaining(endDate: Date | string): number {
+  const today = new Date();
+  const todayUTC = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const end = new Date(endDate);
+  const endUTC = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+  return Math.round((endUTC - todayUTC) / (1000 * 60 * 60 * 24));
+}
+
 export function RolesClient({
   currentUser,
   users,
   studios,
   mentors,
+  initialSearch = "",
 }: {
   currentUser: { id: string; role: string; defaultStudioId: string | null };
   users: UserWithRelations[];
   studios: Array<{ id: string; name: string }>;
   mentors: Array<{ id: string; name: string }>;
+  initialSearch?: string;
 }) {
   const isSuperAdmin = currentUser.role === "SUPER_ADMIN";
   const canShowActions = isSuperAdmin || currentUser.role === "ADMIN";
@@ -131,7 +142,7 @@ export function RolesClient({
   const [viewOpen, setViewOpen] = useState(false);
   const [viewUser, setViewUser] = useState<UserWithRelations | null>(null);
   const [page, setPage] = useState(1);
-  const pageSize = 10;
+  const pageSize = 20;
 
   const handleOpenView = (user: UserWithRelations) => {
     setViewUser(user);
@@ -142,7 +153,7 @@ export function RolesClient({
   const [editMemberStatus, setEditMemberStatus] = useState("TEAM");
   const [editAccountStatus, setEditAccountStatus] = useState("ACTIVE");
   const [editAnnualLeave, setEditAnnualLeave] = useState(12);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [resetPinLoading, setResetPinLoading] = useState(false);
 
   async function handleResetPin() {
@@ -168,8 +179,16 @@ export function RolesClient({
     "ALL" | "TEAM" | "INTERN"
   >("ALL");
   const [statusFilter, setStatusFilter] = useState<
-    "ACTIVE" | "INACTIVE" | "ARCHIVED"
+    "ACTIVE" | "INACTIVE" | "ARCHIVED" | "ENDING_SOON"
   >("ACTIVE");
+
+  const endingSoonCount = useMemo(() => {
+    return users.filter((u) => {
+      if (u.memberStatus !== "INTERN" || !u.internProfile || u.accountStatus !== "ACTIVE") return false;
+      const diff = getInternDaysRemaining(u.internProfile.endDate);
+      return diff <= 7;
+    }).length;
+  }, [users]);
 
   const [addMentorId, setAddMentorId] = useState("");
   const [editMentorId, setEditMentorId] = useState("");
@@ -199,13 +218,16 @@ export function RolesClient({
     setEditOpen(true);
   };
 
-
-
   const filteredUsers = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
     const filtered = users.filter((user) => {
-      const matchesStatus = user.accountStatus === statusFilter;
+      const matchesStatus =
+        statusFilter === "ENDING_SOON"
+          ? user.memberStatus === "INTERN" &&
+            user.accountStatus === "ACTIVE" &&
+            Boolean(user.internProfile && getInternDaysRemaining(user.internProfile.endDate) <= 7)
+          : user.accountStatus === statusFilter;
       const activePlacement = user.placements?.[0];
       const currentStudioId = activePlacement ? activePlacement.studioId : user.defaultStudioId;
       const matchesStudio = isSuperAdmin
@@ -522,8 +544,43 @@ export function RolesClient({
                 </button>
               )}
             </div>
-            <div className="flex gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-0.5 shadow-sm">
-              {(["ACTIVE", "INACTIVE", "ARCHIVED"] as const).map((status) => (
+            <div className="flex gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-0.5 shadow-sm flex-wrap">
+              <Button
+                type="button"
+                size="sm"
+                variant={statusFilter === "ACTIVE" ? "default" : "ghost"}
+                className="h-7 px-3 text-xs"
+                onClick={() => {
+                  setStatusFilter("ACTIVE");
+                  setPage(1);
+                }}
+              >
+                Active
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={statusFilter === "ENDING_SOON" ? "default" : "ghost"}
+                className={cn(
+                  "h-7 px-2.5 text-xs flex items-center gap-1.5",
+                  statusFilter === "ENDING_SOON" ? "" : endingSoonCount > 0 ? "text-indigo-700 dark:text-indigo-300 font-semibold" : ""
+                )}
+                onClick={() => {
+                  setStatusFilter("ENDING_SOON");
+                  setPage(1);
+                }}
+              >
+                <span>Ending Soon</span>
+                {endingSoonCount > 0 && (
+                  <span className={cn(
+                    "text-[10px] px-1.5 py-0.2 rounded-full font-bold",
+                    statusFilter === "ENDING_SOON" ? "bg-white/20 text-white" : "bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200"
+                  )}>
+                    {endingSoonCount}
+                  </span>
+                )}
+              </Button>
+              {(["INACTIVE", "ARCHIVED"] as const).map((status) => (
                 <Button
                   key={status}
                   type="button"
@@ -607,7 +664,41 @@ export function RolesClient({
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col gap-1 items-start">
-                          <Badge variant="secondary">{user.memberStatus}</Badge>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <Badge variant="secondary">{user.memberStatus}</Badge>
+                            {user.memberStatus === "INTERN" && user.accountStatus === "ACTIVE" && user.internProfile && (() => {
+                              const diff = getInternDaysRemaining(user.internProfile.endDate);
+                              if (diff < -3) {
+                                return (
+                                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 bg-rose-100 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200 border-rose-300 dark:border-rose-700 animate-pulse">
+                                    Overdue ({Math.abs(diff)}d past)
+                                  </Badge>
+                                );
+                              }
+                              if (diff < 0) {
+                                return (
+                                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200 dark:border-rose-800 animate-pulse">
+                                    Grace Period ({Math.min(3, Math.abs(diff))}/3)
+                                  </Badge>
+                                );
+                              }
+                              if (diff === 0) {
+                                return (
+                                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-800">
+                                    Ends Today
+                                  </Badge>
+                                );
+                              }
+                              if (diff <= 7) {
+                                return (
+                                  <Badge variant="outline" className="text-[9px] px-1.5 py-0 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800">
+                                    {diff}d left
+                                  </Badge>
+                                );
+                              }
+                              return null;
+                            })()}
+                          </div>
                           {user.memberStatus === "INTERN" && user.internProfile && (
                             <span className="text-[10px] text-zinc-500">
                               {user.internProfile.program} - {user.internProfile.institution}
@@ -1031,7 +1122,43 @@ export function RolesClient({
 
               {editMemberStatus === "INTERN" && (
                 <div className="rounded-lg border border-dashed border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 p-3 grid gap-2.5 mt-1">
-                  <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">Intern Profile</div>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300">Intern Profile</div>
+                    {selectedUser.internProfile && (() => {
+                      if (selectedUser.accountStatus !== "ACTIVE") {
+                        return (
+                          <div className="px-2 py-0.5 rounded text-[10px] font-semibold border bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700">
+                            Inactive Account ({selectedUser.accountStatus === "ARCHIVED" ? "Archived" : "Deactivated"})
+                          </div>
+                        );
+                      }
+                      const diff = getInternDaysRemaining(selectedUser.internProfile.endDate);
+                      return (
+                        <div className={cn(
+                          "px-2 py-0.5 rounded text-[10px] font-semibold border flex items-center gap-1",
+                          diff < -3
+                            ? "bg-rose-100 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200 border-rose-300 dark:border-rose-700 animate-pulse"
+                            : diff < 0
+                            ? "bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800 animate-pulse"
+                            : diff === 0
+                            ? "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                            : diff <= 7
+                            ? "bg-indigo-100 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800"
+                            : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700"
+                        )}>
+                          <span>
+                            {diff < -3
+                              ? `Overdue (${Math.abs(diff)} Days Past)`
+                              : diff < 0
+                              ? `Grace Period (Day ${Math.min(3, Math.abs(diff))}/3)`
+                              : diff === 0
+                              ? "Ends Today"
+                              : `${diff} Days Left`}
+                          </span>
+                        </div>
+                      );
+                    })()}
+                  </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div className="flex flex-col gap-1">
                       <label className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">Program *</label>

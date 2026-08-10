@@ -9,9 +9,20 @@ export default async function ArchivedAccountsPage() {
   const currentUser = await requireRole("SUPER_ADMIN");
 
   const archivedUsers = await prisma.user.findMany({
-    where: { accountStatus: "ARCHIVED" },
+    where: {
+      accountStatus: {
+        in: ["INACTIVE", "ARCHIVED"],
+      },
+    },
     include: {
       defaultStudio: { select: { name: true } },
+      internProfile: {
+        select: {
+          program: true,
+          institution: true,
+          endDate: true,
+        },
+      },
     },
     orderBy: { updatedAt: "desc" },
   });
@@ -21,8 +32,8 @@ export default async function ArchivedAccountsPage() {
       user={currentUser}
       currentPath="/super-admin/archived-accounts"
       badge="Super Admin"
-      title="Archived Accounts Management"
-      description="List of deactivated archived accounts. You can restore their accounts back to active status if needed."
+      title="Inactive & Archived Accounts"
+      description="Manage deactivated, completed intern, and archived accounts. You can restore any account back to active status."
     >
       <ArchivedAccountsClient initialUsers={archivedUsers} />
     </DashboardShell>

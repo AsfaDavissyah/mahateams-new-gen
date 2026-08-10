@@ -190,7 +190,7 @@ export async function submitWfoAttendanceAction(formData: FormData) {
             dayOfWeek,
           },
         },
-        select: { isWorkday: true },
+        select: { isWorkday: true, isOptional: true },
       }),
       prisma.calendarEvent.findFirst({
         where: {
@@ -245,11 +245,11 @@ export async function submitWfoAttendanceAction(formData: FormData) {
   const locationValidationStatus = "INSIDE_RADIUS";
 
   const isHardHoliday = holiday?.type === "NATIONAL_HOLIDAY" || holiday?.type === "COMPANY_LEAVE";
-  const isOptionalMondayWfo = dayOfWeek === 1 && !isHardHoliday && personalSchedule?.workMode !== "WFH";
+  const isOptionalWorkday = (weeklyRule?.isOptional || (dayOfWeek === 1 && !weeklyRule)) && !isHardHoliday && personalSchedule?.workMode !== "WFH";
   const isWeekendOrHoliday =
     ((holiday && !replacementWorkday) ||
       (weeklyRule?.isWorkday === false && personalSchedule?.workMode !== "WFO" && !replacementWorkday)) &&
-    !isOptionalMondayWfo;
+    !isOptionalWorkday;
 
   // WFO override WFH: Block WFO scan if scheduled for WFH or already checked in WFH
   if (personalSchedule?.workMode === "WFH" || (existingRecord?.workMode === "WFH" && existingRecord.checkInAt)) {

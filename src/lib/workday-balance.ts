@@ -43,7 +43,8 @@ export async function isExtraWorkday(attendanceDate: Date, studioId: string): Pr
   if (weeklyRules.length > 0) {
     const dayRule = weeklyRules.find((r) => r.dayOfWeek === jsDay);
     if (dayRule) {
-      return !dayRule.isWorkday;
+      // Non-working day (off day) or optional workday counts as extra workday when attended
+      return !dayRule.isWorkday || dayRule.isOptional;
     }
   }
 
