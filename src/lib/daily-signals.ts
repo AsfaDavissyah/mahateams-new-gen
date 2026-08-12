@@ -32,10 +32,27 @@ export type EventSignal = {
   studioName?: string | null;
 };
 
+export type InternExpiringSignal = {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  program: string;
+  institution: string;
+  endDate: Date;
+  daysRemaining: number;
+  isGracePeriod: boolean;
+  isOverdue: boolean;
+  defaultStudioName: string | null;
+  defaultStudioId: string | null;
+  mentorName: string | null;
+};
+
 export type DailySignals = {
   birthdays: BirthdaySignal[];
   moodSummary: MoodSignalSummary;
   events: EventSignal[];
+  internExpirations: InternExpiringSignal[];
 };
 
 export async function getTodayBirthdaySignals(user: UserContext): Promise<BirthdaySignal[]> {
@@ -180,16 +197,105 @@ export async function getTodayEventSignals(user: UserContext): Promise<EventSign
   }));
 }
 
+export async function getTodayInternSignals(user: UserContext): Promise<InternExpiringSignal[]> {
+  const todayKey = getJakartaDateKey(new Date());
+  const todayDate = dateOnlyFromKey(todayKey);
+  const targetStudioId = user.activeStudioId ?? user.defaultStudioId;
+
+  // Window: from today - 3 days (grace period) to today + 7 days (upcoming expiration)
+  const pastCutoff = new Date(todayDate);
+  pastCutoff.setUTCDate(pastCutoff.getUTCDate() - 3);
+
+  const futureCutoff = new Date(todayDate);
+  futureCutoff.setUTCDate(futureCutoff.getUTCDate() + 7);
+
+  const whereClause: Prisma.UserWhereInput = {
+    accountStatus: "ACTIVE",
+    memberStatus: "INTERN",
+    internProfile: {
+      endDate: {
+        lte: futureCutoff,
+      },
+    },
+  };
+
+  if (user.role === "MEMBER") {
+    whereClause.id = user.id;
+  } else if (user.role !== "SUPER_ADMIN" && targetStudioId) {
+    whereClause.OR = [
+      { defaultStudioId: targetStudioId },
+      { placements: { some: { studioId: targetStudioId, status: "ACTIVE" as const } } },
+    ];
+  }
+
+  const interns = await prisma.user.findMany({
+    where: whereClause,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      defaultStudioId: true,
+      defaultStudio: { select: { name: true } },
+      internProfile: {
+        select: {
+          id: true,
+          program: true,
+          institution: true,
+          endDate: true,
+          mentor: { select: { name: true } },
+        },
+      },
+    },
+    orderBy: {
+      internProfile: {
+        endDate: "asc",
+      },
+    },
+  });
+
+  return interns
+    .filter((u) => u.internProfile !== null)
+    .map((u) => {
+      const profile = u.internProfile!;
+      const end = new Date(profile.endDate);
+      const endUTC = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+      const todayUTC = Date.UTC(todayDate.getUTCFullYear(), todayDate.getUTCMonth(), todayDate.getUTCDate());
+      const daysRemaining = Math.round((endUTC - todayUTC) / (1000 * 60 * 60 * 24));
+      const isGracePeriod = daysRemaining < 0 && daysRemaining >= -3;
+      const isOverdue = daysRemaining < -3;
+
+      return {
+        id: profile.id,
+        userId: u.id,
+        name: u.name,
+        email: u.email,
+        program: profile.program,
+        institution: profile.institution,
+        endDate: profile.endDate,
+        daysRemaining,
+        isGracePeriod,
+        isOverdue,
+        defaultStudioName: u.defaultStudio?.name ?? null,
+        defaultStudioId: u.defaultStudioId ?? null,
+        mentorName: profile.mentor?.name ?? null,
+      };
+    })
+    .sort((a, b) => a.daysRemaining - b.daysRemaining);
+}
+
 export async function getDailySignals(user: UserContext): Promise<DailySignals> {
-  const [birthdays, moodSummary, events] = await Promise.all([
+  const [birthdays, moodSummary, events, internExpirations] = await Promise.all([
     getTodayBirthdaySignals(user),
     getTodayMoodSignals(user),
     getTodayEventSignals(user),
+    getTodayInternSignals(user),
   ]);
 
   return {
     birthdays,
     moodSummary,
     events,
+    internExpirations,
   };
 }
+

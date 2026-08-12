@@ -284,8 +284,8 @@ export function CalendarPresetsDatePicker({
           </div>
         </div>
       </PopoverTrigger>
-      <PopoverContent align="start" className="p-0 overflow-hidden w-full z-50">
-        <div className="flex flex-col sm:flex-row border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 rounded-xl shadow-2xl w-full">
+      <PopoverContent align="start" className="p-0 overflow-hidden w-auto z-50">
+        <div className="flex flex-col sm:flex-row border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 rounded-xl shadow-2xl w-auto">
           {/* Preset Sidebar - Only Today and Tomorrow */}
           <div className="flex flex-col justify-between gap-3 p-3 border-b sm:border-b-0 sm:border-r border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/30 shrink-0 min-w-[130px] sm:w-[140px]">
             <div className="flex flex-col gap-3">

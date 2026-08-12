@@ -127,7 +127,7 @@ export default async function TeamMoodPage() {
       description="See how your colleagues are feeling today based on daily attendance records."
     >
       <div className="space-y-6">
-        <DailySignalsBanner signals={dailySignals} currentUserId={currentUser.id} />
+        <DailySignalsBanner signals={dailySignals} currentUserId={currentUser.id} userRole={currentUser.role} />
         {/* Mood Stats Overview Bar */}
         <Card className="shadow-none border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
           <CardHeader className="pb-3">

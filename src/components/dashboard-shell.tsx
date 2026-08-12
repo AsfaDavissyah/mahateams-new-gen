@@ -6,6 +6,7 @@ import { NotificationBellClient } from "@/app/notifications/notification-bell-cl
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BackgroundCustomizerDropdown } from "@/components/background-customizer-dropdown";
 import { DashboardInset } from "@/components/dashboard-inset";
+import { DashboardHeader } from "@/components/dashboard-header";
 import { DashboardShellWrapper } from "@/components/dashboard-shell-wrapper";
 import {
   SidebarTrigger,
@@ -111,7 +112,7 @@ export async function DashboardShell({
       <AppSidebar user={user} />
       <DashboardInset>
         {/* Navbar */}
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-zinc-300 dark:border-zinc-700/80 bg-white/60 dark:bg-zinc-950/60 backdrop-blur-md px-4 sticky top-0 z-10 transition-colors">
+        <DashboardHeader>
           <div className="flex items-center gap-2">
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4 self-center bg-zinc-200 dark:bg-zinc-800" />
@@ -154,7 +155,7 @@ export async function DashboardShell({
               initialUnreadCount={unreadCount}
             />
           </div>
-        </header>
+        </DashboardHeader>
 
         {/* Main Content Area */}
         <div className="flex-1 min-w-0 w-full max-w-full p-4 sm:p-6 lg:p-8">

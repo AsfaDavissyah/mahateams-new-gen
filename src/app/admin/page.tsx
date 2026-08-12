@@ -476,7 +476,7 @@ export default async function AdminDashboardPage({
         </>
       )}
 
-      <DailySignalsBanner signals={data.dailySignals} currentUserId={currentUser.id} />
+      <DailySignalsBanner signals={data.dailySignals} currentUserId={currentUser.id} userRole={currentUser.role} />
 
       <AdminDashboardClient
         currentUser={currentUser}

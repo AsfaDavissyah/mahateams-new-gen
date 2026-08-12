@@ -38,7 +38,7 @@ export function Popover({
 
   return (
     <PopoverContext.Provider value={{ open, setOpen, triggerRef }}>
-      <div className={cn("relative w-full text-left", className)}>{children}</div>
+      <div className={cn("relative text-left w-full", className)}>{children}</div>
     </PopoverContext.Provider>
   );
 }
@@ -90,20 +90,22 @@ export function PopoverTrigger({
 export function PopoverContent({
   className,
   align = "start",
+  sideOffset = 6,
   children,
+  style,
   ...props
 }: {
   className?: string;
   align?: "start" | "end" | "center";
+  sideOffset?: number;
   children: React.ReactNode;
 } & React.HTMLAttributes<HTMLDivElement>) {
   const context = React.useContext(PopoverContext);
   const ref = React.useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = React.useState(false);
-  const [coords, setCoords] = React.useState<{ top: number; left: number; width: number }>({
+  const [coords, setCoords] = React.useState<{ top: number; left: number }>({
     top: 0,
     left: 0,
-    width: 0,
   });
 
   React.useEffect(() => {
@@ -111,15 +113,39 @@ export function PopoverContent({
   }, []);
 
   const updatePosition = React.useCallback(() => {
-    if (context?.triggerRef.current) {
-      const rect = context.triggerRef.current.getBoundingClientRect();
-      setCoords({
-        top: rect.bottom + window.scrollY + 6,
-        left: rect.left + window.scrollX,
-        width: rect.width,
-      });
+    if (!context?.triggerRef.current) return;
+    const triggerRect = context.triggerRef.current.getBoundingClientRect();
+    const popoverEl = ref.current;
+    const popoverWidth = popoverEl ? popoverEl.offsetWidth : 320;
+    const popoverHeight = popoverEl ? popoverEl.offsetHeight : 300;
+
+    let top = triggerRect.bottom + window.scrollY + sideOffset;
+    if (
+      triggerRect.bottom + popoverHeight + sideOffset > window.innerHeight &&
+      triggerRect.top > popoverHeight
+    ) {
+      top = triggerRect.top + window.scrollY - popoverHeight - sideOffset;
     }
-  }, [context?.triggerRef]);
+
+    let left = triggerRect.left + window.scrollX;
+    if (align === "end") {
+      left = triggerRect.right + window.scrollX - popoverWidth;
+    } else if (align === "center") {
+      left = triggerRect.left + window.scrollX + triggerRect.width / 2 - popoverWidth / 2;
+    }
+
+    // Viewport boundaries clamp
+    const maxLeft = window.innerWidth + window.scrollX - popoverWidth - 12;
+    const minLeft = window.scrollX + 12;
+    left = Math.max(minLeft, Math.min(left, maxLeft));
+
+    setCoords({ top, left });
+  }, [context?.triggerRef, align, sideOffset]);
+
+  React.useLayoutEffect(() => {
+    if (!context?.open) return;
+    updatePosition();
+  }, [context?.open, updatePosition]);
 
   React.useEffect(() => {
     if (!context?.open) return;
@@ -164,7 +190,7 @@ export function PopoverContent({
         position: "absolute",
         top: `${coords.top}px`,
         left: `${coords.left}px`,
-        width: `${coords.width}px`,
+        ...style,
       }}
       className={cn(
         "z-[9999] rounded-xl bg-popover text-popover-foreground shadow-2xl ring-1 ring-zinc-200 dark:ring-zinc-800 outline-none animate-in fade-in-0 zoom-in-95 duration-150",

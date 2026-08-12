@@ -96,7 +96,8 @@ export function BackgroundCustomizerDropdown() {
 
       <PopoverContent
         align="end"
-        className="w-80 p-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-xl rounded-xl"
+        sideOffset={8}
+        className="w-80 max-h-[85vh] overflow-y-auto p-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-2xl rounded-xl"
       >
         <div className="space-y-4">
           {/* Header */}

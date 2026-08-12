@@ -131,7 +131,7 @@ async function getMemberDashboardData(userId: string, selectedMonthKey?: string)
 
   const dailySignals = userObj
     ? await getDailySignals({ id: userId, role: userObj.role, defaultStudioId: userObj.defaultStudioId, activeStudioId })
-    : { birthdays: [], moodSummary: { totalCheckedIn: 0, sharedMoodCount: 0, mostCommonMood: null }, events: [] };
+    : { birthdays: [], moodSummary: { totalCheckedIn: 0, sharedMoodCount: 0, mostCommonMood: null }, events: [], internExpirations: [] };
 
   const [
     groups,
@@ -558,7 +558,7 @@ export default async function MemberDashboardPage({
         </>
       )}
 
-      <DailySignalsBanner signals={data.dailySignals} currentUserId={currentUser.id} />
+      <DailySignalsBanner signals={data.dailySignals} currentUserId={currentUser.id} userRole={currentUser.role} />
 
       <ActiveAnnouncementsClient announcements={data.announcements} />
 
@@ -905,11 +905,7 @@ export default async function MemberDashboardPage({
                             <span className="rounded px-1 py-0.5 text-[8px] font-medium border bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-900">
                               WFH
                             </span>
-                          ) : isSundayOrMonday ? null : (
-                            <span className="rounded px-1 py-0.5 text-[8px] font-medium border bg-zinc-100 dark:bg-zinc-900 text-zinc-655 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800">
-                              WFO
-                            </span>
-                          )}
+                          ) : null}
                         </div>
                       </div>
                       <div className="mt-1 flex flex-col gap-1">
@@ -933,23 +929,15 @@ export default async function MemberDashboardPage({
                           <p className="truncate text-[8px] text-zinc-400 font-medium">
                             Holiday
                           </p>
-                        ) : attendanceRecord ? (
-                          <p className="truncate text-[8px] text-zinc-500 font-medium italic">
-                            Mode: {attendanceRecord.workMode}
-                          </p>
                         ) : schedule?.note ? (
                           <p className="truncate text-[8px] text-zinc-400 font-medium" title={schedule.note}>
                             {schedule.note}
                           </p>
                         ) : hasReplacement ? (
                           <p className="truncate text-[8px] text-zinc-500 font-semibold" title="Replacement Workday">
-                            Replacement (WFO)
+                            Replacement Day
                           </p>
-                        ) : isSundayOrMonday ? null : (
-                          <p className="truncate text-[8px] text-zinc-300 dark:text-zinc-600 font-medium">
-                            Default WFO
-                          </p>
-                        )}
+                        ) : null}
                       </div>
                     </div>
                   );
@@ -1049,22 +1037,48 @@ export default async function MemberDashboardPage({
               </div>
 
               {/* Progress Bar */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-zinc-500">Internship Period</span>
-                  <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-                    {Math.max(0, Math.ceil((new Date(data.internProfile.endDate).getTime() - today.getTime()) / (1000 * 60 * 60 * 24)))} Days Left
-                  </span>
-                </div>
-                {(() => {
-                  const start = new Date(data.internProfile.startDate).getTime();
-                  const end = new Date(data.internProfile.endDate).getTime();
-                  const todayTime = today.getTime();
-                  const totalDays = Math.max(1, end - start);
-                  const passedDays = Math.max(0, todayTime - start);
-                  const percent = Math.min(100, Math.round((passedDays / totalDays) * 100));
+              {(() => {
+                const start = new Date(data.internProfile.startDate);
+                const end = new Date(data.internProfile.endDate);
+                const startUTC = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
+                const endUTC = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+                const todayKey = getJakartaDateKey(new Date());
+                const todayObj = dateOnlyFromKey(todayKey);
+                const todayUTC = Date.UTC(todayObj.getUTCFullYear(), todayObj.getUTCMonth(), todayObj.getUTCDate());
 
-                  return (
+                const daysRemaining = Math.round((endUTC - todayUTC) / (1000 * 60 * 60 * 24));
+                const totalDays = Math.max(1, Math.round((endUTC - startUTC) / (1000 * 60 * 60 * 24)));
+                const passedDays = Math.max(0, Math.min(totalDays, Math.round((todayUTC - startUTC) / (1000 * 60 * 60 * 24))));
+                const percent = Math.min(100, Math.max(0, Math.round((passedDays / totalDays) * 100)));
+
+                const isOverdue = daysRemaining < -3;
+                const isGracePeriod = daysRemaining < 0 && daysRemaining >= -3;
+                const isEndingToday = daysRemaining === 0;
+
+                const daysLabel = isOverdue
+                  ? `Overdue (${Math.abs(daysRemaining)}d past)`
+                  : isGracePeriod
+                  ? `Grace Period Day ${Math.min(3, Math.abs(daysRemaining))}/3`
+                  : isEndingToday
+                  ? `Ends Today`
+                  : `${daysRemaining} Day${daysRemaining > 1 ? "s" : ""} Left`;
+
+                return (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-zinc-500">Internship Period</span>
+                      <span className={cn(
+                        "font-semibold",
+                        isOverdue || isGracePeriod
+                          ? "text-rose-600 dark:text-rose-400"
+                          : isEndingToday
+                          ? "text-amber-600 dark:text-amber-400"
+                          : "text-zinc-700 dark:text-zinc-300"
+                      )}>
+                        {daysLabel}
+                      </span>
+                    </div>
+
                     <div className="space-y-1">
                       <div className="h-2 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                         <div
@@ -1073,14 +1087,14 @@ export default async function MemberDashboardPage({
                         />
                       </div>
                       <div className="flex justify-between text-[9px] text-zinc-400">
-                        <span>{new Date(data.internProfile.startDate).toLocaleDateString("en-US", { day: "numeric", month: "short" })}</span>
+                        <span>{start.toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
                         <span className="font-bold text-zinc-600 dark:text-zinc-400">{percent}% completed</span>
-                        <span>{new Date(data.internProfile.endDate).toLocaleDateString("en-US", { day: "numeric", month: "short" })}</span>
+                        <span>{end.toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
                       </div>
                     </div>
-                  );
-                })()}
-              </div>
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
         ) : null}

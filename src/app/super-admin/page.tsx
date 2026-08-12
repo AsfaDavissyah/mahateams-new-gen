@@ -422,7 +422,7 @@ export default async function SuperAdminDashboardPage({
         </>
       )}
 
-      <DailySignalsBanner signals={data.dailySignals} currentUserId={currentUser.id} />
+      <DailySignalsBanner signals={data.dailySignals} currentUserId={currentUser.id} userRole={currentUser.role} />
 
       {/* High-Contrast Super Admin Action Alert Banner */}
       {data.pendingRequests > 0 && (
