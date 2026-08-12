@@ -103,9 +103,10 @@ export function PopoverContent({
   const context = React.useContext(PopoverContext);
   const ref = React.useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = React.useState(false);
-  const [coords, setCoords] = React.useState<{ top: number; left: number }>({
+  const [coords, setCoords] = React.useState<{ top: number; left: number; triggerWidth: number }>({
     top: 0,
     left: 0,
+    triggerWidth: 0,
   });
 
   React.useEffect(() => {
@@ -116,8 +117,8 @@ export function PopoverContent({
     if (!context?.triggerRef.current) return;
     const triggerRect = context.triggerRef.current.getBoundingClientRect();
     const popoverEl = ref.current;
-    const popoverWidth = popoverEl ? popoverEl.offsetWidth : 320;
-    const popoverHeight = popoverEl ? popoverEl.offsetHeight : 300;
+    const popoverWidth = popoverEl?.offsetWidth || triggerRect.width || 320;
+    const popoverHeight = popoverEl?.offsetHeight || 300;
 
     let top = triggerRect.bottom + window.scrollY + sideOffset;
     if (
@@ -135,16 +136,23 @@ export function PopoverContent({
     }
 
     // Viewport boundaries clamp
-    const maxLeft = window.innerWidth + window.scrollX - popoverWidth - 12;
+    const maxLeft = Math.max(12 + window.scrollX, window.innerWidth + window.scrollX - popoverWidth - 12);
     const minLeft = window.scrollX + 12;
-    left = Math.max(minLeft, Math.min(left, maxLeft));
+    if (left + popoverWidth > window.innerWidth + window.scrollX - 12) {
+      left = maxLeft;
+    }
+    if (left < minLeft) {
+      left = minLeft;
+    }
 
-    setCoords({ top, left });
+    setCoords({ top, left, triggerWidth: triggerRect.width });
   }, [context?.triggerRef, align, sideOffset]);
 
   React.useLayoutEffect(() => {
     if (!context?.open) return;
     updatePosition();
+    const raf = requestAnimationFrame(updatePosition);
+    return () => cancelAnimationFrame(raf);
   }, [context?.open, updatePosition]);
 
   React.useEffect(() => {
@@ -190,8 +198,9 @@ export function PopoverContent({
         position: "absolute",
         top: `${coords.top}px`,
         left: `${coords.left}px`,
+        "--trigger-width": coords.triggerWidth > 0 ? `${coords.triggerWidth}px` : "auto",
         ...style,
-      }}
+      } as React.CSSProperties}
       className={cn(
         "z-[9999] rounded-xl bg-popover text-popover-foreground shadow-2xl ring-1 ring-zinc-200 dark:ring-zinc-800 outline-none animate-in fade-in-0 zoom-in-95 duration-150",
         className

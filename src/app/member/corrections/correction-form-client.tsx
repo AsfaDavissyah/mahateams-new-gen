@@ -15,6 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { CorrectionRecordPicker } from "./correction-record-picker";
 
 type RecordItem = {
   id: string;
@@ -166,21 +167,14 @@ export function CorrectionFormClient({
             </Link>
           </>
         ) : (
-          <select
-            id="record-select"
-            name="recordId"
-            value={selectedRecordId}
-            onChange={(event) => setSelectedRecordId(event.target.value)}
-            className="h-9 w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 px-3 text-sm outline-none focus:border-zinc-950 dark:focus:border-zinc-300 focus:ring-1 focus:ring-zinc-950 dark:focus:ring-zinc-300"
-            required
-          >
-            <option value="">-- Select Date --</option>
-            {recentRecords.map((r) => (
-              <option key={r.id} value={r.id}>
-                {formatDate(r.attendanceDate)} ({statusLabel[r.status] ?? r.status})
-              </option>
-            ))}
-          </select>
+          <CorrectionRecordPicker
+            recentRecords={recentRecords}
+            selectedRecordId={selectedRecordId}
+            onSelectRecord={setSelectedRecordId}
+            statusLabel={statusLabel}
+            statusColor={statusColor}
+            maxCorrectionDays={maxCorrectionDays}
+          />
         )}
       </div>
 
