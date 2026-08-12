@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   format,
   parseISO,
@@ -25,18 +24,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Search,
-  RotateCcw,
   Printer,
-  ArrowRight,
-  MapPin,
-  Smile,
-  AlertCircle,
   FileEdit,
   Building2,
-  Home,
+  MapPin,
+  AlertCircle,
   CheckCircle2,
-  Clock,
-  X,
+  Loader2,
+  Calendar as CalendarIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -56,10 +51,15 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { getMood } from "@/lib/moods";
+import { fetchMonthlyAttendanceAction } from "./actions";
 
 export type AttendanceRecordItem = {
   id: string;
@@ -88,7 +88,7 @@ export type AttendanceRecordItem = {
   }>;
 };
 
-type MonthlyStats = {
+export type MonthlyStats = {
   total: number;
   onTime: number;
   late: number;
@@ -171,6 +171,11 @@ const statusBadgeStyle: Record<string, { badgeClass: string; dotClass: string }>
   },
 };
 
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
 function formatDate(date: Date | string) {
   return new Intl.DateTimeFormat("en-US", {
     weekday: "short",
@@ -207,25 +212,52 @@ function getIsoDateKey(date: Date | string) {
 }
 
 export function RiwayatPresensiClient({
-  records,
-  stats,
-  selectedMonthKey,
-  monthLabel,
+  records: initialRecords,
+  stats: initialStats,
+  selectedMonthKey: initialMonthKey,
+  monthLabel: initialMonthLabel,
   maxCorrectionDays = 14,
   userName,
 }: Props) {
-  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [selectedMonthKey, setSelectedMonthKey] = useState(initialMonthKey);
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  // Client-side cache to enable instant 0ms switching between previously loaded months
+  const [dataCache, setDataCache] = useState<
+    Record<string, { records: AttendanceRecordItem[]; stats: MonthlyStats; monthLabel: string }>
+  >({
+    [initialMonthKey]: {
+      records: initialRecords,
+      stats: initialStats,
+      monthLabel: initialMonthLabel,
+    },
+  });
+
+  const activeData = dataCache[selectedMonthKey] ?? {
+    records: initialRecords,
+    stats: initialStats,
+    monthLabel: initialMonthLabel,
+  };
+
+  const records = activeData.records;
+  const stats = activeData.stats;
+  const monthLabel = activeData.monthLabel;
+
   const [viewMode, setViewMode] = useState<"table" | "calendar">("table");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [selectedRecord, setSelectedRecord] = useState<AttendanceRecordItem | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Month navigation calculation
+  // Current active date
   const currentMonthDate = useMemo(() => {
     const [year, month] = selectedMonthKey.split("-").map(Number);
     return new Date(Date.UTC(year, month - 1, 1));
   }, [selectedMonthKey]);
+
+  // Year for month picker popup
+  const [pickerYear, setPickerYear] = useState<number>(currentMonthDate.getUTCFullYear());
 
   const prevMonthKey = useMemo(() => {
     const prev = subMonths(currentMonthDate, 1);
@@ -237,8 +269,27 @@ export function RiwayatPresensiClient({
     return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`;
   }, [currentMonthDate]);
 
-  const handleNavigateMonth = (monthKey: string) => {
-    router.push(`/member/presensi/riwayat?month=${monthKey}`);
+  // Smooth client-side month switch without URL navigation/page reload
+  const handleSwitchMonth = (targetMonthKey: string) => {
+    if (targetMonthKey === selectedMonthKey) return;
+
+    if (dataCache[targetMonthKey]) {
+      setSelectedMonthKey(targetMonthKey);
+      return;
+    }
+
+    startTransition(async () => {
+      try {
+        const result = await fetchMonthlyAttendanceAction(targetMonthKey);
+        setDataCache((prev) => ({
+          ...prev,
+          [targetMonthKey]: result,
+        }));
+        setSelectedMonthKey(targetMonthKey);
+      } catch (err) {
+        console.error("Failed to fetch monthly records:", err);
+      }
+    });
   };
 
   // Map records by ISO date key for quick calendar lookup
@@ -324,7 +375,7 @@ export function RiwayatPresensiClient({
     : null;
 
   return (
-    <div className="space-y-6 w-full max-w-full">
+    <div className={cn("space-y-6 w-full max-w-full transition-opacity duration-200", isPending && "opacity-60")}>
       {/* 1. Sleek Bento KPI Strip */}
       <section className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-900/40 p-1 shadow-xs backdrop-blur-sm">
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200/60 dark:divide-zinc-800/60">
@@ -335,8 +386,10 @@ export function RiwayatPresensiClient({
               <CalendarCheck2 className="size-4 text-blue-600 dark:text-blue-400" />
             </div>
             <div className="mt-3">
-              <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">
-                {stats.total} <span className="text-sm font-normal text-zinc-500">Days</span>
+              <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-baseline gap-1.5">
+                <span>{stats.total}</span>
+                <span className="text-sm font-normal text-zinc-500">Days</span>
+                {isPending && <Loader2 className="size-3.5 animate-spin text-zinc-400 ml-1" />}
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                 {stats.wfh} WFH • {stats.total - stats.wfh} WFO
@@ -398,28 +451,95 @@ export function RiwayatPresensiClient({
         </div>
       </section>
 
-      {/* 2. Controls Bar: Month Navigator, View Mode Switcher, and Export */}
+      {/* 2. Controls Bar: Month Navigator with Popover Picker, View Switcher, and Export */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        {/* Month Switcher */}
+        {/* Smooth Month Switcher with Popover Grid */}
         <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xs">
           <Button
             variant="ghost"
             size="icon-sm"
-            onClick={() => handleNavigateMonth(prevMonthKey)}
+            disabled={isPending}
+            onClick={() => handleSwitchMonth(prevMonthKey)}
             className="size-8 rounded-lg cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800"
             title="Previous Month"
           >
             <ChevronLeft className="size-4" />
           </Button>
 
-          <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 px-2 min-w-[140px] text-center">
-            {monthLabel}
-          </span>
+          {/* Month Popover Picker */}
+          <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className="flex items-center justify-center gap-1.5 px-3 py-1 text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 min-w-[140px] rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer"
+              >
+                <CalendarIcon className="size-3.5 text-zinc-400" />
+                <span>{monthLabel}</span>
+                {isPending && <Loader2 className="size-3 animate-spin text-zinc-400 ml-0.5" />}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="center" sideOffset={6} className="w-64 p-3 z-50">
+              <div className="flex flex-col gap-3">
+                {/* Year Header */}
+                <div className="flex items-center justify-between">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => setPickerYear((y) => y - 1)}
+                    className="size-7 rounded-md cursor-pointer"
+                  >
+                    <ChevronLeft className="size-3.5" />
+                  </Button>
+                  <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                    {pickerYear}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => setPickerYear((y) => y + 1)}
+                    className="size-7 rounded-md cursor-pointer"
+                  >
+                    <ChevronRight className="size-3.5" />
+                  </Button>
+                </div>
+
+                <Separator />
+
+                {/* 12 Months Grid */}
+                <div className="grid grid-cols-3 gap-1.5">
+                  {MONTH_NAMES.map((mName, idx) => {
+                    const mKey = `${pickerYear}-${String(idx + 1).padStart(2, "0")}`;
+                    const isCurrentSelected = selectedMonthKey === mKey;
+
+                    return (
+                      <button
+                        key={mName}
+                        type="button"
+                        onClick={() => {
+                          handleSwitchMonth(mKey);
+                          setPickerOpen(false);
+                        }}
+                        className={cn(
+                          "px-2 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer text-center",
+                          isCurrentSelected
+                            ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+                            : "hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                        )}
+                      >
+                        {mName.slice(0, 3)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
 
           <Button
             variant="ghost"
             size="icon-sm"
-            onClick={() => handleNavigateMonth(nextMonthKey)}
+            disabled={isPending}
+            onClick={() => handleSwitchMonth(nextMonthKey)}
             className="size-8 rounded-lg cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800"
             title="Next Month"
           >
