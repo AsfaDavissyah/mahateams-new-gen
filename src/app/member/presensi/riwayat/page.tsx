@@ -1,22 +1,8 @@
-import {
-  CalendarCheck2,
-  CheckCheck,
-  Clock3,
-  LogOut,
-  History,
-} from "lucide-react";
-import { RiwayatPresensiTableClient } from "./riwayat-presensi-table-client";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getMaxCorrectionDays } from "@/lib/default-help-rules";
+import { RiwayatPresensiClient } from "./riwayat-presensi-table-client";
 
 export const dynamic = "force-dynamic";
 
@@ -35,22 +21,37 @@ function getJakartaYearMonth(date = new Date()) {
   };
 }
 
-function getMonthRange() {
-  const { year, month } = getJakartaYearMonth();
-  const monthStart = new Date(Date.UTC(year, month - 1, 1));
-  const nextMonthStart = new Date(Date.UTC(year, month, 1));
+export default async function PersonalAttendanceHistoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string }>;
+}) {
+  const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
+  const maxCorrectionDays = await getMaxCorrectionDays();
+  const params = await searchParams;
 
-  return { monthStart, nextMonthStart };
-}
+  const currentJakartaYM = getJakartaYearMonth();
+  let selectedYear = currentJakartaYM.year;
+  let selectedMonth = currentJakartaYM.month;
 
-async function getPersonalAttendanceHistory(userId: string) {
-  const { monthStart, nextMonthStart } = getMonthRange();
+  if (params.month && /^\d{4}-\d{2}$/.test(params.month)) {
+    const [y, m] = params.month.split("-").map(Number);
+    if (y >= 2020 && y <= 2035 && m >= 1 && m <= 12) {
+      selectedYear = y;
+      selectedMonth = m;
+    }
+  }
+
+  const selectedMonthKey = `${selectedYear}-${String(selectedMonth).padStart(2, "0")}`;
+  const monthStart = new Date(Date.UTC(selectedYear, selectedMonth - 1, 1));
+  const nextMonthStart = new Date(Date.UTC(selectedYear, selectedMonth, 1));
+
   const monthFilter = {
-    userId,
+    userId: currentUser.id,
     attendanceDate: { gte: monthStart, lt: nextMonthStart },
   };
 
-  const [total, onTime, late, completed, records] = await Promise.all([
+  const [total, onTime, late, wfh, alpha, leave, lateSum, records] = await Promise.all([
     prisma.attendanceRecord.count({ where: monthFilter }),
     prisma.attendanceRecord.count({
       where: { ...monthFilter, status: { in: ["PRESENT", "ON_TIME", "DISPENSATION"] } },
@@ -59,11 +60,23 @@ async function getPersonalAttendanceHistory(userId: string) {
       where: { ...monthFilter, status: "LATE" },
     }),
     prisma.attendanceRecord.count({
-      where: { ...monthFilter, checkOutAt: { not: null } },
+      where: {
+        ...monthFilter,
+        OR: [{ status: "WFH" }, { workMode: "WFH" }],
+      },
+    }),
+    prisma.attendanceRecord.count({
+      where: { ...monthFilter, status: "ALPHA" },
+    }),
+    prisma.attendanceRecord.count({
+      where: { ...monthFilter, status: { in: ["SICK", "PERMISSION", "LEAVE"] } },
+    }),
+    prisma.attendanceRecord.aggregate({
+      where: monthFilter,
+      _sum: { lateMinutes: true, earlyCheckoutMinutes: true },
     }),
     prisma.attendanceRecord.findMany({
-      take: 60,
-      where: { userId },
+      where: monthFilter,
       orderBy: [{ attendanceDate: "desc" }, { createdAt: "desc" }],
       select: {
         id: true,
@@ -74,100 +87,65 @@ async function getPersonalAttendanceHistory(userId: string) {
         checkOutAt: true,
         lateMinutes: true,
         earlyCheckoutMinutes: true,
-        ownerStudio: { select: { name: true } },
-        locationStudio: { select: { name: true } },
+        mood: true,
+        moodNote: true,
+        wfhPlan: true,
+        wfhReport: true,
+        isManualCorrection: true,
+        extraWorkdayBalanceApplied: true,
+        locationValidationStatus: true,
+        distanceMeters: true,
+        ownerStudio: { select: { id: true, name: true } },
+        locationStudio: { select: { id: true, name: true } },
+        corrections: {
+          select: {
+            id: true,
+            status: true,
+            newStatus: true,
+            createdAt: true,
+          },
+        },
       },
     }),
   ]);
 
-  return { total, onTime, late, completed, records, monthStart };
-}
+  const onTimeRate = total > 0 ? Math.round((onTime / total) * 100) : 100;
+  const totalLateMinutes = lateSum._sum.lateMinutes ?? 0;
+  const totalEarlyMinutes = lateSum._sum.earlyCheckoutMinutes ?? 0;
 
-export default async function PersonalAttendanceHistoryPage() {
-  const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
-  const [data, maxCorrectionDays] = await Promise.all([
-    getPersonalAttendanceHistory(currentUser.id),
-    getMaxCorrectionDays(),
-  ]);
-  const monthName = new Intl.DateTimeFormat("en-US", {
+  const monthLabel = new Intl.DateTimeFormat("en-US", {
     month: "long",
+    year: "numeric",
     timeZone: "UTC",
-  }).format(data.monthStart);
-  const metrics = [
-    {
-      label: `Attendance ${monthName}`,
-      value: data.total,
-      icon: CalendarCheck2,
-      color: "text-blue-700 dark:text-blue-400",
-    },
-    {
-      label: "On Time",
-      value: data.onTime,
-      icon: CheckCheck,
-      color: "text-emerald-700 dark:text-emerald-400",
-    },
-    {
-      label: "Late",
-      value: data.late,
-      icon: Clock3,
-      color: "text-orange-700 dark:text-orange-400",
-    },
-    {
-      label: "Check-out Completed",
-      value: data.completed,
-      icon: LogOut,
-      color: "text-violet-700 dark:text-violet-400",
-    },
-  ];
+  }).format(monthStart);
 
   return (
     <DashboardShell
       user={currentUser}
       currentPath="/member/presensi/riwayat"
       badge="Personal History"
-      title="My Attendance History"
-      description={`Attendance logs for ${currentUser.name}.`}
+      title="Attendance History"
+      description={`Monthly attendance logs and presence insights for ${currentUser.name}.`}
     >
-      <div className="space-y-6">
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {metrics.map((metric) => {
-            const Icon = metric.icon;
-
-            return (
-              <Card key={metric.label}>
-                <CardHeader className="pb-2">
-                  <CardDescription className="flex items-center gap-2">
-                    <Icon className={`size-4 ${metric.color}`} />
-                    {metric.label}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className={`text-3xl font-semibold ${metric.color}`}>
-                    {metric.value.toLocaleString("en-US")}
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </section>
-
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-                <History className="size-5 text-blue-700 dark:text-blue-400" />
-                Attendance Records
-              </CardTitle>
-              <CardDescription>
-                Up to 60 recent attendance records, including WFO and WFH.
-              </CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <RiwayatPresensiTableClient records={data.records} maxCorrectionDays={maxCorrectionDays} />
-          </CardContent>
-        </Card>
-      </div>
+      <RiwayatPresensiClient
+        records={records}
+        stats={{
+          total,
+          onTime,
+          late,
+          wfh,
+          alpha,
+          leave,
+          onTimeRate,
+          totalLateMinutes,
+          totalEarlyMinutes,
+          workDayBalance: currentUser.workDayBalance,
+        }}
+        selectedMonthKey={selectedMonthKey}
+        monthLabel={monthLabel}
+        maxCorrectionDays={maxCorrectionDays}
+        userName={currentUser.name}
+      />
     </DashboardShell>
   );
 }
