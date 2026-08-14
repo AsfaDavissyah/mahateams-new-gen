@@ -45,6 +45,7 @@ import { AttachmentViewer } from "@/components/attachment-viewer";
 type UserWithPlacementInfo = {
   name: string;
   email: string;
+  role?: string;
   defaultStudioId?: string | null;
   defaultStudio: { name: string } | null;
   placements?: { studioId: string; studio: { name: string } | null }[];
@@ -468,8 +469,12 @@ export function ApprovalsTabsClient({
                       const activePlacement = req.user.placements?.[0];
                       const activeStudioId = activePlacement?.studioId ?? req.user.defaultStudioId;
                       const activeStudioName = activePlacement?.studio?.name ?? req.user.defaultStudio?.name ?? "Studio";
+                      const isRequiresSuperAdmin =
+                        currentUser.role === "ADMIN" &&
+                        (req.user.role === "ADMIN" || req.user.role === "SUPER_ADMIN" || req.userId === currentUser.id);
                       const isReviewableByAdmin =
-                        currentUser.role === "SUPER_ADMIN" || activeStudioId === currentUser.defaultStudioId;
+                        currentUser.role === "SUPER_ADMIN" ||
+                        (!isRequiresSuperAdmin && activeStudioId === currentUser.defaultStudioId);
 
                       return (
                         <TableRow key={req.id}>
@@ -556,7 +561,11 @@ export function ApprovalsTabsClient({
                                 </DialogContent>
                               </Dialog>
 
-                              {isReviewableByAdmin ? (
+                              {isRequiresSuperAdmin ? (
+                                <Badge variant="outline" className="h-8 inline-flex items-center text-xs font-semibold px-2.5 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-900/60 shadow-xs">
+                                  Awaiting Super Admin
+                                </Badge>
+                              ) : isReviewableByAdmin ? (
                                 <>
                                   <form action={reviewRequestAction} method="POST">
                                     <input type="hidden" name="requestId" value={req.id} />
@@ -585,7 +594,7 @@ export function ApprovalsTabsClient({
                                   </form>
                                 </>
                               ) : (
-                                <Badge variant="outline" className="h-8 inline-flex items-center text-xs font-semibold px-2.5 bg-amber-50/70 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-900/60 shadow-xs">
+                                <Badge variant="outline" className="h-8 inline-flex items-center text-xs font-semibold px-2.5 bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 shadow-xs">
                                   Placed at {activeStudioName} — Reviewable by {activeStudioName} Admin
                                 </Badge>
                               )}
@@ -850,8 +859,12 @@ export function ApprovalsTabsClient({
                       const activePlacement = corr.requestedBy.placements?.[0];
                       const activeStudioId = activePlacement?.studioId ?? corr.requestedBy.defaultStudioId;
                       const activeStudioName = activePlacement?.studio?.name ?? corr.requestedBy.defaultStudio?.name ?? "Studio";
+                      const isRequiresSuperAdmin =
+                        currentUser.role === "ADMIN" &&
+                        (corr.requestedBy.role === "ADMIN" || corr.requestedBy.role === "SUPER_ADMIN" || corr.requestedById === currentUser.id);
                       const isReviewableByAdmin =
-                        currentUser.role === "SUPER_ADMIN" || activeStudioId === currentUser.defaultStudioId;
+                        currentUser.role === "SUPER_ADMIN" ||
+                        (!isRequiresSuperAdmin && activeStudioId === currentUser.defaultStudioId);
 
                       return (
                         <TableRow key={corr.id}>
@@ -970,7 +983,11 @@ export function ApprovalsTabsClient({
                                 </DialogContent>
                               </Dialog>
 
-                              {isReviewableByAdmin ? (
+                              {isRequiresSuperAdmin ? (
+                                <Badge variant="outline" className="h-8 inline-flex items-center text-xs font-semibold px-2.5 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-900/60 shadow-xs">
+                                  Awaiting Super Admin
+                                </Badge>
+                              ) : isReviewableByAdmin ? (
                                 <>
                                   <form action={reviewCorrectionAction} method="POST">
                                     <input type="hidden" name="correctionId" value={corr.id} />
@@ -999,7 +1016,7 @@ export function ApprovalsTabsClient({
                                   </form>
                                 </>
                               ) : (
-                                <Badge variant="outline" className="h-8 inline-flex items-center text-xs font-semibold px-2.5 bg-amber-50/70 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-900/60 shadow-xs">
+                                <Badge variant="outline" className="h-8 inline-flex items-center text-xs font-semibold px-2.5 bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 shadow-xs">
                                   Placed at {activeStudioName} — Reviewable by {activeStudioName} Admin
                                 </Badge>
                               )}

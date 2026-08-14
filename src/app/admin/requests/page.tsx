@@ -23,7 +23,7 @@ export default async function AdminApprovalsPage({
 
   const adminStudioId = currentUser.defaultStudioId ?? "__NO_STUDIO__";
   const userDualStudioFilter: Prisma.UserWhereInput = {
-    role: { notIn: ["ADMIN", "SUPER_ADMIN"] },
+    role: { not: "SUPER_ADMIN" },
     OR: [
       { defaultStudioId: currentUser.defaultStudioId },
       { placements: { some: { studioId: adminStudioId, status: "ACTIVE" as const } } },
@@ -71,6 +71,7 @@ export default async function AdminApprovalsPage({
   const userSelectFields = {
     name: true,
     email: true,
+    role: true,
     defaultStudioId: true,
     defaultStudio: { select: { name: true } },
     placements: {
