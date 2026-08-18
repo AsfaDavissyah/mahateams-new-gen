@@ -167,12 +167,24 @@ async function reviewRequestCore(requestId: string, approve: boolean, reviewer: 
     });
 
     if (approve) {
-      if (impact.workdayDelta !== 0 || impact.annualLeaveDelta !== 0) {
+      // Check existing attendance records to refund any previous ALPHA penalty applied on these dates
+      const existingRecords = await tx.attendanceRecord.findMany({
+        where: {
+          userId: request.userId,
+          attendanceDate: { in: dates },
+        },
+        select: { id: true, attendanceDate: true, status: true, absenceBalanceApplied: true },
+      });
+
+      const alphaRefundCount = existingRecords.filter((r) => r.absenceBalanceApplied).length;
+      const netWorkdayDelta = impact.workdayDelta + alphaRefundCount;
+
+      if (netWorkdayDelta !== 0 || impact.annualLeaveDelta !== 0) {
         await tx.user.update({
           where: { id: request.userId },
           data: {
-            ...(impact.workdayDelta !== 0 && {
-              workDayBalance: { increment: impact.workdayDelta },
+            ...(netWorkdayDelta !== 0 && {
+              workDayBalance: { increment: netWorkdayDelta },
             }),
             ...(impact.annualLeaveDelta !== 0 && {
               annualLeaveBalance: { increment: impact.annualLeaveDelta },
@@ -201,6 +213,14 @@ async function reviewRequestCore(requestId: string, approve: boolean, reviewer: 
             update: { workMode: "WFH", updatedAt: approvedAt },
             create: { userId: request.userId, workDate: attendanceDate, workMode: "WFH" },
           });
+          // Remove any ALPHA attendance records that might have been materialized on this date
+          await tx.attendanceRecord.deleteMany({
+            where: {
+              userId: request.userId,
+              attendanceDate,
+              status: "ALPHA",
+            },
+          });
           continue;
         }
 
@@ -223,6 +243,7 @@ async function reviewRequestCore(requestId: string, approve: boolean, reviewer: 
             locationStudioId,
             locationValidationStatus: "NOT_REQUIRED",
             lateMinutes: 0,
+            absenceBalanceApplied: false,
             updatedAt: approvedAt,
           },
           create: {
@@ -234,6 +255,7 @@ async function reviewRequestCore(requestId: string, approve: boolean, reviewer: 
             status: attendanceStatus,
             locationValidationStatus: "NOT_REQUIRED",
             lateMinutes: 0,
+            absenceBalanceApplied: false,
             createdById: reviewer.id,
           },
         });

@@ -111,6 +111,29 @@ export function SchedulesClient({
     [currentYear, currentMonthIndex]
   );
 
+  // Previous month trailing days for leading blanks
+  const prevMonthDays = useMemo(() => {
+    const daysInPrevMonth = new Date(currentYear, currentMonthIndex, 0).getDate();
+    const count = leadingBlankDays;
+    const result: number[] = [];
+    for (let i = count - 1; i >= 0; i--) {
+      result.push(daysInPrevMonth - i);
+    }
+    return result;
+  }, [currentYear, currentMonthIndex, leadingBlankDays]);
+
+  // Next month leading days to complete the row / grid
+  const nextMonthDays = useMemo(() => {
+    const totalRendered = leadingBlankDays + days.length;
+    const remainder = totalRendered % 7;
+    const count = remainder === 0 ? 0 : 7 - remainder;
+    const result: number[] = [];
+    for (let i = 1; i <= count; i++) {
+      result.push(i);
+    }
+    return result;
+  }, [leadingBlankDays, days.length]);
+
   const prevMonthKey = useMemo(() => {
     const prev = new Date(Date.UTC(currentYear, currentMonthIndex - 1, 1));
     return `${prev.getUTCFullYear()}-${String(prev.getUTCMonth() + 1).padStart(2, "0")}`;
@@ -679,12 +702,16 @@ export function SchedulesClient({
 
         {/* Calendar Days Matrix */}
         <div className="grid grid-cols-7 gap-1 sm:gap-2">
-          {/* Leading blank slots */}
-          {Array.from({ length: leadingBlankDays }).map((_, index) => (
+          {/* Leading previous month days (Muted) */}
+          {prevMonthDays.map((dayNum, index) => (
             <div
-              key={`blank-${index}`}
-              className="min-h-[90px] sm:min-h-[115px] rounded-xl bg-zinc-50/40 dark:bg-zinc-900/20 border border-transparent"
-            />
+              key={`prev-blank-${index}`}
+              className="min-h-[90px] sm:min-h-[115px] p-2 sm:p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/30 flex flex-col justify-between select-none pointer-events-none"
+            >
+              <span className="text-xs font-semibold text-zinc-400/80 dark:text-zinc-600">
+                {dayNum}
+              </span>
+            </div>
           ))}
 
           {/* Actual Month Days */}
@@ -809,6 +836,18 @@ export function SchedulesClient({
               </div>
             );
           })}
+
+          {/* Trailing next month days (Muted) */}
+          {nextMonthDays.map((dayNum, index) => (
+            <div
+              key={`next-blank-${index}`}
+              className="min-h-[90px] sm:min-h-[115px] p-2 sm:p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/30 flex flex-col justify-between select-none pointer-events-none"
+            >
+              <span className="text-xs font-semibold text-zinc-400/80 dark:text-zinc-600">
+                {dayNum}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     </div>

@@ -22,6 +22,7 @@ import {
 
 export const dynamic = "force-dynamic";
 import { getHelpRules } from "@/lib/default-help-rules";
+import { fetchPersonalWorkCalendarMonthAction } from "@/app/member/calendar-actions";
 
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -88,7 +89,7 @@ async function getAdminDashboardData(userId: string, defaultStudioId: string | n
     }),
     prisma.user.findUnique({
       where: { id: userId },
-      select: { workDayBalance: true },
+      select: { workDayBalance: true, annualLeaveBalance: true },
     }),
     prisma.attendanceRecord.groupBy({
       by: ["status"],
@@ -385,6 +386,7 @@ async function getAdminDashboardData(userId: string, defaultStudioId: string | n
     activeMembers,
     dailySignals,
     personalWorkDayBalance: personalBalance?.workDayBalance ?? 0,
+    personalAnnualLeaveBalance: personalBalance?.annualLeaveBalance ?? 0,
     summary: summarizeAttendanceStatuses(groups),
     personalSummary: summarizeAttendanceStatuses(personalGroups),
     pendingRequests,
@@ -418,9 +420,11 @@ export default async function AdminDashboardPage({
     searchParams,
   ]);
 
-  const [data, helpRules] = await Promise.all([
+  const month = parseMonthKey(params.month);
+  const [data, helpRules, initialCalendarData] = await Promise.all([
     getAdminDashboardData(currentUser.id, currentUser.defaultStudioId, params.month),
     getHelpRules(),
+    fetchPersonalWorkCalendarMonthAction({ monthKey: month.monthKey }),
   ]);
   const currentDate = new Date();
   const birthDate = currentUser.birthDate ? new Date(currentUser.birthDate) : null;
@@ -489,6 +493,7 @@ export default async function AdminDashboardPage({
         attendanceByDateMap={attendanceByDateMap}
         rulesPlanContent={helpRules.rules_wfh_plan}
         rulesReportContent={helpRules.rules_wfh_report}
+        initialCalendarData={initialCalendarData}
       />
     </DashboardShell>
   );

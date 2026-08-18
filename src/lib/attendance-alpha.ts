@@ -106,8 +106,8 @@ export async function materializeDailyAlpha(now = new Date()) {
         attendanceRecords: { none: { attendanceDate } },
         requests: {
           none: {
-            status: "APPROVED",
-            type: { in: ["PERMISSION", "SICK", "DISPENSATION", "LEAVE"] },
+            status: { in: ["APPROVED", "PENDING"] },
+            type: { in: ["PERMISSION", "SICK", "DISPENSATION", "LEAVE", "WFH"] },
             startDate: { lte: attendanceDate },
             endDate: { gte: attendanceDate },
           },

@@ -38,6 +38,9 @@ import { ActiveAnnouncementsClient } from "@/components/active-announcements-cli
 import { ConfettiTrigger } from "@/components/confetti-trigger";
 import { DailySignalsBanner } from "@/components/daily-signals-banner";
 import { getDailySignals } from "@/lib/daily-signals";
+import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
+import { fetchPersonalWorkCalendarMonthAction } from "@/app/member/calendar-actions";
+import { parseMonthKey } from "@/lib/calendar";
 import {
   formatMonthLabel,
   getMonthRange,
@@ -51,14 +54,9 @@ import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import {
   dateOnly,
-  dayLabels,
   formatDateKey,
-  formatMonthLabel as formatCalendarMonth,
-  getCalendarDays,
-  parseMonthKey,
   getIndonesianHolidays,
 } from "@/lib/calendar";
-import { dedupeCalendarEvents, isApiHolidayCoveredByDbEvent } from "@/lib/calendar-events";
 
 export const dynamic = "force-dynamic";
 
@@ -369,9 +367,11 @@ export default async function MemberDashboardPage({
     searchParams,
   ]);
 
-  const [data, helpRules] = await Promise.all([
+  const month = parseMonthKey(params.month);
+  const [data, helpRules, initialCalendarData] = await Promise.all([
     getMemberDashboardData(currentUser.id, params.month),
     getHelpRules(),
+    fetchPersonalWorkCalendarMonthAction({ monthKey: month.monthKey }),
   ]);
   const currentDate = new Date();
   const birthDate = currentUser.birthDate ? new Date(currentUser.birthDate) : null;
@@ -391,69 +391,6 @@ export default async function MemberDashboardPage({
   const checkoutAvailableTime = checkoutEligibility
     ? formatMinutesAsClock(checkoutEligibility.allowedCheckoutMinutes)
     : null;
-  const { leadingBlankDays, days } = getCalendarDays(
-    data.selectedMonth.year,
-    data.selectedMonth.monthIndex
-  );
-
-  const scheduleByDate = new Map(
-    data.personalSchedules.map((schedule) => [
-      formatDateKey(schedule.workDate),
-      schedule,
-    ])
-  );
-  const attendanceByDate = new Map(
-    data.monthlyAttendance.map((rec) => [
-      formatDateKey(rec.attendanceDate),
-      rec,
-    ])
-  );
-  const prevDate = new Date(data.selectedMonth.year, data.selectedMonth.monthIndex - 1, 1);
-  const nextDate = new Date(data.selectedMonth.year, data.selectedMonth.monthIndex + 1, 1);
-  const prevMonthKey = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
-  const nextMonthKey = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
-
-  const picketDaysSet = new Set(
-    data.picketCalendar.map((p) => formatDateKey(p.picketDate))
-  );
-  const today = dateOnly();
-  const todayKey = formatDateKey(today);
-  const memberHolidaysMap = new Map<string, { title: string; type: string }[]>();
-
-  const mappedApiHolidays = data.apiHolidays
-    .filter((h) => {
-      const [hY, hM] = h.dateKey.split("-").map(Number);
-      return hY === data.selectedMonth.year && hM === (data.selectedMonth.monthIndex + 1);
-    })
-    .map((h) => {
-      const dateVal = new Date(`${h.dateKey}T00:00:00.000Z`);
-      return {
-        type: h.isCutiBersama ? "COMPANY_LEAVE" : "NATIONAL_HOLIDAY",
-        title: h.label,
-        startDate: dateVal,
-        endDate: dateVal,
-      };
-    });
-
-  const filteredApiHolidays = mappedApiHolidays.filter(
-    (hEv) => !isApiHolidayCoveredByDbEvent(hEv, data.calendarEvents)
-  );
-
-  const allCalendarEvents = dedupeCalendarEvents([...data.calendarEvents, ...filteredApiHolidays]);
-
-  for (const ev of allCalendarEvents) {
-    const start = ev.startDate.getTime();
-    const end = ev.endDate.getTime();
-    for (const day of days) {
-      const [y, m, d] = day.dateKey.split("-").map(Number);
-      const dayTs = Date.UTC(y, m - 1, d);
-      if (dayTs >= start && dayTs <= end) {
-        const existing = memberHolidaysMap.get(day.dateKey) ?? [];
-        existing.push({ title: ev.title, type: ev.type });
-        memberHolidaysMap.set(day.dateKey, existing);
-      }
-    }
-  }
 
   function formatTime(date: Date | null) {
     if (!date) return "-";
@@ -473,69 +410,120 @@ export default async function MemberDashboardPage({
 
   const monthName = data.monthLabel.split(" ")[0];
 
-  const metrics = [
-    {
-      label: `Attendance ${monthName}`,
-      value: data.summary.total,
-      icon: CheckCircle2,
-      color: "text-blue-700 dark:text-blue-400",
-    },
-    {
-      label: `WFH ${monthName}`,
-      value: data.summary.wfh,
-      icon: Home,
-      color: "text-sky-700 dark:text-sky-400",
-    },
-    {
-      label: `Sick Leave ${monthName}`,
-      value: data.summary.sick,
-      icon: HeartPulse,
-      color: "text-violet-700 dark:text-violet-400",
-    },
-    {
-      label: `Leave ${monthName}`,
-      value: data.summary.leave,
-      icon: Calendar,
-      color: "text-emerald-700 dark:text-emerald-400",
-    },
-    {
-      label: `Late ${monthName}`,
-      value: data.summary.late,
-      subValue: data.lateMakeupMinutes > 0 ? `Owed: ${data.lateMakeupMinutes} m` : "None",
-      icon: Clock3,
-      color: "text-orange-700 dark:text-orange-400",
-    },
-    {
-      label: `Alpha ${monthName}`,
-      value: data.summary.alpha,
-      icon: AlertTriangle,
-      color: "text-red-700 dark:text-red-400",
-    },
-    ...(data.memberStatus === "TEAM" ? [{
-      label: "Annual Leave Balance",
-      value: data.annualLeaveBalance,
-      subValue: `${data.annualLeaveBalance} days remaining`,
-      icon: CalendarDays,
-      color: "text-blue-700 dark:text-blue-400",
-    }] : []),
-    {
-      label: "Workday Balance",
-      value: data.workDayBalance,
-      subValue:
-        data.workDayBalance < 0
-          ? `Owed ${Math.abs(data.workDayBalance)} d`
-          : data.workDayBalance > 0
-            ? `Surplus ${data.workDayBalance} d`
-            : "None",
-      icon: ShieldCheck,
-      color:
-        data.workDayBalance < 0
-          ? "text-red-700 dark:text-red-400"
-          : data.workDayBalance > 0
-            ? "text-emerald-700 dark:text-emerald-400"
-            : "text-zinc-700 dark:text-zinc-300",
-    },
-  ];
+  const metrics = data.memberStatus === "INTERN"
+    ? [
+        {
+          label: `Attendance ${monthName}`,
+          value: data.summary.total,
+          icon: CheckCircle2,
+          color: "text-blue-700 dark:text-blue-400",
+        },
+        {
+          label: `Sick Leave ${monthName}`,
+          value: data.summary.sick,
+          icon: HeartPulse,
+          color: "text-violet-700 dark:text-violet-400",
+        },
+        {
+          label: `Permission ${monthName}`,
+          value: data.summary.permission + data.summary.dispensation,
+          icon: FileText,
+          color: "text-teal-700 dark:text-teal-400",
+        },
+        {
+          label: `Late ${monthName}`,
+          value: data.summary.late,
+          subValue: data.lateMakeupMinutes > 0 ? `Owed: ${data.lateMakeupMinutes} m` : "None",
+          icon: Clock3,
+          color: "text-orange-700 dark:text-orange-400",
+        },
+        {
+          label: `Alpha ${monthName}`,
+          value: data.summary.alpha,
+          icon: AlertTriangle,
+          color: "text-red-700 dark:text-red-400",
+        },
+        {
+          label: "Workday Balance",
+          value: data.workDayBalance,
+          subValue:
+            data.workDayBalance < 0
+              ? `Owed ${Math.abs(data.workDayBalance)} d`
+              : data.workDayBalance > 0
+                ? `Surplus ${data.workDayBalance} d`
+                : "None",
+          icon: ShieldCheck,
+          color:
+            data.workDayBalance < 0
+              ? "text-red-700 dark:text-red-400"
+              : data.workDayBalance > 0
+                ? "text-emerald-700 dark:text-emerald-400"
+                : "text-zinc-700 dark:text-zinc-300",
+        },
+      ]
+    : [
+        {
+          label: `Attendance ${monthName}`,
+          value: data.summary.total,
+          icon: CheckCircle2,
+          color: "text-blue-700 dark:text-blue-400",
+        },
+        {
+          label: `WFH ${monthName}`,
+          value: data.summary.wfh,
+          icon: Home,
+          color: "text-sky-700 dark:text-sky-400",
+        },
+        {
+          label: `Sick Leave ${monthName}`,
+          value: data.summary.sick,
+          icon: HeartPulse,
+          color: "text-violet-700 dark:text-violet-400",
+        },
+        {
+          label: `Leave ${monthName}`,
+          value: data.summary.leave,
+          icon: Calendar,
+          color: "text-emerald-700 dark:text-emerald-400",
+        },
+        {
+          label: `Late ${monthName}`,
+          value: data.summary.late,
+          subValue: data.lateMakeupMinutes > 0 ? `Owed: ${data.lateMakeupMinutes} m` : "None",
+          icon: Clock3,
+          color: "text-orange-700 dark:text-orange-400",
+        },
+        {
+          label: `Alpha ${monthName}`,
+          value: data.summary.alpha,
+          icon: AlertTriangle,
+          color: "text-red-700 dark:text-red-400",
+        },
+        {
+          label: "Annual Leave Balance",
+          value: data.annualLeaveBalance,
+          subValue: `${data.annualLeaveBalance} days remaining`,
+          icon: CalendarDays,
+          color: "text-blue-700 dark:text-blue-400",
+        },
+        {
+          label: "Workday Balance",
+          value: data.workDayBalance,
+          subValue:
+            data.workDayBalance < 0
+              ? `Owed ${Math.abs(data.workDayBalance)} d`
+              : data.workDayBalance > 0
+                ? `Surplus ${data.workDayBalance} d`
+                : "None",
+          icon: ShieldCheck,
+          color:
+            data.workDayBalance < 0
+              ? "text-red-700 dark:text-red-400"
+              : data.workDayBalance > 0
+                ? "text-emerald-700 dark:text-emerald-400"
+                : "text-zinc-700 dark:text-zinc-300",
+        },
+      ];
 
   return (
     <DashboardShell
@@ -564,8 +552,8 @@ export default async function MemberDashboardPage({
 
       {/* Metrics Grid */}
       <section className={cn(
-        "grid gap-3 sm:grid-cols-2 md:grid-cols-4 my-6 animate-in fade-in-50 duration-200",
-        metrics.length === 7 ? "xl:grid-cols-7" : "xl:grid-cols-8"
+        "grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-2 my-6 animate-in fade-in-50 duration-200",
+        metrics.length === 6 ? "md:grid-cols-3 xl:grid-cols-6" : "md:grid-cols-4 xl:grid-cols-8"
       )}>
         {metrics.map((metric) => {
           const Icon = metric.icon;
@@ -799,153 +787,10 @@ export default async function MemberDashboardPage({
         </div>
 
         {/* Work Calendar Card */}
-        <Card id="kalender-kerja" className="shadow-none border border-zinc-200 dark:border-zinc-800">
-          <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-150 dark:border-zinc-800 pb-3">
-            <div>
-              <CardTitle className="text-zinc-900 dark:text-zinc-50 text-base">My Work Calendar</CardTitle>
-              <CardDescription className="text-zinc-550 dark:text-zinc-450 text-xs">
-                Work schedule and attendance status.
-              </CardDescription>
-            </div>
-            <div className="flex items-center gap-1">
-              <Link
-                href={`/member?month=${prevMonthKey}`}
-                className={cn(buttonVariants({ variant: "outline", size: "icon" }), "h-8 w-8 cursor-pointer")}
-                title="Previous Month"
-              >
-                <ChevronLeft className="size-4" />
-              </Link>
-              <span className="text-xs font-bold min-w-[110px] text-center select-none text-zinc-850 dark:text-zinc-200">
-                {formatCalendarMonth(data.selectedMonth.year, data.selectedMonth.monthIndex)}
-              </span>
-              <Link
-                href={`/member?month=${nextMonthKey}`}
-                className={cn(buttonVariants({ variant: "outline", size: "icon" }), "h-8 w-8 cursor-pointer")}
-                title="Next Month"
-              >
-                <ChevronRight className="size-4" />
-              </Link>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <div className="w-full overflow-x-auto pb-1 scrollbar-thin">
-              <div className="min-w-[620px] sm:min-w-0 grid grid-cols-7 overflow-hidden rounded-md border border-zinc-250 dark:border-zinc-800 bg-white dark:bg-zinc-950 font-sans">
-                {dayLabels.map((label) => (
-                  <div
-                    key={label}
-                    className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 py-2 text-center text-xs font-semibold text-zinc-650 dark:text-zinc-400"
-                  >
-                    {label}
-                  </div>
-                ))}
-                {Array.from({ length: leadingBlankDays }, (_, index) => (
-                  <div
-                    key={`blank-${index}`}
-                    className="min-h-16 sm:min-h-20 border-b border-r border-zinc-150 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10"
-                  />
-                ))}
-                {days.map((day) => {
-                  const schedule = scheduleByDate.get(day.dateKey);
-                  const attendanceRecord = attendanceByDate.get(day.dateKey);
-                  const isWfh = schedule?.workMode === "WFH";
-                  const isToday = day.dateKey === todayKey;
-                  const isPicket = picketDaysSet.has(day.dateKey);
-                  const dayHolidays = memberHolidaysMap.get(day.dateKey) ?? [];
-
-                  const hasHoliday = dayHolidays.some(h => 
-                    h.type === "NATIONAL_HOLIDAY" || 
-                    h.type === "COMPANY_LEAVE" || 
-                    h.type === "REGULAR_OFF_DAY"
-                  );
-                  const hasReplacement = dayHolidays.some(h => h.type === "REPLACEMENT_WORKDAY");
-                  const isRealHoliday = hasHoliday && !hasReplacement;
-                  const isSundayOrMonday = day.date.getDay() === 0 || day.date.getDay() === 1;
-
-                  return (
-                    <div
-                      key={day.dateKey}
-                      className={cn(
-                        "min-h-16 sm:min-h-20 border-b border-r border-zinc-150 dark:border-zinc-800 p-1 sm:p-1.5 flex flex-col justify-between bg-white dark:bg-zinc-950 transition-colors",
-                        isToday && "bg-zinc-50 dark:bg-zinc-900/50"
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={cn(
-                            "text-xs font-semibold",
-                            isToday
-                              ? "flex size-5 items-center justify-center rounded-full bg-zinc-950 dark:bg-zinc-100 text-[10px] text-white dark:text-zinc-950"
-                              : "text-zinc-700 dark:text-zinc-300"
-                          )}
-                        >
-                          {day.dayNumber}
-                        </span>
-                        <div className="flex items-center gap-1 flex-wrap justify-end">
-                          {isPicket && (
-                            <span className="rounded bg-amber-100 dark:bg-amber-950/40 text-amber-850 dark:text-amber-300 border border-amber-200 dark:border-amber-900 px-1 py-0.5 text-[8px] font-bold">
-                              🧹
-                            </span>
-                          )}
-                          {isRealHoliday ? (
-                            <span className="rounded px-1 py-0.5 text-[8px] font-semibold border bg-red-100 dark:bg-red-950/40 text-red-800 dark:text-red-300 border-red-200 dark:border-red-900">
-                              Holiday
-                            </span>
-                          ) : attendanceRecord ? (
-                            <div className="flex flex-col items-end gap-0.5">
-                              <span className={cn("rounded px-1 py-0.5 text-[8px] font-semibold border uppercase", statusColor[attendanceRecord.status] || "bg-zinc-100 text-zinc-700 border-zinc-200")}>
-                                {attendanceRecord.status === "PRESENT" ? "Present" : attendanceRecord.status}
-                              </span>
-                              {attendanceRecord.isManualCorrection && (
-                                <span className="text-[7px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-1 py-0.2 rounded border border-blue-100 dark:border-blue-900/50">
-                                  Corrected
-                                </span>
-                              )}
-                            </div>
-                          ) : isWfh ? (
-                            <span className="rounded px-1 py-0.5 text-[8px] font-medium border bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-900">
-                              WFH
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                      <div className="mt-1 flex flex-col gap-1">
-                        {dayHolidays.map((h, hIdx) => (
-                          <div
-                            key={hIdx}
-                            className={cn(
-                              "rounded px-1.5 py-0.5 text-[8px] font-bold border truncate max-w-full select-none text-left leading-tight",
-                              h.type === "NATIONAL_HOLIDAY"
-                                ? "bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400 border-red-200 dark:border-red-900"
-                                : h.type === "COMPANY_LEAVE"
-                                ? "bg-orange-50 dark:bg-orange-950/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-900"
-                                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
-                            )}
-                            title={h.title}
-                          >
-                            {h.title}
-                          </div>
-                        ))}
-                        {isRealHoliday ? (
-                          <p className="truncate text-[8px] text-zinc-400 font-medium">
-                            Holiday
-                          </p>
-                        ) : schedule?.note ? (
-                          <p className="truncate text-[8px] text-zinc-400 font-medium" title={schedule.note}>
-                            {schedule.note}
-                          </p>
-                        ) : hasReplacement ? (
-                          <p className="truncate text-[8px] text-zinc-500 font-semibold" title="Replacement Workday">
-                            Replacement Day
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <PersonalWorkCalendarClient
+          initialData={initialCalendarData}
+          initialMonthKey={month.monthKey}
+        />
       </div>
 
       <div className="mt-6 grid items-stretch gap-4 md:grid-cols-2">

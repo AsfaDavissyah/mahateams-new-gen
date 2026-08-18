@@ -27,7 +27,9 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
-  CheckCircle2
+  CheckCircle2,
+  Calendar,
+  CalendarDays
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createPersonalQrCredentialAction } from "@/app/member/presensi/actions";
@@ -49,10 +51,11 @@ import {
 } from "./actions";
 import { quickReviewRequestAction } from "./requests/actions";
 import { quickReviewCorrectionAction } from "./corrections/actions";
-import { dedupeCalendarEvents, isApiHolidayCoveredByDbEvent } from "@/lib/calendar-events";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
 import { formatMonthLabel } from "@/lib/calendar";
+import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
+import type { PersonalCalendarMonthData } from "@/app/member/calendar-actions";
 
 type Props = {
   currentUser: {
@@ -85,6 +88,7 @@ type Props = {
     }>;
     monthLabel: string;
     personalWorkDayBalance: number;
+    personalAnnualLeaveBalance?: number;
     selectedMonth: { year: number; monthIndex: number; monthKey?: string };
     personalSummary: AttendanceSummary;
     personalSchedules: Array<{
@@ -157,6 +161,7 @@ type Props = {
   attendanceByDateMap: Record<string, { status: string; isManualCorrection: boolean; workMode: string }>;
   rulesPlanContent?: string;
   rulesReportContent?: string;
+  initialCalendarData: PersonalCalendarMonthData;
 };
 
 const statusLabel: Record<string, string> = {
@@ -209,7 +214,7 @@ function getErrorMessage(error: unknown, fallback: string) {
 
 export function AdminDashboardClient({
   currentUser,
-  defaultTab,
+  defaultTab = "personal",
   data,
   days,
   leadingBlankDays,
@@ -218,12 +223,9 @@ export function AdminDashboardClient({
   attendanceByDateMap,
   rulesPlanContent,
   rulesReportContent,
+  initialCalendarData,
 }: Props) {
   const [activeTab, setActiveTab] = useState<"personal" | "studio">(() => defaultTab ?? "personal");
-  const prevDate = new Date(data.selectedMonth.year, data.selectedMonth.monthIndex - 1, 1);
-  const nextDate = new Date(data.selectedMonth.year, data.selectedMonth.monthIndex + 1, 1);
-  const prevMonthKey = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
-  const nextMonthKey = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
   const isWfhMode = data.todaySchedule?.workMode === "WFH" || data.todayRecord?.workMode === "WFH";
   const checkoutEligibility = data.todayRecord?.checkInAt && !data.todayRecord.checkOutAt
     ? getCheckoutEligibility({
@@ -236,49 +238,6 @@ export function AdminDashboardClient({
     ? formatMinutesAsClock(checkoutEligibility.allowedCheckoutMinutes)
     : null;
 
-  const adminHolidaysMap = useMemo(() => {
-    const map = new Map<string, { title: string; type: string }[]>();
-    const apiHolidays = data.apiHolidays ?? [];
-    const calendarEvents = data.calendarEvents ?? [];
-
-    const mappedApiHolidays = apiHolidays
-      .filter((h) => {
-        const [hY, hM] = h.dateKey.split("-").map(Number);
-        return hY === data.selectedMonth.year && hM === (data.selectedMonth.monthIndex + 1);
-      })
-      .map((h) => {
-        const dateVal = new Date(`${h.dateKey}T00:00:00.000Z`);
-        return {
-          type: h.isCutiBersama ? "COMPANY_LEAVE" : "NATIONAL_HOLIDAY",
-          title: h.label,
-          startDate: dateVal,
-          endDate: dateVal,
-        };
-      });
-
-    const filteredApiHolidays = mappedApiHolidays.filter(
-      (hEv) => !isApiHolidayCoveredByDbEvent(hEv, calendarEvents)
-    );
-
-    const allCalendarEvents = dedupeCalendarEvents([...calendarEvents, ...filteredApiHolidays]);
-
-    for (const ev of allCalendarEvents) {
-      const start = new Date(ev.startDate).getTime();
-      const end = new Date(ev.endDate).getTime();
-      for (const day of days) {
-        const [y, m, d] = day.dateKey.split("-").map(Number);
-        const dayTs = Date.UTC(y, m - 1, d);
-        if (dayTs >= start && dayTs <= end) {
-          const existing = map.get(day.dateKey) ?? [];
-          existing.push({ title: ev.title, type: ev.type });
-          map.set(day.dateKey, existing);
-        }
-      }
-    }
-    return map;
-  }, [data.apiHolidays, data.calendarEvents, data.selectedMonth, days]);
-
-  // Category 4 - State & Transitions
   const [isPending, startTransition] = useTransition();
   const [announcementMsg, setAnnouncementMsg] = useState("");
   const [broadcastErr, setBroadcastErr] = useState("");
@@ -297,10 +256,22 @@ export function AdminDashboardClient({
       color: "text-blue-700 dark:text-blue-400",
     },
     {
+      label: `WFH ${monthName}`,
+      value: data.personalSummary.wfh,
+      icon: Home,
+      color: "text-sky-700 dark:text-sky-400",
+    },
+    {
       label: `Sick Days ${monthName}`,
       value: data.personalSummary.sick,
       icon: HeartPulse,
       color: "text-violet-700 dark:text-violet-400",
+    },
+    {
+      label: `Leave ${monthName}`,
+      value: data.personalSummary.leave,
+      icon: Calendar,
+      color: "text-emerald-700 dark:text-emerald-400",
     },
     {
       label: `Late Days ${monthName}`,
@@ -315,10 +286,10 @@ export function AdminDashboardClient({
       color: "text-red-700 dark:text-red-400",
     },
     {
-      label: `WFH ${monthName}`,
-      value: data.personalSummary.wfh,
-      icon: Home,
-      color: "text-sky-700 dark:text-sky-400",
+      label: "Annual Leave Balance",
+      value: data.personalAnnualLeaveBalance ?? 0,
+      icon: CalendarDays,
+      color: "text-blue-700 dark:text-blue-400",
     },
     {
       label: "Workday Balance",
@@ -371,8 +342,6 @@ export function AdminDashboardClient({
     },
   ];
 
-  // ── Handlers ───────────────────────────────────────────────────────────────
-
   function handleBroadcast() {
     if (!announcementMsg.trim()) return;
     setBroadcastErr("");
@@ -419,7 +388,6 @@ export function AdminDashboardClient({
 
   return (
     <div className="space-y-6">
-      {/* Tab Switcher */}
       <div className="flex border-b border-zinc-200 dark:border-zinc-800">
         <button
           type="button"
@@ -449,7 +417,6 @@ export function AdminDashboardClient({
         </button>
       </div>
 
-      {/* ───── TAB 1: PERSONAL WORKSPACE (AKTIVITAS SAYA) ───── */}
       {activeTab === "personal" && (
         <div className="space-y-6 animate-in fade-in-50 duration-200">
           <ActiveAnnouncementsClient announcements={data.activeAnnouncements} />
@@ -498,7 +465,6 @@ export function AdminDashboardClient({
             </Card>
           )}
 
-          {/* Studio Approvals Summary Section (Refined Softer Outer Border + High Readability) */}
           <Card className={cn(
             "rounded-xl transition-all duration-200 overflow-hidden backdrop-blur-xl",
             ((data.pendingRequestList?.length || 0) > 0 || (data.pendingCorrectionList?.length || 0) > 0)
@@ -524,7 +490,6 @@ export function AdminDashboardClient({
             <CardContent className="p-4">
               {((data.pendingRequestList?.length || 0) > 0 || (data.pendingCorrectionList?.length || 0) > 0) ? (
                 <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-                  {/* Item 1: Member Requests */}
                   <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 p-4 flex flex-col justify-between gap-4 bg-zinc-50/50 dark:bg-zinc-900/50 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/60 transition-all">
                     <div className="flex items-start gap-3 min-w-0">
                       <div className="size-10 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold shrink-0 mt-0.5">
@@ -551,7 +516,6 @@ export function AdminDashboardClient({
                     </div>
                   </div>
 
-                  {/* Item 2: Attendance Corrections */}
                   <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 p-4 flex flex-col justify-between gap-4 bg-zinc-50/50 dark:bg-zinc-900/50 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/60 transition-all">
                     <div className="flex items-start gap-3 min-w-0">
                       <div className="size-10 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold shrink-0 mt-0.5">
@@ -579,7 +543,6 @@ export function AdminDashboardClient({
                   </div>
                 </div>
               ) : (
-                /* All Caught Up State */
                 <div className="flex flex-col items-center justify-center py-6 text-center">
                   <div className="size-11 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2.5">
                     <CheckCircle2 className="size-6" />
@@ -593,8 +556,7 @@ export function AdminDashboardClient({
             </CardContent>
           </Card>
 
-          {/* Metrics */}
-          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <section className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-8 my-6 animate-in fade-in-50 duration-200">
             {personalMetrics.map((metric) => {
               const Icon = metric.icon;
               return (
@@ -624,10 +586,8 @@ export function AdminDashboardClient({
             })}
           </section>
 
-          {/* Main Layout Grid */}
           <div className="grid items-start gap-6 lg:grid-cols-[1fr_2fr]">
             <div className="space-y-6">
-              {/* Today's Record */}
               <Card className="shadow-none flex flex-col">
                 <div>
                   <CardHeader className="pb-3">
@@ -790,148 +750,10 @@ export function AdminDashboardClient({
 
             </div>
 
-            {/* Work Calendar */}
-            <Card className="shadow-none border border-zinc-200 dark:border-zinc-800">
-              <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-150 dark:border-zinc-800 pb-3">
-                <div>
-                  <CardTitle className="text-zinc-900 dark:text-zinc-50 text-base">My Work Calendar</CardTitle>
-                  <CardDescription className="text-zinc-550 dark:text-zinc-455 text-xs">
-                    Your personal work mode calendar for this month.
-                  </CardDescription>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Link
-                    href={`/admin?month=${prevMonthKey}`}
-                    className={cn(buttonVariants({ variant: "outline", size: "icon" }), "h-8 w-8 cursor-pointer")}
-                    title="Previous Month"
-                  >
-                    <ChevronLeft className="size-4" />
-                  </Link>
-                  <span className="text-xs font-bold min-w-[110px] text-center select-none text-zinc-850 dark:text-zinc-200">
-                    {formatMonthLabel(data.selectedMonth.year, data.selectedMonth.monthIndex)}
-                  </span>
-                  <Link
-                    href={`/admin?month=${nextMonthKey}`}
-                    className={cn(buttonVariants({ variant: "outline", size: "icon" }), "h-8 w-8 cursor-pointer")}
-                    title="Next Month"
-                  >
-                    <ChevronRight className="size-4" />
-                  </Link>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-4">
-                <div className="w-full overflow-x-auto pb-1 scrollbar-thin">
-                  <div className="min-w-[620px] sm:min-w-0 grid grid-cols-7 border border-zinc-250 dark:border-zinc-800 rounded overflow-hidden font-sans">
-                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-                      <div key={d} className="bg-zinc-50 dark:bg-zinc-900/50 py-1.5 text-center text-[10px] font-bold text-zinc-650 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
-                        {d}
-                      </div>
-                    ))}
-                    {Array.from({ length: leadingBlankDays }, (_, idx) => (
-                      <div key={`blank-${idx}`} className="bg-zinc-50/50 dark:bg-zinc-900/10 border-b border-r border-zinc-150 dark:border-zinc-800 min-h-16 sm:min-h-20" />
-                    ))}
-                    {days.map((day) => {
-                      const schedule = scheduleByDateMap[day.dateKey];
-                      const attendanceRecord = attendanceByDateMap[day.dateKey];
-                      const isToday = day.dateKey === todayKey;
-                      const dayHolidays = adminHolidaysMap.get(day.dateKey) ?? [];
-                      const isSundayOrMonday = day.date.getDay() === 0 || day.date.getDay() === 1;
-
-                      const hasHoliday = dayHolidays.some(h => 
-                        h.type === "NATIONAL_HOLIDAY" || 
-                        h.type === "COMPANY_LEAVE" || 
-                        h.type === "REGULAR_OFF_DAY"
-                      );
-                      const hasReplacement = dayHolidays.some(h => h.type === "REPLACEMENT_WORKDAY");
-                      const isRealHoliday = hasHoliday && !hasReplacement;
-
-                      return (
-                        <div
-                          key={day.dateKey}
-                          className={cn(
-                            "min-h-16 sm:min-h-20 p-1 sm:p-1.5 bg-white dark:bg-zinc-950 flex flex-col justify-between transition-colors border-b border-r border-zinc-150 dark:border-zinc-800",
-                            isToday && "bg-zinc-50 dark:bg-zinc-900/50"
-                          )}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span
-                              className={cn(
-                                "inline-flex size-5 items-center justify-center rounded-full text-[10px] font-semibold",
-                                isToday
-                                  ? "bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
-                                  : "text-zinc-500 dark:text-zinc-400"
-                              )}
-                            >
-                              {day.dayNumber}
-                            </span>
-                            <div className="flex items-center gap-1 flex-wrap justify-end">
-                              {isRealHoliday ? (
-                                <span className="rounded px-1 py-0.5 text-[8px] font-semibold border bg-red-100 dark:bg-red-950/40 text-red-800 dark:text-red-300 border-red-200 dark:border-red-900">
-                                  Holiday
-                                </span>
-                              ) : attendanceRecord ? (
-                                <div className="flex flex-col items-end gap-0.5">
-                                  <span className={cn("rounded px-1 py-0.5 text-[8px] font-semibold border uppercase", statusColor[attendanceRecord.status] || "bg-zinc-100 text-zinc-700 border-zinc-200")}>
-                                    {attendanceRecord.status === "PRESENT" ? "Present" : attendanceRecord.status}
-                                  </span>
-                                  {attendanceRecord.isManualCorrection && (
-                                    <span className="text-[7px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-1 py-0.2 rounded border border-blue-100 dark:border-blue-900/50">
-                                      Corrected
-                                    </span>
-                                  )}
-                                </div>
-                              ) : schedule ? (
-                                <span className={cn(
-                                  "rounded px-1 py-0.5 text-[8px] font-medium border",
-                                  schedule.workMode === "WFH"
-                                    ? "bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-900"
-                                    : "bg-zinc-100 dark:bg-zinc-900 text-zinc-655 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800"
-                                )}>
-                                  {schedule.workMode}
-                                </span>
-                              ) : null}
-                            </div>
-                          </div>
-
-                          <div className="flex flex-col gap-0.5 mt-1">
-                            {dayHolidays.map((h, hIdx) => (
-                              <div
-                                key={hIdx}
-                                className={cn(
-                                  "text-[7px] font-bold px-1 py-0.5 rounded border truncate text-left select-none leading-none",
-                                  h.type === "NATIONAL_HOLIDAY"
-                                    ? "bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400 border-red-200 dark:border-red-900"
-                                    : h.type === "COMPANY_LEAVE"
-                                    ? "bg-orange-50 dark:bg-orange-950/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-900"
-                                    : "bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
-                                  )}
-                                title={h.title}
-                              >
-                                {h.title}
-                              </div>
-                            ))}
-
-                            {isRealHoliday ? (
-                              <div className="text-[8px] font-bold px-1 py-0.5 rounded border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400 text-center select-none font-semibold">
-                                Holiday
-                              </div>
-                            ) : schedule?.note ? (
-                              <p className="truncate text-[8px] text-zinc-400 font-medium" title={schedule.note}>
-                                {schedule.note}
-                              </p>
-                            ) : hasReplacement ? (
-                              <p className="truncate text-[8px] text-zinc-500 font-semibold" title="Replacement Workday">
-                                Replacement Day
-                              </p>
-                            ) : null}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <PersonalWorkCalendarClient
+              initialData={initialCalendarData}
+              initialMonthKey={data.selectedMonth.monthKey}
+            />
           </div>
         </div>
       )}
@@ -985,7 +807,7 @@ export function AdminDashboardClient({
           )}
 
           {/* Studio Metrics */}
-          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <section className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 my-6 animate-in fade-in-50 duration-200">
             {studioMetrics.map((metric) => {
               const Icon = metric.icon;
               const monthKey = `${data.selectedMonth.year}-${String(data.selectedMonth.monthIndex + 1).padStart(2, "0")}`;
