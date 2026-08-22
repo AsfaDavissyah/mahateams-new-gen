@@ -423,7 +423,7 @@ export default async function AdminDashboardPage({
   const month = parseMonthKey(params.month);
   const [data, helpRules, initialCalendarData] = await Promise.all([
     getAdminDashboardData(currentUser.id, currentUser.defaultStudioId, params.month),
-    getHelpRules(),
+    getHelpRules(currentUser.defaultStudioId),
     fetchPersonalWorkCalendarMonthAction({ monthKey: month.monthKey }),
   ]);
   const currentDate = new Date();
@@ -491,6 +491,7 @@ export default async function AdminDashboardPage({
         todayKey={todayKey}
         scheduleByDateMap={scheduleByDateMap}
         attendanceByDateMap={attendanceByDateMap}
+        rulesWfoContent={helpRules.rules_wfo}
         rulesPlanContent={helpRules.rules_wfh_plan}
         rulesReportContent={helpRules.rules_wfh_report}
         initialCalendarData={initialCalendarData}

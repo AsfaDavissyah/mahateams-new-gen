@@ -260,6 +260,8 @@ export async function updateStudioPolicyAction(
   revalidatePath("/settings");
   revalidatePath("/calendar");
   revalidatePath("/schedules");
+  revalidatePath("/member");
+  revalidatePath("/admin");
 }
 
 // ─── Update Studio Geofence & Location ───────────────────────────────────────
@@ -375,6 +377,7 @@ export async function updateHelpRulesAction(rules: {
   revalidatePath("/settings");
   revalidatePath("/login");
   revalidatePath("/member");
+  revalidatePath("/admin");
   revalidatePath("/member/requests");
   revalidatePath("/member/corrections");
   revalidatePath("/member/presensi/riwayat");

@@ -1,19 +1,46 @@
-export const DEFAULT_RULES_WFO = `<div>
+export function buildDefaultWfoRules(policy?: {
+  checkInTime?: string;
+  checkOutTime?: string;
+  graceMinutes?: number;
+  alphaCutoffTime?: string;
+} | null): string {
+  const checkIn = policy?.checkInTime ?? "08:00";
+  const grace = policy?.graceMinutes ?? 10;
+  const alphaCutoff = policy?.alphaCutoffTime ?? "12:00";
+  const checkOut = policy?.checkOutTime ?? "17:00";
+
+  // Calculate late tolerance threshold
+  const [inH, inM] = checkIn.split(":").map(Number);
+  const totalInMin = (inH || 0) * 60 + (inM || 0);
+  const totalGraceMin = totalInMin + grace;
+  const graceH = Math.floor(totalGraceMin / 60) % 24;
+  const graceM = totalGraceMin % 60;
+  const graceTimeStr = `${String(graceH).padStart(2, "0")}:${String(graceM).padStart(2, "0")}`;
+
+  // Calculate work hours
+  const [outH, outM] = checkOut.split(":").map(Number);
+  const totalOutMin = (outH || 0) * 60 + (outM || 0);
+  const durationHours = Math.max(1, Math.round((totalOutMin - totalInMin) / 60)) || 8;
+
+  return `<div>
   <h4 class="font-bold text-zinc-900 dark:text-zinc-200">1. Late Limit</h4>
-  <p class="mt-0.5">Regular check-in is at <b>08:00 AM</b> with a grace period of <b>10 minutes</b> (08:10 AM). Checking in after this will be marked as Late.</p>
+  <p class="mt-0.5">Regular check-in is at <b>${checkIn}</b> with a grace period of <b>${grace} minutes</b> (${graceTimeStr}). Checking in after this will be marked as Late.</p>
 </div>
 <div>
   <h4 class="font-bold text-zinc-900 dark:text-zinc-200">2. Absent (Alpha) Threshold</h4>
-  <p class="mt-0.5">Employees who have not checked in by <b>12:00 PM (noon)</b> will automatically be marked as Absent (Alpha) for that day.</p>
+  <p class="mt-0.5">Employees who have not checked in by <b>${alphaCutoff}</b> will automatically be marked as Absent (Alpha) for that day.</p>
 </div>
 <div>
   <h4 class="font-bold text-zinc-900 dark:text-zinc-200">3. Early Check-out Lock</h4>
-  <p class="mt-0.5">The check-out button is locked until the minimum work duration (8 hours from check-in) is met to prevent premature checkout.</p>
+  <p class="mt-0.5">The check-out button is locked until the minimum work duration (${durationHours} hours from check-in) is met to prevent premature checkout.</p>
 </div>
 <div class="rounded-lg bg-zinc-50 dark:bg-zinc-900/50 p-2.5 border border-zinc-100 dark:border-zinc-800/80">
   <h4 class="font-bold text-orange-700 dark:text-orange-400">Personal Matters & Early Checkout</h4>
   <p class="mt-0.5 text-zinc-600 dark:text-zinc-400">If you must leave early for urgent personal matters, you must compensate for the missing hours. The remaining minutes will be added to your time debt balance (Late Owed) to be replaced on another day.</p>
 </div>`;
+}
+
+export const DEFAULT_RULES_WFO = buildDefaultWfoRules(null);
 
 export const DEFAULT_RULES_LEAVE_SICK = `<div>
   <h4 class="font-bold text-zinc-900 dark:text-zinc-200">1. Sick Leave (SICK)</h4>
@@ -97,14 +124,34 @@ export async function getQrPinConfig(): Promise<{ maxAttempts: number; windowMin
   return { maxAttempts, windowMinutes };
 }
 
-export async function getHelpRules() {
+export async function getHelpRules(studioId?: string | null) {
   const { prisma } = await import("./prisma");
   const maxCorrectionDays = await getMaxCorrectionDays();
   const qrPinConfig = await getQrPinConfig();
-  const settings = await prisma.systemSetting.findMany();
-  
+
+  const [settings, activePolicy] = await Promise.all([
+    prisma.systemSetting.findMany(),
+    prisma.attendancePolicy.findFirst({
+      where: {
+        isActive: true,
+        ...(studioId ? { studioId } : {}),
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+      select: {
+        checkInTime: true,
+        checkOutTime: true,
+        graceMinutes: true,
+        alphaCutoffTime: true,
+      },
+    }),
+  ]);
+
+  const defaultWfoRules = buildDefaultWfoRules(activePolicy);
+
   const rules = {
-    rules_wfo: DEFAULT_RULES_WFO,
+    rules_wfo: defaultWfoRules,
     rules_leave_sick: DEFAULT_RULES_LEAVE_SICK,
     rules_correction: `<div>
   <h4 class="font-bold text-zinc-900 dark:text-zinc-200">1. Correction Date Range</h4>

@@ -370,7 +370,7 @@ export default async function MemberDashboardPage({
   const month = parseMonthKey(params.month);
   const [data, helpRules, initialCalendarData] = await Promise.all([
     getMemberDashboardData(currentUser.id, params.month),
-    getHelpRules(),
+    getHelpRules(currentUser.defaultStudioId),
     fetchPersonalWorkCalendarMonthAction({ monthKey: month.monthKey }),
   ]);
   const currentDate = new Date();
