@@ -1,6 +1,4 @@
-import path from "path";
 import QRCode from "qrcode";
-import sharp from "sharp";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { GEIST_FONT_BASE64 } from "@/lib/fonts/geist-base64";
@@ -59,9 +57,6 @@ export async function GET(request: Request) {
   if (!["html", "svg", "png", "jpeg"].includes(format)) {
     return new Response("QR Card format not supported.", { status: 400 });
   }
-
-  // Set FONTCONFIG_PATH so Sharp / librsvg can locate fonts inside Next.js process
-  process.env.FONTCONFIG_PATH = path.join(process.cwd(), "fonts");
 
   const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
   const dashboardPath = currentUser.role === "ADMIN" ? "/admin" : "/member";
@@ -456,26 +451,52 @@ export async function GET(request: Request) {
   }
 
   if (format === "jpeg") {
+    try {
+      const sharpModule = await import("sharp");
+      const sharp = sharpModule.default;
+      const imagePipeline = sharp(Buffer.from(svg));
+      const image = await imagePipeline.jpeg().toBuffer();
+
+      return new Response(new Uint8Array(image), {
+        headers: {
+          "Content-Type": "image/jpeg",
+          "Content-Disposition": 'attachment; filename="kolega-qr-card.jpg"',
+          "Cache-Control": "private, no-store",
+        },
+      });
+    } catch (e) {
+      console.warn("Sharp JPEG conversion unavailable on serverless runtime:", e);
+      return new Response(svg, {
+        headers: {
+          "Content-Type": "image/svg+xml",
+          "Content-Disposition": 'attachment; filename="kolega-qr-card.svg"',
+          "Cache-Control": "private, no-store",
+        },
+      });
+    }
+  }
+
+  try {
+    const sharpModule = await import("sharp");
+    const sharp = sharpModule.default;
     const imagePipeline = sharp(Buffer.from(svg));
-    const image = await imagePipeline.jpeg().toBuffer();
+    const image = await imagePipeline.png().toBuffer();
 
     return new Response(new Uint8Array(image), {
       headers: {
-        "Content-Type": "image/jpeg",
-        "Content-Disposition": 'attachment; filename="kolega-qr-card.jpg"',
+        "Content-Type": "image/png",
+        "Content-Disposition": 'attachment; filename="kolega-qr-card.png"',
+        "Cache-Control": "private, no-store",
+      },
+    });
+  } catch (e) {
+    console.warn("Sharp PNG conversion unavailable on serverless runtime:", e);
+    return new Response(svg, {
+      headers: {
+        "Content-Type": "image/svg+xml",
+        "Content-Disposition": 'attachment; filename="kolega-qr-card.svg"',
         "Cache-Control": "private, no-store",
       },
     });
   }
-
-  const imagePipeline = sharp(Buffer.from(svg));
-  const image = await imagePipeline.png().toBuffer();
-
-  return new Response(new Uint8Array(image), {
-    headers: {
-      "Content-Type": "image/png",
-      "Content-Disposition": 'attachment; filename="kolega-qr-card.png"',
-      "Cache-Control": "private, no-store",
-    },
-  });
 }
