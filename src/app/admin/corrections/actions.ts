@@ -143,6 +143,7 @@ async function reviewCorrectionCore(
           correction.id,
         ));
       const isPhysical = correction.newStatus === "ON_TIME" || correction.newStatus === "LATE";
+      const isWfh = correction.newStatus === "WFH";
       let checkInAt: Date | null = null;
       let checkOutAt: Date | null = null;
       let lateMinutes = 0;
@@ -173,10 +174,19 @@ async function reviewCorrectionCore(
             actualHour * 60 + actualMinute - (policyHour * 60 + policyMinute),
           );
         }
+      } else if (isWfh) {
+        checkInAt = jakartaTimeOnDate(
+          record.attendanceDate,
+          correction.proposedCheckInTime || "08:00",
+        );
+        checkOutAt = jakartaTimeOnDate(
+          record.attendanceDate,
+          correction.proposedCheckOutTime || "16:00",
+        );
       }
 
       const newExtraWorkdayApplied = Boolean(
-        isPhysical && correctionDateIsExtraWorkday && checkOutAt,
+        (isPhysical || isWfh) && correctionDateIsExtraWorkday && checkOutAt,
       );
       const impact = getCorrectionBalanceImpact(
         correction.previousStatus,
@@ -196,14 +206,16 @@ async function reviewCorrectionCore(
         where: { id: record.id },
         data: {
           status: correction.newStatus,
-          workMode: correction.newStatus === "WFH" ? "WFH" : "WFO",
+          workMode: isWfh ? "WFH" : "WFO",
           isManualCorrection: true,
           checkInAt,
           checkOutAt,
           lateMinutes,
           extraWorkdayBalanceApplied: newExtraWorkdayApplied,
           absenceBalanceApplied: correction.newStatus === "ALPHA",
-          ...(correction.newStatus === "WFH" && {
+          ...(isWfh && {
+            wfhPlan: correction.wfhPlan ?? record.wfhPlan,
+            wfhReport: correction.wfhReport ?? record.wfhReport,
             locationValidationStatus: "NOT_REQUIRED",
           }),
           updatedAt: reviewedAt,

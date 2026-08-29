@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getJakartaDateKey } from "@/lib/attendance-time";
+import { getJakartaDateKey, timeToMinutes } from "@/lib/attendance-time";
 import { getMaxCorrectionDays } from "@/lib/default-help-rules";
 
 export async function createCorrectionAction(formData: FormData) {
@@ -15,6 +15,8 @@ export async function createCorrectionAction(formData: FormData) {
   const reason = String(formData.get("reason") ?? "").trim();
   let proposedCheckInTime = String(formData.get("proposedCheckInTime") ?? "") || null;
   let proposedCheckOutTime = String(formData.get("proposedCheckOutTime") ?? "") || null;
+  const wfhPlan = String(formData.get("wfhPlan") ?? "").trim() || null;
+  const wfhReport = String(formData.get("wfhReport") ?? "").trim() || null;
 
   // Validate fields
   const validStatuses = [
@@ -38,8 +40,9 @@ export async function createCorrectionAction(formData: FormData) {
   }
 
   const isPhysicalCorrection = newStatus === "ON_TIME" || newStatus === "LATE";
+  const isWfhCorrection = newStatus === "WFH";
 
-  if (isPhysicalCorrection) {
+  if (isPhysicalCorrection || isWfhCorrection) {
     if (!proposedCheckInTime || !/^\d{2}:\d{2}$/.test(proposedCheckInTime)) {
       redirect("/member/corrections?error=missing-fields");
     }
@@ -50,6 +53,12 @@ export async function createCorrectionAction(formData: FormData) {
   } else {
     proposedCheckInTime = null;
     proposedCheckOutTime = null;
+  }
+
+  if (isWfhCorrection) {
+    if (!wfhPlan || !wfhReport || !proposedCheckOutTime) {
+      redirect("/member/corrections?error=missing-fields");
+    }
   }
 
   // Handle optional file attachment (Base64 for serverless compatibility)
@@ -101,8 +110,32 @@ export async function createCorrectionAction(formData: FormData) {
     redirect("/member/corrections?error=out-of-range");
   }
 
-  if (isPhysicalCorrection && diffDays > 0 && !proposedCheckOutTime) {
+  if ((isPhysicalCorrection || isWfhCorrection) && diffDays > 0 && !proposedCheckOutTime) {
     redirect("/member/corrections?error=missing-checkout");
+  }
+
+  // Validate scheduled duration matching for physical attendance
+  if (isPhysicalCorrection && proposedCheckInTime && proposedCheckOutTime) {
+    const targetStudioId = record.ownerStudioId || record.locationStudioId || currentUser.defaultStudioId;
+    const policy = targetStudioId
+      ? await prisma.attendancePolicy.findFirst({
+          where: { studioId: targetStudioId, isActive: true },
+          orderBy: { createdAt: "desc" },
+          select: { checkInTime: true, checkOutTime: true },
+        })
+      : null;
+
+    const scheduledInMinutes = timeToMinutes(policy?.checkInTime, "08:00");
+    const scheduledOutMinutes = timeToMinutes(policy?.checkOutTime, "16:00");
+    const scheduledDurationMinutes = Math.max(60, scheduledOutMinutes - scheduledInMinutes);
+
+    const proposedInMinutes = timeToMinutes(proposedCheckInTime, "08:00");
+    const proposedOutMinutes = timeToMinutes(proposedCheckOutTime, "16:00");
+    const proposedDurationMinutes = proposedOutMinutes - proposedInMinutes;
+
+    if (proposedDurationMinutes < scheduledDurationMinutes) {
+      redirect("/member/corrections?error=insufficient-duration");
+    }
   }
 
   // Check for existing pending corrections for this record
@@ -132,6 +165,8 @@ export async function createCorrectionAction(formData: FormData) {
       newStatus: newStatus as typeof record.status,
       proposedCheckInTime,
       proposedCheckOutTime,
+      wfhPlan: isWfhCorrection ? wfhPlan : null,
+      wfhReport: isWfhCorrection ? wfhReport : null,
       reason,
       attachmentUrl,
       status: "PENDING",

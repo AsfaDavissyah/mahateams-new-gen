@@ -7,7 +7,7 @@ export function buildDefaultWfoRules(policy?: {
   const checkIn = policy?.checkInTime ?? "08:00";
   const grace = policy?.graceMinutes ?? 10;
   const alphaCutoff = policy?.alphaCutoffTime ?? "12:00";
-  const checkOut = policy?.checkOutTime ?? "17:00";
+  const checkOut = policy?.checkOutTime ?? "16:00";
 
   // Calculate late tolerance threshold
   const [inH, inM] = checkIn.split(":").map(Number);

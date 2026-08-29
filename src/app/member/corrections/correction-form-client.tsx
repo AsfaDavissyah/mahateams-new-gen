@@ -32,7 +32,22 @@ type Props = {
   action: (formData: FormData) => void;
   rulesContent?: string;
   maxCorrectionDays?: number;
+  policyCheckInTime?: string;
+  policyCheckOutTime?: string;
 };
+
+function parseTimeToMinutes(timeStr: string, fallback: number): number {
+  if (!timeStr || !/^\d{2}:\d{2}$/.test(timeStr)) return fallback;
+  const [hours, minutes] = timeStr.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function minutesToTime(totalMinutes: number): string {
+  const clamped = Math.max(0, Math.min(24 * 60 - 1, totalMinutes));
+  const hours = Math.floor(clamped / 60);
+  const minutes = clamped % 60;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
 
 const CORRECTION_HELPER_TEXT: Record<string, { title: string; desc: string; variant: "amber" | "violet" | "emerald" | "blue" | "rose" }> = {
   SICK: {
@@ -57,17 +72,17 @@ const CORRECTION_HELPER_TEXT: Record<string, { title: string; desc: string; vari
   },
   ON_TIME: {
     title: "On Time",
-    desc: "Corrects your attendance to present on time. Please provide estimated check-in/out times.",
+    desc: "Corrects your attendance to present on time. Working hours match scheduled work duration.",
     variant: "blue",
   },
   LATE: {
     title: "Late",
-    desc: "Corrects your attendance to late. Please provide estimated check-in/out times.",
+    desc: "Corrects your attendance to late. Check-out time automatically adjusts to fulfill scheduled work duration.",
     variant: "amber",
   },
   WFH: {
     title: "Work From Home",
-    desc: "Corrects your attendance to WFH mode.",
+    desc: "Corrects your attendance to WFH. Requires WFH Work Plan, WFH Work Report, and working hours.",
     variant: "blue",
   },
 };
@@ -81,9 +96,21 @@ export function CorrectionFormClient({
   action,
   rulesContent,
   maxCorrectionDays = 14,
+  policyCheckInTime = "08:00",
+  policyCheckOutTime = "16:00",
 }: Props) {
   const [newStatus, setNewStatus] = useState("ON_TIME");
   const [selectedRecordId, setSelectedRecordId] = useState(preselectedRecord?.id ?? "");
+
+  const policyStartMinutes = parseTimeToMinutes(policyCheckInTime, 8 * 60);
+  const policyEndMinutes = parseTimeToMinutes(policyCheckOutTime, 16 * 60);
+  const scheduledDurationMinutes = Math.max(60, policyEndMinutes - policyStartMinutes);
+  const scheduledDurationHours = (scheduledDurationMinutes / 60).toFixed(
+    scheduledDurationMinutes % 60 === 0 ? 0 : 1
+  );
+
+  const [proposedCheckInTime, setProposedCheckInTime] = useState(policyCheckInTime || "08:00");
+  const [proposedCheckOutTime, setProposedCheckOutTime] = useState(policyCheckOutTime || "16:00");
 
   function formatDate(date: Date) {
     return new Intl.DateTimeFormat("en-US", {
@@ -94,7 +121,9 @@ export function CorrectionFormClient({
     }).format(new Date(date));
   }
 
-  const showTimeInput = newStatus === "ON_TIME" || newStatus === "LATE";
+  const isWfh = newStatus === "WFH";
+  const isPhysical = newStatus === "ON_TIME" || newStatus === "LATE";
+  const showTimeInput = isPhysical || isWfh;
   const selectedRecord = preselectedRecord ?? recentRecords.find((record) => record.id === selectedRecordId) ?? null;
   const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
   const selectedDateKey = selectedRecord
@@ -102,6 +131,32 @@ export function CorrectionFormClient({
     : "";
   const isPastRecord = Boolean(selectedDateKey && selectedDateKey < todayKey);
   const helper = CORRECTION_HELPER_TEXT[newStatus];
+
+  const handleStatusChange = (status: string) => {
+    setNewStatus(status);
+    if (status === "ON_TIME" || status === "LATE") {
+      const inMinutes = parseTimeToMinutes(proposedCheckInTime, 8 * 60);
+      setProposedCheckOutTime(minutesToTime(inMinutes + scheduledDurationMinutes));
+    } else if (status === "WFH") {
+      setProposedCheckOutTime(policyCheckOutTime || "16:00");
+    }
+  };
+
+  const handleCheckInChange = (newInTime: string) => {
+    setProposedCheckInTime(newInTime);
+    if (isPhysical) {
+      const inMinutes = parseTimeToMinutes(newInTime, 8 * 60);
+      setProposedCheckOutTime(minutesToTime(inMinutes + scheduledDurationMinutes));
+    }
+  };
+
+  const currentInMinutes = parseTimeToMinutes(proposedCheckInTime, 8 * 60);
+  const currentOutMinutes = parseTimeToMinutes(proposedCheckOutTime, 16 * 60);
+  const currentDurationMinutes = currentOutMinutes - currentInMinutes;
+  const isInsufficientDuration =
+    isPhysical &&
+    (isPastRecord || Boolean(proposedCheckOutTime)) &&
+    currentDurationMinutes < scheduledDurationMinutes;
 
   return (
     <form action={action} method="POST" encType="multipart/form-data" className="grid gap-4">
@@ -143,7 +198,7 @@ export function CorrectionFormClient({
                   </div>
                   <div>
                     <h4 className="font-bold text-zinc-900 dark:text-zinc-200">2. Estimated Check-in/out Time</h4>
-                    <p className="mt-0.5">If correcting your status to physical presence (On Time or Late), you must provide the proposed check-in time (and check-out time for past days) so the system can calculate late minutes accurately.</p>
+                    <p className="mt-0.5">If correcting your status to physical presence (On Time or Late) or WFH, you must provide the proposed check-in and check-out times so the system can calculate attendance accurately.</p>
                   </div>
                 </div>
               )}
@@ -186,7 +241,7 @@ export function CorrectionFormClient({
           id="new-status"
           name="newStatus"
           value={newStatus}
-          onChange={(e) => setNewStatus(e.target.value)}
+          onChange={(e) => handleStatusChange(e.target.value)}
           className="h-9 w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 px-3 text-sm outline-none focus:border-zinc-950 dark:focus:border-zinc-300 focus:ring-1 focus:ring-zinc-950 dark:focus:ring-zinc-300"
           required
         >
@@ -233,28 +288,78 @@ export function CorrectionFormClient({
               name="proposedCheckInTime"
               type="time"
               required={showTimeInput}
-              defaultValue="08:00"
+              value={proposedCheckInTime}
+              onChange={(e) => handleCheckInChange(e.target.value)}
               className="w-full h-9 bg-white dark:bg-zinc-950"
             />
-            <p className="text-[10px] text-zinc-500">Enter estimated arrival time at the studio.</p>
+            <p className="text-[10px] text-zinc-500">
+              {isWfh ? "Enter WFH work start time." : "Enter estimated arrival time at the studio."}
+            </p>
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="proposed-check-out-time" className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-              Proposed Check-Out Time (WIB) {isPastRecord ? <span className="text-red-500">*</span> : <span className="text-zinc-400">(optional)</span>}
+              Proposed Check-Out Time (WIB) {isWfh || isPastRecord ? <span className="text-red-500">*</span> : <span className="text-zinc-400">(optional)</span>}
             </label>
             <Input
               id="proposed-check-out-time"
               name="proposedCheckOutTime"
               type="time"
-              required={isPastRecord}
-              defaultValue={isPastRecord ? "17:00" : undefined}
+              required={isWfh || isPastRecord}
+              value={proposedCheckOutTime}
+              onChange={(e) => setProposedCheckOutTime(e.target.value)}
               className="w-full h-9 bg-white dark:bg-zinc-950"
             />
             <p className="text-[10px] text-zinc-500">
-              {isPastRecord
-                ? "Past dates must include check-out time to complete the record."
+              {isWfh
+                ? "Enter WFH work end time."
+                : isPastRecord
+                ? `Fulfills ${scheduledDurationHours}h scheduled duration (${policyCheckInTime} - ${policyCheckOutTime}).`
                 : "Can be left blank for today if not checked out yet."}
             </p>
+            {isInsufficientDuration && (
+              <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                ⚠️ Working duration is {(currentDurationMinutes / 60).toFixed(1)}h. Scheduled duration requires at least {scheduledDurationHours}h.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {isWfh && (
+        <div className="grid gap-3 animate-in fade-in slide-in-from-top-1 duration-150">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="wfh-plan" className="text-sm font-medium text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <span>WFH Work Plan</span>
+                <span className="text-red-500">*</span>
+              </div>
+            </label>
+            <Textarea
+              id="wfh-plan"
+              name="wfhPlan"
+              placeholder="Write down the tasks and targets you planned to work on for this day..."
+              required={isWfh}
+              rows={3}
+              className="bg-white dark:bg-zinc-950"
+            />
+            <p className="text-[10px] text-zinc-500">Details of tasks scheduled for WFH.</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="wfh-report" className="text-sm font-medium text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <span>WFH Work Report</span>
+                <span className="text-red-500">*</span>
+              </div>
+            </label>
+            <Textarea
+              id="wfh-report"
+              name="wfhReport"
+              placeholder="Write down the completed tasks, deliverables, and progress achieved on this day..."
+              required={isWfh}
+              rows={3}
+              className="bg-white dark:bg-zinc-950"
+            />
+            <p className="text-[10px] text-zinc-500">Summary of completed work and outcomes during WFH.</p>
           </div>
         </div>
       )}

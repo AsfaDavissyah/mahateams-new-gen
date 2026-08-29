@@ -77,6 +77,8 @@ type CorrectionItem = {
   newStatus: string | null;
   proposedCheckInTime: string | null;
   proposedCheckOutTime: string | null;
+  wfhPlan?: string | null;
+  wfhReport?: string | null;
   reason: string;
   attachmentUrl: string | null;
   status: string;
@@ -971,6 +973,22 @@ export function ApprovalsTabsClient({
                                       <p className="text-xs font-semibold text-zinc-400">Full Reason</p>
                                       <p className="mt-1 whitespace-pre-wrap leading-relaxed text-zinc-850 dark:text-zinc-200">{corr.reason}</p>
                                     </div>
+                                    {corr.wfhPlan && (
+                                      <div>
+                                        <p className="text-xs font-semibold text-zinc-400">WFH Work Plan</p>
+                                        <p className="mt-1 whitespace-pre-wrap leading-relaxed text-zinc-850 dark:text-zinc-200 rounded-md bg-zinc-50 dark:bg-zinc-900/50 p-2.5 border border-zinc-100 dark:border-zinc-800 text-xs">
+                                          {corr.wfhPlan}
+                                        </p>
+                                      </div>
+                                    )}
+                                    {corr.wfhReport && (
+                                      <div>
+                                        <p className="text-xs font-semibold text-zinc-400">WFH Work Report</p>
+                                        <p className="mt-1 whitespace-pre-wrap leading-relaxed text-zinc-850 dark:text-zinc-200 rounded-md bg-zinc-50 dark:bg-zinc-900/50 p-2.5 border border-zinc-100 dark:border-zinc-800 text-xs">
+                                          {corr.wfhReport}
+                                        </p>
+                                      </div>
+                                    )}
                                     {corr.attachmentUrl && (
                                       <div>
                                         <p className="text-xs font-semibold text-zinc-400">Attachment</p>
@@ -1194,6 +1212,22 @@ export function ApprovalsTabsClient({
                                     <p className="text-xs font-semibold text-zinc-400">Full Reason</p>
                                     <p className="mt-1 whitespace-pre-wrap leading-relaxed text-zinc-850 dark:text-zinc-200">{corr.reason}</p>
                                   </div>
+                                  {corr.wfhPlan && (
+                                    <div>
+                                      <p className="text-xs font-semibold text-zinc-400">WFH Work Plan</p>
+                                      <p className="mt-1 whitespace-pre-wrap leading-relaxed text-zinc-850 dark:text-zinc-200 rounded-md bg-zinc-50 dark:bg-zinc-900/50 p-2.5 border border-zinc-100 dark:border-zinc-800 text-xs">
+                                        {corr.wfhPlan}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {corr.wfhReport && (
+                                    <div>
+                                      <p className="text-xs font-semibold text-zinc-400">WFH Work Report</p>
+                                      <p className="mt-1 whitespace-pre-wrap leading-relaxed text-zinc-850 dark:text-zinc-200 rounded-md bg-zinc-50 dark:bg-zinc-900/50 p-2.5 border border-zinc-100 dark:border-zinc-800 text-xs">
+                                        {corr.wfhReport}
+                                      </p>
+                                    </div>
+                                  )}
                                   {corr.attachmentUrl && (
                                     <div>
                                       <p className="text-xs font-semibold text-zinc-400">Attachment</p>

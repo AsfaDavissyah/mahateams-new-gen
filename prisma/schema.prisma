@@ -358,6 +358,8 @@ model AttendanceCorrection {
   newStatus          AttendanceStatus?
   proposedCheckInTime String?
   proposedCheckOutTime String?
+  wfhPlan            String?
+  wfhReport          String?
   reason             String
   attachmentUrl      String?
   status             RequestStatus    @default(PENDING)

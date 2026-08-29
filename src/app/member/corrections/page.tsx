@@ -91,6 +91,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   "already-processed": "The request cannot be cancelled because it has already been reviewed by an Admin.",
   "attachment-required": "A supporting document is required for Sick Leave and Official Dispensation.",
   "intern-leave": "Interns are not allowed to request annual leave.",
+  "intern-wfh": "Interns are not eligible for WFH corrections or annual leave.",
+  "insufficient-duration": "The proposed working duration must meet the scheduled work hours.",
   "file-size": "Attachment file size is too large (maximum 2MB).",
   "upload-failed": "Failed to process the file attachment.",
 };
@@ -105,6 +107,17 @@ export default async function MemberCorrectionsPage({
   const params = await searchParams;
   const recordIdParam = params.recordId ?? "";
   const loadErrors: string[] = [];
+
+  const activePolicy = currentUser.defaultStudioId
+    ? await prisma.attendancePolicy.findFirst({
+        where: { studioId: currentUser.defaultStudioId, isActive: true },
+        orderBy: { createdAt: "desc" },
+        select: { checkInTime: true, checkOutTime: true },
+      })
+    : null;
+
+  const policyCheckInTime = activePolicy?.checkInTime ?? "08:00";
+  const policyCheckOutTime = activePolicy?.checkOutTime ?? "16:00";
 
   const todayKey = getJakartaDateKey(new Date());
   const todayMidnight = new Date(`${todayKey}T00:00:00.000Z`);
@@ -266,6 +279,8 @@ export default async function MemberCorrectionsPage({
               action={createCorrectionAction}
               rulesContent={helpRules.rules_correction}
               maxCorrectionDays={maxCorrectionDays}
+              policyCheckInTime={policyCheckInTime}
+              policyCheckOutTime={policyCheckOutTime}
             />
           </CardContent>
         </Card>
