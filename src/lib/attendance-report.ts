@@ -76,6 +76,106 @@ export function getMonthRange(month: string) {
   return { start, endExclusive: nextMonth };
 }
 
+export type ReportRangeParams = {
+  /** Date range mode: "YYYY-MM-DD" */
+  from?: string;
+  to?: string;
+  /** Month range mode: "YYYY-MM" */
+  fromMonth?: string;
+  toMonth?: string;
+  /** Legacy single month: "YYYY-MM" */
+  month?: string;
+};
+
+export type ReportRange = {
+  start: Date;
+  endExclusive: Date;
+  label: string;
+};
+
+const RANGE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+function isValidDate(value: string) {
+  return RANGE_KEY_RE.test(value) && !Number.isNaN(dateOnlyFromKey(value).getTime());
+}
+
+/** Summarizes a resolved range into a short human-readable label. */
+export function formatRangeLabel(start: Date, endExclusive: Date): string {
+  const endInclusive = new Date(endExclusive.getTime() - 24 * 60 * 60 * 1000);
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  return `${fmt.format(start)} – ${fmt.format(endInclusive)}`;
+}
+
+/**
+ * Resolves the active report range from URL params.
+ * Priority: date range (from/to) > month range (fromMonth/toMonth) > legacy month > current month.
+ */
+export function resolveReportRange(
+  params: ReportRangeParams
+): ReportRange {
+  if (
+    params.from &&
+    params.to &&
+    isValidDate(params.from) &&
+    isValidDate(params.to)
+  ) {
+    const start = dateOnlyFromKey(params.from);
+    // End is exclusive of the selected "to" day, so add one day.
+    const endExclusive = new Date(
+      dateOnlyFromKey(params.to).getTime() + 24 * 60 * 60 * 1000
+    );
+    if (start <= endExclusive) {
+      return {
+        start,
+        endExclusive,
+        label: formatRangeLabel(start, endExclusive),
+      };
+    }
+  }
+
+  if (
+    params.fromMonth &&
+    params.toMonth &&
+    MONTH_KEY_RE.test(params.fromMonth) &&
+    MONTH_KEY_RE.test(params.toMonth) &&
+    params.fromMonth <= params.toMonth
+  ) {
+    const [ty, tm] = params.toMonth.split("-").map(Number);
+    const start = dateOnlyFromKey(`${params.fromMonth}-01`);
+    const endExclusive = new Date(Date.UTC(ty, tm, 1));
+    if (start < endExclusive) {
+      const endInclusive = new Date(
+        Date.UTC(ty, tm - 1, 1)
+      );
+      return {
+        start,
+        endExclusive,
+        label: formatRangeLabel(start, endInclusive),
+      };
+    }
+  }
+
+  if (params.month && MONTH_KEY_RE.test(params.month)) {
+    const { start, endExclusive } = getMonthRange(params.month);
+    return {
+      start,
+      endExclusive,
+      label: formatRangeLabel(start, endExclusive),
+    };
+  }
+
+  // Fallback: current month (Jakarta).
+  const nowKey = getJakartaDateKey().slice(0, 7);
+  const { start, endExclusive } = getMonthRange(nowKey);
+  return { start, endExclusive, label: formatRangeLabel(start, endExclusive) };
+}
+
 export function formatMonthLabel(month: string) {
   return new Intl.DateTimeFormat("id-ID", {
     month: "long",

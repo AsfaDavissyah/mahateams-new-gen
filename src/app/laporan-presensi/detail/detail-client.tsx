@@ -39,8 +39,8 @@ import {
 import {
   ATTENDANCE_STATUS_COLOR,
   ATTENDANCE_STATUS_LABEL,
-  formatMonthLabel,
 } from "@/lib/attendance-report";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import type { MetricType } from "./page";
 
 type Props = {
@@ -52,7 +52,8 @@ type Props = {
     defaultStudioName: string | null;
   };
   metric: MetricType;
-  month: string;
+  rangeFrom: string;
+  rangeTo: string;
   selectedStudio: string;
   memberStatus: "ALL" | "TEAM" | "INTERN";
   searchQuery: string;
@@ -173,7 +174,8 @@ const METRIC_CONFIG: Record<
 export function DetailStatisticClient({
   currentUser,
   metric,
-  month,
+  rangeFrom,
+  rangeTo,
   selectedStudio,
   memberStatus,
   searchQuery,
@@ -201,21 +203,23 @@ export function DetailStatisticClient({
   // Helper to update URL with new parameters
   const updateParams = useCallback((newParams: Partial<{
     metric: MetricType;
-    month: string;
+    from: string;
+    to: string;
     studio: string;
     memberStatus: string;
     q: string;
   }>) => {
     const p = new URLSearchParams();
     p.set("metric", newParams.metric ?? metric);
-    p.set("month", newParams.month ?? month);
+    p.set("from", newParams.from ?? rangeFrom);
+    p.set("to", newParams.to ?? rangeTo);
     p.set("studio", newParams.studio ?? selectedStudio);
     p.set("memberStatus", newParams.memberStatus ?? memberStatus);
     const qVal = newParams.q !== undefined ? newParams.q : searchQuery;
     if (qVal) p.set("q", qVal);
 
     router.push(`/laporan-presensi/detail?${p.toString()}`);
-  }, [memberStatus, metric, month, router, searchQuery, selectedStudio]);
+  }, [memberStatus, metric, router, searchQuery, selectedStudio, rangeFrom, rangeTo]);
 
   // Debounced auto-update for live search
   useEffect(() => {
@@ -230,7 +234,7 @@ export function DetailStatisticClient({
   // CSV Export Handler
   const handleExportCSV = () => {
     if (metric === "MINUS_WORKDAYS") {
-      const headers = ["Nama", "Email", "Role", "Status Anggota", "Default Studio", "Hutang Hari Kerja (Hari)", "Mulai Intern", "Selesai Intern"];
+      const headers = ["Name", "Email", "Role", "Member Status", "Default Studio", "Workday Debt (Days)", "Intern Start", "Intern End"];;
       const rows = minusWorkdayUsers.map((u) => [
         `"${u.name}"`,
         `"${u.email}"`,
@@ -250,7 +254,7 @@ export function DetailStatisticClient({
       link.click();
       document.body.removeChild(link);
     } else {
-      const headers = ["Tanggal", "Nama", "Email", "Status Anggota", "Mode Kerja", "Status", "Jam Masuk", "Jam Keluar", "Terlambat (Menit)", "Rencana WFH / Catatan", "Studio"];
+      const headers = ["Date", "Name", "Email", "Member Status", "Work Mode", "Status", "Check-In", "Check-Out", "Late (Minutes)", "Plan / Notes", "Studio"];
       const rows = attendanceRecords.map((r) => [
         r.attendanceDate.slice(0, 10),
         `"${r.user.name}"`,
@@ -268,7 +272,7 @@ export function DetailStatisticClient({
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement("a");
       link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `Presensi_${metric}_${month}_${studioLabel}.csv`);
+      link.setAttribute("download", `Presensi_${metric}_${rangeFrom}_${rangeTo}_${studioLabel}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -312,7 +316,7 @@ export function DetailStatisticClient({
               className={buttonVariants({ variant: "outline", size: "sm", className: "h-9 gap-1.5" })}
             >
               <ArrowLeft className="size-4" />
-              Kembali ke Laporan
+              Back to Report
             </Link>
             <Link
               href={dashboardBackUrl}
@@ -330,7 +334,7 @@ export function DetailStatisticClient({
               className="h-9 gap-1.5 text-xs"
             >
               <Download className="size-3.5" />
-              Ekspor CSV
+              Export CSV
             </Button>
             <Button
               variant="outline"
@@ -339,7 +343,7 @@ export function DetailStatisticClient({
               className="h-9 gap-1.5 text-xs"
             >
               <Printer className="size-3.5" />
-              Cetak
+              Print
             </Button>
           </div>
         </div>
@@ -387,22 +391,39 @@ export function DetailStatisticClient({
           })}
         </section>
 
-        {/* Filter Controls Toolbar */}
-        <Card className="shadow-none border border-zinc-200 dark:border-zinc-800 no-print">
-          <CardContent className="p-4 flex flex-wrap items-end gap-3 justify-between">
-            <div className="flex flex-wrap items-end gap-3 flex-1">
-              {/* Month Picker */}
+        {/* Data Table Section */}
+        <Card className="shadow-none border border-zinc-200 dark:border-zinc-800">
+          <CardHeader className="pb-3 border-b border-zinc-100 dark:border-zinc-800 gap-3">
+            <div className="flex items-center gap-2.5">
+              <ActiveIcon className={`size-5 ${activeConfig.color}`} />
+              <div>
+                <CardTitle className="text-base font-bold flex items-center gap-2">
+                  <span>{activeConfig.label}</span>
+                  <Badge variant="outline" className="font-normal text-xs">
+                    {metric === "MINUS_WORKDAYS"
+                      ? `${minusWorkdayUsers.length} Members`
+                      : `${attendanceRecords.length} Records`}
+                  </Badge>
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  {metric === "MINUS_WORKDAYS"
+                    ? "List of members with workday debt (< 0)."
+                    : `Attendance data for ${rangeFrom} to ${rangeTo} for ${studioLabel}.`}
+                </CardDescription>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-end gap-3 flex-1 justify-end">
               {metric !== "MINUS_WORKDAYS" && (
                 <div className="grid gap-1.5">
-                  <label htmlFor="filter-month" className="text-xs font-medium text-muted-foreground">
-                    Month
+                  <label htmlFor="filter-range-from" className="text-xs font-medium text-muted-foreground">
+                    Periode
                   </label>
-                  <input
-                    id="filter-month"
-                    type="month"
-                    value={month}
-                    onChange={(e) => updateParams({ month: e.target.value })}
-                    className="h-9 rounded-md border border-input bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  <DateRangePicker
+                    value={{ from: rangeFrom, to: rangeTo }}
+                    onChange={({ from, to }) =>
+                      updateParams({ from, to })
+                    }
                   />
                 </div>
               )}
@@ -482,47 +503,39 @@ export function DetailStatisticClient({
                   )}
                 </div>
               </div>
-            </div>
 
-            {(searchQuery || memberStatus !== "ALL" || (isSuperAdmin && selectedStudio !== "all")) && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  updateParams({
-                    q: "",
-                    memberStatus: "ALL",
-                    studio: isSuperAdmin ? "all" : selectedStudio,
-                  })
-                }
-                className="h-9 text-xs text-muted-foreground"
-              >
-                Reset Filter
-              </Button>
-            )}
-          </CardContent>
-        </Card>
+              {(() => {
+                const defaultFrom = (() => {
+                  const now = new Date();
+                  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-01`;
+                })();
+                const defaultTo = new Date(
+                  Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 0)
+                )
+                  .toISOString()
+                  .slice(0, 10);
+                const hasActiveFilters =
+                  searchQuery ||
+                  memberStatus !== "ALL" ||
+                  (isSuperAdmin && selectedStudio !== "all") ||
+                  rangeFrom !== defaultFrom ||
+                  rangeTo !== defaultTo;
 
-        {/* Data Table Section */}
-        <Card className="shadow-none border border-zinc-200 dark:border-zinc-800">
-          <CardHeader className="pb-3 border-b border-zinc-100 dark:border-zinc-800 flex flex-row items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <ActiveIcon className={`size-5 ${activeConfig.color}`} />
-              <div>
-                <CardTitle className="text-base font-bold flex items-center gap-2">
-                  <span>{activeConfig.label}</span>
-                  <Badge variant="outline" className="font-normal text-xs">
-                    {metric === "MINUS_WORKDAYS"
-                      ? `${minusWorkdayUsers.length} Members`
-                      : `${attendanceRecords.length} Records`}
-                  </Badge>
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  {metric === "MINUS_WORKDAYS"
-                    ? "List of members with workday debt (< 0)."
-                    : `Attendance data for ${formatMonthLabel(month)} for ${studioLabel}.`}
-                </CardDescription>
-              </div>
+                return hasActiveFilters ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      router.push(
+                        `/laporan-presensi/detail?metric=${metric}&from=${defaultFrom}&to=${defaultTo}${isSuperAdmin ? "&studio=all" : ""}`
+                      )
+                    }
+                    className="h-9 text-xs text-muted-foreground"
+                  >
+                    Reset Filter
+                  </Button>
+                ) : null;
+              })()}
             </div>
           </CardHeader>
 
@@ -531,7 +544,7 @@ export function DetailStatisticClient({
               /* Table View for MINUS_WORKDAYS */
               minusWorkdayUsers.length === 0 ? (
                 <div className="p-8 text-center text-muted-foreground text-sm">
-                  Tidak ada anggota dengan saldo hutang hari kerja (minus).
+                  No members with negative workday balance found.
                 </div>
               ) : (
                 <Table>
@@ -572,20 +585,20 @@ export function DetailStatisticClient({
                             {user.defaultStudio?.name || "-"}
                             {user.placementStudio && (
                               <span className="text-muted-foreground block text-[11px]">
-                                Penempatan: {user.placementStudio.name}
+                                Placement: {user.placementStudio.name}
                               </span>
                             )}
                           </TableCell>
                           <TableCell className="text-center">
                             <Badge className="bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 border-red-200 dark:border-red-900 font-bold px-2.5 py-0.5">
-                              -{debtDays} Hari
+                              -{debtDays} Days
                             </Badge>
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground">
                             {user.memberStatus === "INTERN" && user.internStartDate ? (
                               <span>
-                                {user.internStartDate.slice(0, 10)} s/d{" "}
-                                {user.internEndDate ? user.internEndDate.slice(0, 10) : "Selesai"}
+                                {user.internStartDate.slice(0, 10)} to{" "}
+                                {user.internEndDate ? user.internEndDate.slice(0, 10) : "End"}
                               </span>
                             ) : (
                               "-"
@@ -606,7 +619,7 @@ export function DetailStatisticClient({
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-muted-foreground">Belum ada</span>
+                              <span className="text-muted-foreground">No attendance yet</span>
                             )}
                           </TableCell>
                         </TableRow>
@@ -619,7 +632,7 @@ export function DetailStatisticClient({
               /* Table View for Attendance Records */
               attendanceRecords.length === 0 ? (
                 <div className="p-8 text-center text-muted-foreground text-sm">
-                  Tidak ada catatan presensi ditemukan untuk filter ini.
+                  No attendance records found for these filters.
                 </div>
               ) : (
                 <Table>
@@ -698,7 +711,7 @@ export function DetailStatisticClient({
                               </span>
                               {r.lateMinutes && r.lateMinutes > 0 ? (
                                 <span className="text-[10px] text-orange-600 dark:text-orange-400 font-semibold block">
-                                  (Terlambat {r.lateMinutes} mnt)
+                                  (Late {r.lateMinutes} min)
                                 </span>
                               ) : null}
                             </div>
@@ -732,7 +745,7 @@ export function DetailStatisticClient({
                             {r.ownerStudio?.name || "-"}
                             {r.locationValidationStatus === "OUTSIDE_RADIUS" && (
                               <span className="text-[10px] text-amber-600 dark:text-amber-400 block font-semibold">
-                                Di Luar Radius
+                                Out of Radius
                               </span>
                             )}
                           </TableCell>

@@ -17,13 +17,10 @@ import {
 import { DashboardShell } from "@/components/dashboard-shell";
 import { AttendanceReportExportClient } from "./export-client";
 import { LaporanPresensiTabsClient } from "./laporan-presensi-tabs-client";
-import { LaporanPresensiFilterClient } from "./laporan-presensi-filter-client";
 import {
   ATTENDANCE_STATUS_COLOR,
   ATTENDANCE_STATUS_LABEL,
-  formatMonthLabel,
-  getMonthRange,
-  normalizeReportMonth,
+  resolveReportRange,
   summarizeAttendanceStatuses,
 } from "@/lib/attendance-report";
 import { requireAnyRole } from "@/lib/auth";
@@ -31,6 +28,8 @@ import { prisma } from "@/lib/prisma";
 import { materializeDailyAlpha } from "@/lib/attendance-alpha";
 
 export const dynamic = "force-dynamic";
+
+const toKey = (date: Date) => date.toISOString().slice(0, 10);
 
 const FILTERABLE_STATUSES = [
   "ON_TIME",
@@ -49,15 +48,23 @@ function normalizeStatus(value?: string) {
 export default async function AttendanceReportPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; studio?: string; status?: string }>;
+  searchParams: Promise<{
+    from?: string;
+    to?: string;
+    fromMonth?: string;
+    toMonth?: string;
+    month?: string;
+    studio?: string;
+    status?: string;
+  }>;
 }) {
   const [currentUser, params] = await Promise.all([
     requireAnyRole(["SUPER_ADMIN", "ADMIN"]),
     searchParams,
   ]);
-  const month = normalizeReportMonth(params.month);
   const status = normalizeStatus(params.status);
-  const { start, endExclusive } = getMonthRange(month);
+  const range = resolveReportRange(params);
+  const { start, endExclusive } = range;
 
   const isSuperAdmin = currentUser.role === "SUPER_ADMIN";
 
@@ -264,7 +271,7 @@ export default async function AttendanceReportPage({
       currentPath="/laporan-presensi"
       badge="PostgreSQL Data"
       title="Attendance Report"
-      description={`${formatMonthLabel(month)}. ${
+      description={`${range.label}. ${
         isSuperAdmin
           ? "Scope can include all studios."
           : `Scope is locked to ${currentUser.defaultStudio?.name ?? "the Admin studio"}.`
@@ -292,28 +299,17 @@ export default async function AttendanceReportPage({
       `}} />
 
       <div className="flex flex-col gap-4">
-        <Card className="shadow-none">
-          <CardContent className="p-4 flex flex-wrap items-end justify-between gap-4">
-            <LaporanPresensiFilterClient
-              initialMonth={month}
-              initialStatus={status}
-              filterableStatuses={FILTERABLE_STATUSES}
-            />
-
-            <div className="grid gap-1.5 justify-self-end">
-              <div className="h-5" />
-              <AttendanceReportExportClient
-                records={serializedRecords}
-                monthLabel={formatMonthLabel(month)}
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="flex justify-end">
+          <AttendanceReportExportClient
+            records={serializedRecords}
+            monthLabel={range.label}
+          />
+        </div>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {metrics.map((metric) => {
           const Icon = metric.icon;
-          const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&month=${month}&studio=${studioScope}`;
+          const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&from=${toKey(range.start)}&to=${toKey(range.endExclusive)}&studio=${studioScope}`;
 
           return (
             <Link key={metric.label} href={targetUrl} className="block group">
@@ -341,6 +337,10 @@ export default async function AttendanceReportPage({
         statusLabel={ATTENDANCE_STATUS_LABEL}
         studios={studios}
         isSuperAdmin={isSuperAdmin}
+        initialFrom={toKey(range.start)}
+        initialTo={toKey(new Date(range.endExclusive.getTime() - 24 * 60 * 60 * 1000))}
+        initialStatus={status}
+        filterableStatuses={FILTERABLE_STATUSES}
       />
       </div>
     </DashboardShell>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AttendanceTableBodyClient } from "./attendance-table-body-client";
@@ -9,6 +10,8 @@ import { getMood } from "@/lib/moods";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AttendanceDetailDialog, type DetailRecord } from "./attendance-detail-dialog";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance-report";
 
 
 type SerializedRecord = DetailRecord;
@@ -19,6 +22,10 @@ type Props = {
   statusLabel: Record<string, string>;
   studios?: { id: string; name: string }[];
   isSuperAdmin?: boolean;
+  initialFrom: string;
+  initialTo: string;
+  initialStatus: string;
+  filterableStatuses: readonly string[];
 };
 
 function formatDate(dateStr: string) {
@@ -30,13 +37,61 @@ function formatDate(dateStr: string) {
   }).format(new Date(dateStr));
 }
 
+function defaultFromKey() {
+  const now = new Date();
+  const y = now.getUTCFullYear();
+  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
+  return `${y}-${m}-01`;
+}
+
+function defaultToKey() {
+  const now = new Date();
+  const last = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0));
+  return last.toISOString().slice(0, 10);
+}
+
 export function LaporanPresensiTabsClient({
   records,
   statusColor,
   statusLabel,
   studios = [],
   isSuperAdmin = false,
+  initialFrom,
+  initialTo,
+  initialStatus,
+  filterableStatuses,
 }: Props) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const updateRangeFilter = ({ from, to }: { from: string; to: string }) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("from", from);
+    params.set("to", to);
+    router.push(`/laporan-presensi?${params.toString()}`);
+  };
+
+  const updateStatusFilter = (newStatus: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("status", newStatus);
+    router.push(`/laporan-presensi?${params.toString()}`);
+  };
+
+  const resetFilters = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("from");
+    params.delete("to");
+    params.delete("fromMonth");
+    params.delete("toMonth");
+    params.delete("status");
+    router.push(`/laporan-presensi?${params.toString()}`);
+  };
+
+  const hasActiveFilters =
+    initialFrom !== defaultFromKey() ||
+    initialTo !== defaultToKey() ||
+    initialStatus !== "ALL";
+
   const [sortField, setSortField] = useState<string>("date");
   const [sortAsc, setSortAsc] = useState<boolean>(false);
   const [studioFilter, setStudioFilter] = useState("ALL");
@@ -251,14 +306,58 @@ export function LaporanPresensiTabsClient({
 
         <TabsContent value="attendance-log">
           <Card className="shadow-none">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-                <FileText className="size-5 text-blue-700 dark:text-blue-400" />
-                Attendance Details
-              </CardTitle>
-              <CardDescription className="text-zinc-500 dark:text-zinc-400">
-                Detailed list of check-in and check-out logs for team members.
-              </CardDescription>
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
+                  <FileText className="size-5 text-blue-700 dark:text-blue-400" />
+                  Attendance Details
+                </CardTitle>
+                <CardDescription className="text-zinc-500 dark:text-zinc-400">
+                  Detailed list of check-in and check-out logs for team members.
+                </CardDescription>
+              </div>
+
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="grid gap-1.5">
+                  <label htmlFor="report-range" className="text-xs font-medium text-muted-foreground">
+                    Period
+                  </label>
+                  <DateRangePicker
+                    value={{ from: initialFrom, to: initialTo }}
+                    onChange={updateRangeFilter}
+                  />
+                </div>
+
+                <div className="grid gap-1.5">
+                  <label htmlFor="report-status" className="text-xs font-medium text-muted-foreground">
+                    Status
+                  </label>
+                  <select
+                    id="report-status"
+                    name="status"
+                    value={initialStatus}
+                    onChange={(e) => updateStatusFilter(e.target.value)}
+                    className="h-9 rounded-md border border-input bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 px-3 text-sm focus:outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <option value="ALL">All Statuses</option>
+                    {filterableStatuses.map((item) => (
+                      <option key={item} value={item}>
+                        {ATTENDANCE_STATUS_LABEL[item]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="h-9 px-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Reset Filter
+                  </button>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto min-w-0 w-full max-w-full">

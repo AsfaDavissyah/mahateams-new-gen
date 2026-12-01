@@ -4,9 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { materializeDailyAlpha } from "@/lib/attendance-alpha";
 import { DashboardShell } from "@/components/dashboard-shell";
 import {
-  formatMonthLabel,
-  getMonthRange,
-  normalizeReportMonth,
+  resolveReportRange,
   summarizeAttendanceStatuses,
 } from "@/lib/attendance-report";
 import { DetailStatisticClient } from "./detail-client";
@@ -47,7 +45,10 @@ export default async function AttendanceDetailStatPage({
 }: {
   searchParams: Promise<{
     metric?: string;
-    month?: string;
+    from?: string;
+    to?: string;
+    fromMonth?: string;
+    toMonth?: string;
     studio?: string;
     memberStatus?: string;
     q?: string;
@@ -59,10 +60,16 @@ export default async function AttendanceDetailStatPage({
   ]);
 
   const metric = normalizeMetric(params.metric);
-  const month = normalizeReportMonth(params.month);
+  const range = resolveReportRange({
+    from: params.from,
+    to: params.to,
+    fromMonth: params.fromMonth,
+    toMonth: params.toMonth,
+  });
+  const { start, endExclusive } = range;
+  const toKey = (date: Date) => date.toISOString().slice(0, 10);
   const memberStatus = normalizeMemberStatus(params.memberStatus);
   const searchQuery = (params.q || "").trim();
-  const { start, endExclusive } = getMonthRange(month);
 
   const isSuperAdmin = currentUser.role === "SUPER_ADMIN";
 
@@ -329,7 +336,7 @@ export default async function AttendanceDetailStatPage({
       currentPath="/laporan-presensi"
       badge="Filtered Statistics Details"
       title="Detail & Filtered Statistics"
-      description={`Displaying data for ${metricTitleMap[metric] || metric} for ${formatMonthLabel(month)} (${studioLabel}).`}
+      description={`Displaying data for ${metricTitleMap[metric] || metric} for ${range.label} (${studioLabel}).`}
     >
       <DetailStatisticClient
         currentUser={{
@@ -340,7 +347,8 @@ export default async function AttendanceDetailStatPage({
           defaultStudioName: currentUser.defaultStudio?.name ?? null,
         }}
         metric={metric}
-        month={month}
+        rangeFrom={toKey(range.start)}
+        rangeTo={toKey(range.endExclusive)}
         selectedStudio={selectedStudioId || "all"}
         memberStatus={memberStatus}
         searchQuery={searchQuery}
