@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getMood } from "@/lib/moods";
@@ -165,11 +165,15 @@ export function AttendanceDetailDialog({
   const [historyPage, setHistoryPage] = useState(1);
 
   const [detailScope, setDetailScope] = useState<"MONTH" | "ALL">("MONTH");
-  const [detailMonth, setDetailMonth] = useState<string>(() => {
+  const [detailRange, setDetailRange] = useState<{ from: string; to: string }>(() => {
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
-    return `${year}-${month}`;
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    return {
+      from: `${year}-${month}-01`,
+      to: `${year}-${month}-${String(lastDay).padStart(2, "0")}`,
+    };
   });
 
   if (record && record.id !== prevRecordId) {
@@ -215,7 +219,10 @@ export function AttendanceDetailDialog({
 
   const filteredHistoryRecords = detailScope === "ALL"
     ? allRecords
-    : allRecords.filter((r) => getDateString(r.attendanceDate).startsWith(detailMonth));
+    : allRecords.filter((r) => {
+        const day = getDateString(r.attendanceDate).slice(0, 10);
+        return day >= detailRange.from && day <= detailRange.to;
+      });
 
   const historyRecords = filteredHistoryRecords;
   const historyPageSize = 5;
@@ -558,22 +565,17 @@ export function AttendanceDetailDialog({
               SECTION 3: RECAP STATISTIC ATTENDANCE (From roles-client.tsx)
              ======================================================== */}
           <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/60 dark:bg-zinc-900/40 p-4 space-y-4 shadow-xs">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
-              <div className="flex items-center gap-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                  <BarChart3 className="size-4 text-indigo-600 dark:text-indigo-400" />
+            <div className="flex items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 whitespace-nowrap truncate">
+                  <BarChart3 className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   Recap Statistic Attendance
                 </h4>
-                <Badge variant="outline" className="border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[10px] px-2 py-0.5 font-semibold">
-                  {detailScope === "MONTH" ? (
-                    detailMonth ? new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date(Number(detailMonth.split("-")[0]), Number(detailMonth.split("-")[1]) - 1, 1)) : "Monthly"
-                  ) : "All Time"}
-                </Badge>
               </div>
 
-              {/* Month / Scope Filter Controls */}
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <div className="flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-0.5 shadow-xs">
+              {/* Scope + Period Filter Controls */}
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-0.5 shadow-xs">
                   <button
                     type="button"
                     onClick={() => setDetailScope("MONTH")}
@@ -583,7 +585,7 @@ export function AttendanceDetailDialog({
                         : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
                     }`}
                   >
-                    Monthly
+                    Period
                   </button>
                   <button
                     type="button"
@@ -599,11 +601,10 @@ export function AttendanceDetailDialog({
                 </div>
 
                 {detailScope === "MONTH" && (
-                  <Input
-                    type="month"
-                    value={detailMonth}
-                    onChange={(e) => setDetailMonth(e.target.value)}
-                    className="h-7 w-36 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs text-zinc-900 dark:text-zinc-100 font-medium cursor-pointer"
+                  <DateRangePicker
+                    value={detailRange}
+                    onChange={setDetailRange}
+                    align="end"
                   />
                 )}
               </div>
