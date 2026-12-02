@@ -1,7 +1,7 @@
-import { DashboardShell } from "@/components/dashboard-shell";
 import { requireRole } from "@/lib/auth";
 import { getPayslips, getMembers, getPayslipStudios } from "./actions";
 import { PayslipClient } from "./payslip-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -15,13 +15,8 @@ export default async function PayslipsPage() {
   ]);
 
   return (
-    <DashboardShell
-      user={actor}
-      currentPath="/super-admin/payslips"
-      title="Payslips"
-      description="Management of monthly team payslip details and distribution."
-      badge="Management"
-    >
+    <>
+      <PageHeader badge="Management" title="Payslips" description="Management of monthly team payslip details and distribution." />
       <div className="p-6">
         <PayslipClient
           initialPayslips={initialPayslips.map((p) => ({
@@ -32,6 +27,6 @@ export default async function PayslipsPage() {
           studios={studios}
         />
       </div>
-    </DashboardShell>
+    </>
   );
 }

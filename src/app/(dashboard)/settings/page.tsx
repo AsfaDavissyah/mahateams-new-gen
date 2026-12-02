@@ -1,4 +1,3 @@
-import { DashboardShell } from "@/components/dashboard-shell";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { WorkdaySettingsClient } from "./workday-settings-client";
@@ -7,6 +6,7 @@ import { HelpDialogsSettingsClient } from "./help-dialogs-settings-client";
 import { BackgroundSettingsCard } from "./background-settings-card";
 import { getHelpRules } from "@/lib/default-help-rules";
 import { SettingsTocLayout } from "./settings-toc-layout";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -52,19 +52,14 @@ export default async function SettingsPage() {
   const helpRules = isSuperAdmin ? await getHelpRules() : null;
 
   return (
-    <DashboardShell
-      user={user}
-      currentPath="/settings"
-      badge="Settings"
-      title="Settings"
-      description="Manage your profile, security PIN, studio configuration, and background appearance on one page."
-    >
+    <>
+      <PageHeader badge="Settings" title="Settings" description="Manage your profile, security PIN, studio configuration, and background appearance on one page." />
       <SettingsTocLayout isSuperAdmin={isSuperAdmin}>
         <ProfileSettingsClient initialUser={user} />
         {isSuperAdmin && <WorkdaySettingsClient studios={studios} />}
         {isSuperAdmin && helpRules && <HelpDialogsSettingsClient initialRules={helpRules} />}
         <BackgroundSettingsCard />
       </SettingsTocLayout>
-    </DashboardShell>
+    </>
   );
 }

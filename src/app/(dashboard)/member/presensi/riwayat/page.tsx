@@ -1,8 +1,8 @@
-import { DashboardShell } from "@/components/dashboard-shell";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getMaxCorrectionDays } from "@/lib/default-help-rules";
 import { RiwayatPresensiClient } from "./riwayat-presensi-table-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -120,13 +120,8 @@ export default async function PersonalAttendanceHistoryPage({
   }).format(monthStart);
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/member/presensi/riwayat"
-      badge="Personal History"
-      title="Attendance History"
-      description={`Monthly attendance logs and presence insights for ${currentUser.name}.`}
-    >
+    <>
+      <PageHeader badge="Personal History" title="Attendance History" description={`Monthly attendance logs and presence insights for ${currentUser.name}.`} />
       <RiwayatPresensiClient
         records={records}
         stats={{
@@ -146,6 +141,6 @@ export default async function PersonalAttendanceHistoryPage({
         maxCorrectionDays={maxCorrectionDays}
         userName={currentUser.name}
       />
-    </DashboardShell>
+    </>
   );
 }

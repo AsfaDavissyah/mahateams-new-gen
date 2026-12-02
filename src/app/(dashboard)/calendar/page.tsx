@@ -1,4 +1,3 @@
-import { DashboardShell } from "@/components/dashboard-shell";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
@@ -7,6 +6,7 @@ import { CalendarGridClient } from "./calendar-grid-client";
 import { getJakartaDateKey } from "@/lib/attendance-time";
 import { getIndonesianHolidays } from "@/lib/calendar";
 import { dedupeCalendarEvents, isApiHolidayCoveredByDbEvent } from "@/lib/calendar-events";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -175,13 +175,9 @@ export default async function CalendarPage({
   const todayDay = Number(todayDateKey.slice(8, 10));
 
   return (
-    <DashboardShell
-      user={user}
-      currentPath="/calendar"
-      badge="Calendar"
-      title="Studio Calendar"
-      description="View and manage national holidays, joint leaves, replacement workdays, and studio events."
-    >
+    <>
+      <>
+      <PageHeader badge="Calendar" title="Studio Calendar" description="View and manage national holidays, joint leaves, replacement workdays, and studio events." />
       <div className="w-full space-y-6">
         {isSuperAdmin && studios.length > 0 && (
           <div className="flex border-b border-zinc-200 dark:border-zinc-800">
@@ -227,6 +223,8 @@ export default async function CalendarPage({
           monthLabel={formatMonthLabel(year, month)}
         />
       </div>
-    </DashboardShell>
+
+          </>
+    </>
   );
 }

@@ -1,6 +1,5 @@
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { AdminDashboardClient } from "./admin-dashboard-client";
 import { ConfettiTrigger } from "@/components/confetti-trigger";
 import { DailySignalsBanner } from "@/components/daily-signals-banner";
@@ -39,6 +38,7 @@ const errorMessages: Record<string, string> = {
 };
 
 import type { Prisma } from "@/generated/prisma/client";
+import { PageHeader } from "@/components/shared/page-header";
 
 async function getAdminDashboardData(userId: string, defaultStudioId: string | null, selectedMonthKey?: string) {
   const reportMonth = normalizeReportMonth(selectedMonthKey);
@@ -474,13 +474,12 @@ export default async function AdminDashboardPage({
   const defaultTab = params.tab === "studio" ? "studio" : "personal";
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/admin"
-      badge="Welcome, Admin"
-      title="Admin Dashboard"
-      description={`Hello ${currentUser.name}. This page contains your personal attendance and studio operational modules.`}
-    >
+    <>
+      <PageHeader
+        badge="Welcome, Admin"
+        title="Admin Dashboard"
+        description={`Hello ${currentUser.name}. This page contains your personal attendance and studio operational modules.`}
+      />
       <ToastNotificationListener successMessages={successMessages} errorMessages={errorMessages} />
       {isBirthday && (
         <>
@@ -511,6 +510,6 @@ export default async function AdminDashboardPage({
         rulesReportContent={helpRules.rules_wfh_report}
         initialCalendarData={initialCalendarData}
       />
-    </DashboardShell>
+    </>
   );
 }

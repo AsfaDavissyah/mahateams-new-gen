@@ -20,7 +20,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { AttachmentViewer } from "@/components/attachment-viewer";
 import { requireAnyRole } from "@/lib/auth";
@@ -28,6 +27,7 @@ import { prisma } from "@/lib/prisma";
 import { cancelRequestAction } from "./actions";
 import { RequestFormClient } from "./request-form-client";
 import { getHelpRules } from "@/lib/default-help-rules";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -191,13 +191,8 @@ export default async function MemberRequestsPage() {
   }
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/member/requests"
-      badge="Member Forms"
-      title="Submit Leave, Sick, Dispensation, Replacement, or WFH Request"
-      description="Submit personal leave, official sick leave, dispensation, replacement leave, or WFH requests here."
-    >
+    <>
+      <PageHeader badge="Member Forms" title="Submit Leave, Sick, Dispensation, Replacement, or WFH Request" description="Submit personal leave, official sick leave, dispensation, replacement leave, or WFH requests here." />
       <ToastNotificationListener
         successMessages={successMessages}
         errorMessages={errorMessages}
@@ -323,6 +318,6 @@ export default async function MemberRequestsPage() {
           </CardContent>
         </Card>
       </div>
-    </DashboardShell>
+    </>
   );
 }

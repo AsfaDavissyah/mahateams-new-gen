@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { getDashboardPath, requireUser } from "@/lib/auth";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { prisma } from "@/lib/prisma";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { MoodClient } from "./mood-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -42,20 +42,17 @@ export default async function MemberMoodPage() {
   }
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/member/mood"
-      badge="Daily Mood"
-      title="Set Daily Mood"
-      description="Update your mood and focus area for today after attendance."
-    >
-      <div className="py-4">
-        <MoodClient
-          initialMood={todayRecord.mood}
-          initialMoodNote={todayRecord.moodNote}
-          dashboardPath={dashboardPath}
-        />
-      </div>
-    </DashboardShell>
+    <>
+      <>
+      <PageHeader badge="Daily Mood" title="Set Daily Mood" description="Update your mood and focus area for today after attendance." />
+        <div className="py-4">
+          <MoodClient
+            initialMood={todayRecord.mood}
+            initialMoodNote={todayRecord.moodNote}
+            dashboardPath={dashboardPath}
+          />
+        </div>
+      </>
+    </>
   );
 }

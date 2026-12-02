@@ -3,13 +3,13 @@ import { Clock3, ArrowLeft, ShieldAlert, QrCode } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { cn } from "@/lib/utils";
 import { QrScannerForm } from "./qr-scanner-form";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -101,13 +101,8 @@ export default async function MemberPresensiPage() {
   const hasCheckedOut = Boolean(existingRecord?.checkOutAt);
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/member"
-      badge="QR Scanner"
-      title="WFO Attendance Scanner"
-      description="Scan your QR Card using your camera to Check-in or Check-out for WFO."
-    >
+    <>
+      <PageHeader badge="QR Scanner" title="WFO Attendance Scanner" description="Scan your QR Card using your camera to Check-in or Check-out for WFO." />
       <div className="max-w-2xl mx-auto space-y-6">
         <ToastNotificationListener
           successMessages={successMessages}
@@ -186,7 +181,7 @@ export default async function MemberPresensiPage() {
           </CardContent>
         </Card>
       </div>
-    </DashboardShell>
+    </>
   );
 }
 

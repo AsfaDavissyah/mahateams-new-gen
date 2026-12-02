@@ -1,7 +1,7 @@
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { PlacementsClient } from "./placements-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -44,18 +44,13 @@ export default async function PlacementsPage() {
   ]);
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/super-admin/placements"
-      badge="Super Admin"
-      title="Placement Management"
-      description="Assign staff or interns to a specific branch studio to validate their WFO check-in location."
-    >
+    <>
+      <PageHeader badge="Super Admin" title="Placement Management" description="Assign staff or interns to a specific branch studio to validate their WFO check-in location." />
       <PlacementsClient
         initialPlacements={placements}
         users={users}
         studios={studios}
       />
-    </DashboardShell>
+    </>
   );
 }

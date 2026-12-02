@@ -1,7 +1,7 @@
-import { DashboardShell } from "@/components/dashboard-shell";
 import { requireUser } from "@/lib/auth";
 import { getMemberPayslips } from "./actions";
 import { MemberPayslipClient } from "./payslip-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -12,13 +12,8 @@ export default async function MemberPayslipsPage() {
   const initialPayslips = isEligible ? await getMemberPayslips() : [];
 
   return (
-    <DashboardShell
-      user={actor}
-      currentPath="/member/payslips"
-      title="My Payslips"
-      description="View details of your monthly salary history."
-      badge="Finance"
-    >
+    <>
+      <PageHeader badge="Finance" title="My Payslips" description="View details of your monthly salary history." />
       <div className="p-6">
         {isEligible ? (
           <MemberPayslipClient
@@ -33,6 +28,6 @@ export default async function MemberPayslipsPage() {
           </div>
         )}
       </div>
-    </DashboardShell>
+    </>
   );
 }

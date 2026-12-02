@@ -20,7 +20,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -32,6 +31,7 @@ import { getHelpRules, getMaxCorrectionDays } from "@/lib/default-help-rules";
 export const dynamic = "force-dynamic";
 
 import { AttachmentViewer } from "@/components/attachment-viewer";
+import { PageHeader } from "@/components/shared/page-header";
 
 const statusLabel: Record<string, string> = {
   PRESENT: "Present",
@@ -237,13 +237,8 @@ export default async function MemberCorrectionsPage({
   }
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/member/corrections"
-      badge="Attendance Correction"
-      title="Submit Past Attendance Correction"
-      description="Use this module to correct past attendance records, such as forgotten check-ins or check-outs."
-    >
+    <>
+      <PageHeader badge="Attendance Correction" title="Submit Past Attendance Correction" description="Use this module to correct past attendance records, such as forgotten check-ins or check-outs." />
       <ToastNotificationListener
         successMessages={{
           created: "Attendance correction requested successfully and is pending approval.",
@@ -382,6 +377,6 @@ export default async function MemberCorrectionsPage({
           </CardContent>
         </Card>
       </div>
-    </DashboardShell>
+    </>
   );
 }

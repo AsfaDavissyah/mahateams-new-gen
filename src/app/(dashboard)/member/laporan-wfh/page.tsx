@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { parseMonthKey, formatMonthLabel } from "@/lib/calendar";
 import { LaporanWfhClient } from "./laporan-wfh-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -81,20 +81,15 @@ export default async function MemberLaporanWfhPage({
   const monthLabel = formatMonthLabel(monthInfo.year, monthInfo.monthIndex);
 
   return (
-    <DashboardShell
-      user={user}
-      currentPath="/member/laporan-wfh"
-      badge="Work Journal"
-      title="Work Journal & Attendance Reports"
-      description="Morning work plans (WFH) and daily work reports (WFO & WFH)."
-    >
+    <>
+      <PageHeader badge="Work Journal" title="Work Journal & Attendance Reports" description="Morning work plans (WFH) and daily work reports (WFO & WFH)." />
       <LaporanWfhClient
         initialRecords={serializedRecords}
         monthKey={monthKey}
         monthOptions={monthOptions}
         monthLabel={monthLabel}
       />
-    </DashboardShell>
+    </>
   );
 }
 

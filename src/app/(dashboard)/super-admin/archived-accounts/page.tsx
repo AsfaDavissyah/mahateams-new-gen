@@ -1,7 +1,7 @@
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { ArchivedAccountsClient } from "./archived-accounts-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -28,14 +28,9 @@ export default async function ArchivedAccountsPage() {
   });
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/super-admin/archived-accounts"
-      badge="Super Admin"
-      title="Inactive & Archived Accounts"
-      description="Manage deactivated, completed intern, and archived accounts. You can restore any account back to active status."
-    >
+    <>
+      <PageHeader badge="Super Admin" title="Inactive & Archived Accounts" description="Manage deactivated, completed intern, and archived accounts. You can restore any account back to active status." />
       <ArchivedAccountsClient initialUsers={archivedUsers} />
-    </DashboardShell>
+    </>
   );
 }

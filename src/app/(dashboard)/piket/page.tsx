@@ -1,11 +1,11 @@
 import { CalendarRange } from "lucide-react";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { PicketBoardClient } from "./picket-board-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -76,13 +76,8 @@ export default async function PicketPage({
   }));
 
   return (
-    <DashboardShell
-      user={user}
-      currentPath="/piket"
-      badge="Picket"
-      title="Studio Picket Board"
-      description="View and manage weekly routine picket duty schedules."
-    >
+    <>
+      <PageHeader badge="Picket" title="Studio Picket Board" description="View and manage weekly routine picket duty schedules." />
       <div className="space-y-6">
         {/* Tabs Studio (Only for Super Admin) */}
         {isSuperAdmin && studios.length > 0 && (
@@ -112,6 +107,6 @@ export default async function PicketPage({
           <PicketBoardClient members={mappedMembers} isManager={isManager} />
         </div>
       </div>
-    </DashboardShell>
+    </>
   );
 }

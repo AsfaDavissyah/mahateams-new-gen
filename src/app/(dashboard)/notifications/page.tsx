@@ -2,11 +2,10 @@ import { Bell, Check, Mail, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { PageHeader } from "@/components/shared/page-header";
 import {
   markNotificationReadFormAction,
   markAllNotificationsReadFormAction,
@@ -28,13 +27,8 @@ export default async function NotificationsPage() {
   const unreadCount = notifications.filter((n) => !n.readAt).length;
 
   return (
-    <DashboardShell
-      user={user}
-      currentPath="/notifications"
-      badge="Notifications"
-      title="Notification Inbox"
-      description="View all message history and notifications."
-    >
+    <>
+      <PageHeader badge="Notifications" title="Notification Inbox" description="View all message history and notifications." />
       <div className="max-w-2xl mx-auto space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -114,6 +108,6 @@ export default async function NotificationsPage() {
           </CardContent>
         </Card>
       </div>
-    </DashboardShell>
+    </>
   );
 }

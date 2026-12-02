@@ -2,10 +2,10 @@ import { CalendarClock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -56,13 +56,8 @@ export default async function MemberSchedulesPage() {
   ]);
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/member/schedules"
-      badge="Personal Schedule"
-      title="My Schedule"
-      description="Personal WFO/WFH work schedule configured by Super Admin."
-    >
+    <>
+      <PageHeader badge="Personal Schedule" title="My Schedule" description="Personal WFO/WFH work schedule configured by Super Admin." />
       <div className="grid gap-4">
         <Card className="shadow-none">
           <CardHeader>
@@ -127,7 +122,7 @@ export default async function MemberSchedulesPage() {
           </CardContent>
         </Card>
       </div>
-    </DashboardShell>
+    </>
   );
 }
 

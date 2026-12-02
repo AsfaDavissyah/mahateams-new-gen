@@ -14,7 +14,6 @@ import {
   CardDescription,
   CardHeader,
 } from "@/components/ui/card";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { AttendanceReportExportClient } from "./export-client";
 import { LaporanPresensiTabsClient } from "./laporan-presensi-tabs-client";
 import {
@@ -26,6 +25,7 @@ import {
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { materializeDailyAlpha } from "@/lib/attendance-alpha";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -266,17 +266,8 @@ export default async function AttendanceReportPage({
   const studioScope = isSuperAdmin ? "all" : (currentUser.defaultStudioId ?? "all");
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/laporan-presensi"
-      badge="PostgreSQL Data"
-      title="Attendance Report"
-      description={`${range.label}. ${
-        isSuperAdmin
-          ? "Scope can include all studios."
-          : `Scope is locked to ${currentUser.defaultStudio?.name ?? "the Admin studio"}.`
-      }`}
-    >
+    <>
+      <PageHeader badge="PostgreSQL Data" title="Attendance Report" description="" />
       {/* CSS @media print helper to hide shell UI */}
       <style dangerouslySetInnerHTML={{ __html: `
         @media print {
@@ -343,6 +334,6 @@ export default async function AttendanceReportPage({
         filterableStatuses={FILTERABLE_STATUSES}
       />
       </div>
-    </DashboardShell>
+    </>
   );
 }

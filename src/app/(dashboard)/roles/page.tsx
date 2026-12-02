@@ -1,9 +1,9 @@
-import { DashboardShell } from "@/components/dashboard-shell";
 import { prisma } from "@/lib/prisma";
 import { requireAnyRole } from "@/lib/auth";
 import { ensureAnnualLeaveForActiveTeams } from "@/lib/annual-leave";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { RolesClient } from "./roles-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -167,17 +167,8 @@ export default async function RolesPage({
   const canEditRoles = currentUser.role === "SUPER_ADMIN";
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/roles"
-      badge={canEditRoles ? "User Management" : "View Only"}
-      title={canEditRoles ? "Users and Roles" : "Studio Users"}
-      description={
-        canEditRoles
-          ? "Super Admin manages Mahative and Kipa members by studio, member type, placement, and account status."
-          : `Admin can only view active users in ${currentUser.defaultStudio?.name ?? "their own studio"}. Account changes are controlled by Super Admin.`
-      }
-    >
+    <>
+      <PageHeader badge={canEditRoles ? "User Management" : "View Only"} title={canEditRoles ? "Users and Roles" : "Studio Users"} description="" />
       <RolesClient
         currentUser={currentUser}
         users={data.users as unknown as Parameters<typeof RolesClient>[0]["users"]}
@@ -185,6 +176,6 @@ export default async function RolesPage({
         mentors={data.mentors}
         initialSearch={params?.search ?? ""}
       />
-    </DashboardShell>
+    </>
   );
 }

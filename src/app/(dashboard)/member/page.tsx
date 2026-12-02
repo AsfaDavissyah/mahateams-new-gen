@@ -20,7 +20,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { createPersonalQrCredentialAction } from "@/app/(dashboard)/member/presensi/actions";
 import { WfhForm } from "@/app/(dashboard)/member/presensi/wfh-form";
 import { WfoJournalForm } from "@/app/(dashboard)/member/presensi/wfo-journal-form";
@@ -66,6 +65,7 @@ import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-pol
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/shared/page-header";
 import {
   dateOnly,
   formatDateKey,
@@ -540,13 +540,8 @@ export default async function MemberDashboardPage({
       ];
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/member"
-      badge="Welcome, Member"
-      title="Member Dashboard"
-      description={`Hello ${currentUser.name}. This dashboard focuses on your personal attendance, schedule, QR card, and request submissions.`}
-    >
+    <>
+      <PageHeader badge="Welcome, Member" title="Member Dashboard" description={`Hello ${currentUser.name}. This dashboard focuses on your personal attendance, schedule, QR card, and request submissions.`} />
       <ToastNotificationListener successMessages={successMessages} errorMessages={errorMessages} />
       {isBirthday && (
         <>
@@ -609,407 +604,407 @@ export default async function MemberDashboardPage({
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_2fr] my-6">
         <div className="space-y-6">
-          {/* Today's Attendance */}
-          <Card className="shadow-none flex flex-col">
-            <div>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center justify-between text-zinc-900 dark:text-zinc-50">
-                  <div className="flex items-center gap-2">
-                    <Clock3 className="size-5 text-blue-700 dark:text-blue-400" />
-                    <span>Today&apos;s Attendance</span>
-                  </div>
-                  <Dialog>
-                    <DialogTrigger
-                      render={
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-full border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer shrink-0 shadow-none"
-                        >
-                          <span>Rules & Info</span>
-                          <ChevronRight className="size-3.5 text-zinc-500" />
-                        </button>
-                      }
-                    />
-                    <DialogContent className="sm:max-w-md border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50">
-                      <DialogHeader>
-                        <DialogTitle>WFO Check-in & Check-out Rules</DialogTitle>
-                        <DialogDescription className="text-xs text-zinc-500 dark:text-zinc-400">
-                          Regulations for physical presence (Work From Office):
-                        </DialogDescription>
-                      </DialogHeader>
-                      {helpRules.rules_wfo ? (
-                        <div
-                          className="rules-rich-editor space-y-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
-                          dangerouslySetInnerHTML={{ __html: helpRules.rules_wfo }}
-                        />
-                      ) : (
-                        <div className="rules-rich-editor space-y-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                          <div>
-                            <h4 className="font-bold text-zinc-900 dark:text-zinc-200">1. Late Limit</h4>
-                            <p className="mt-0.5">Regular check-in is at <b>08:00 AM</b> with a grace period of <b>10 minutes</b> (08:10 AM). Checking in after this will be marked as Late.</p>
-                          </div>
-                          <div>
-                            <h4 className="font-bold text-zinc-900 dark:text-zinc-200">2. Absent (Alpha) Threshold</h4>
-                            <p className="mt-0.5">Employees who have not checked in by <b>12:00 PM (noon)</b> will automatically be marked as Absent (Alpha) for that day.</p>
-                          </div>
-                          <div>
-                            <h4 className="font-bold text-zinc-900 dark:text-zinc-200">3. Early Check-out Lock</h4>
-                            <p className="mt-0.5">The check-out button is locked until the minimum work duration (8 hours from check-in) is met to prevent premature checkout.</p>
-                          </div>
-                          <div className="rounded-lg bg-zinc-50 dark:bg-zinc-900/50 p-2.5 border border-zinc-100 dark:border-zinc-800/80">
-                            <h4 className="font-bold text-orange-700 dark:text-orange-400">Personal Matters & Early Checkout</h4>
-                            <p className="mt-0.5 text-zinc-600 dark:text-zinc-400">If you must leave early for urgent personal matters, you must compensate for the missing hours. The remaining minutes will be added to your time debt balance (Late Owed) to be replaced on another day.</p>
-                          </div>
-                        </div>
-                      )}
-                    </DialogContent>
-                  </Dialog>
-                </CardTitle>
-                <CardDescription className="text-zinc-500 dark:text-zinc-400">
-                  {formatFullDate(new Date())}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-3 grid-cols-3">
-                <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 shadow-sm">
-                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">Check-in</p>
-                  <p className="mt-1 text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                    {formatTime(data.todayRecord?.checkInAt ?? null)}
-                  </p>
-                </div>
-                <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 shadow-sm">
-                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">Check-out</p>
-                  <p className="mt-1 text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                    {formatTime(data.todayRecord?.checkOutAt ?? null)}
-                  </p>
-                </div>
-                <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 shadow-sm">
-                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">Status</p>
-                  <div className="mt-1">
-                    {data.todayRecord ? (
-                      <Badge
-                        className={cn("text-[10px] font-semibold px-1.5 py-0 border shadow-none", statusColor[data.todayRecord.status])}
-                      >
-                        {statusLabel[data.todayRecord.status] ?? data.todayRecord.status}
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 text-[10px] px-1.5 py-0 shadow-none">
-                        Absent
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-
-              {isWfhMode && (
-                <CardContent className="border-t border-zinc-100 dark:border-zinc-800 pt-3 mt-3">
-                  <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50/50 dark:bg-zinc-900/10">
-                    <h3 className="text-xs font-semibold mb-2 text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5">
-                      <Home className="size-3.5 text-emerald-600" />
-                      WFH Attendance
-                    </h3>
-                    <WfhForm
-                      hasCheckedIn={!!data.todayRecord?.checkInAt}
-                      hasCheckedOut={!!data.todayRecord?.checkOutAt}
-                      checkInPlan={data.todayRecord?.wfhPlan}
-                      rulesPlanContent={helpRules.rules_wfh_plan}
-                      rulesReportContent={helpRules.rules_wfh_report}
-                    />
-                  </div>
-                </CardContent>
-              )}
-
-              {!isWfhMode && data.todayRecord?.checkInAt && (
-                <CardContent className="border-t border-zinc-100 dark:border-zinc-800 pt-3 mt-3">
-                  <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50/50 dark:bg-zinc-900/10">
-                    <h3 className="text-xs font-semibold mb-2 text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5 font-sans">
-                      <FileText className="size-3.5 text-emerald-600" />
-                      Today&apos;s WFO Journal
-                    </h3>
-                    <WfoJournalForm
-                      initialJournal={data.todayRecord.wfhReport}
-                      hasCheckedIn={!!data.todayRecord?.checkInAt}
-                      hasCheckedOut={!!data.todayRecord?.checkOutAt}
-                    />
-                  </div>
-                </CardContent>
-              )}
+    {/* Today's Attendance */}
+    <Card className="shadow-none flex flex-col">
+      <div>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center justify-between text-zinc-900 dark:text-zinc-50">
+            <div className="flex items-center gap-2">
+              <Clock3 className="size-5 text-blue-700 dark:text-blue-400" />
+              <span>Today&apos;s Attendance</span>
             </div>
-
-            <CardContent className="mt-auto pt-3 border-t border-zinc-150 dark:border-zinc-850 flex flex-wrap gap-2 justify-between">
-              <Link
-                href="/member/presensi/riwayat"
-                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex items-center gap-1 text-xs")}
-              >
-                <History className="size-3.5" />
-                History
-              </Link>
-              
-              {!isWfhMode && (!data.todayRecord || !data.todayRecord.checkOutAt) && (
-                (data.todayRecord?.checkInAt && !data.todayRecord?.wfhReport?.trim()) ? (
-                  <span
-                    aria-disabled="true"
-                    title="Please fill and save your Today's WFO Journal before checking out."
-                    className={cn(
-                      buttonVariants({ variant: "default", size: "sm" }),
-                      "flex cursor-not-allowed items-center gap-1 text-xs bg-amber-100 dark:bg-amber-950/40 text-amber-850 dark:text-amber-300 border border-amber-200 dark:border-amber-900"
-                    )}
+            <Dialog>
+              <DialogTrigger
+                render={
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-full border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer shrink-0 shadow-none"
                   >
-                    <FileText className="size-3.5 text-amber-600" />
-                    Fill WFO Journal First
-                  </span>
-                ) : isCheckoutLocked ? (
-                  <span
-                    aria-disabled="true"
-                    title={`Check-out opens at ${checkoutAvailableTime}`}
-                    className={cn(
-                      buttonVariants({ variant: "default", size: "sm" }),
-                      "flex cursor-not-allowed items-center gap-1 text-xs bg-zinc-200 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400"
-                    )}
-                  >
-                    <Camera className="size-3.5" />
-                    Locked {checkoutAvailableTime}
-                  </span>
+                    <span>Rules & Info</span>
+                    <ChevronRight className="size-3.5 text-zinc-500" />
+                  </button>
+                }
+              />
+              <DialogContent className="sm:max-w-md border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50">
+                <DialogHeader>
+                  <DialogTitle>WFO Check-in & Check-out Rules</DialogTitle>
+                  <DialogDescription className="text-xs text-zinc-500 dark:text-zinc-400">
+                    Regulations for physical presence (Work From Office):
+                  </DialogDescription>
+                </DialogHeader>
+                {helpRules.rules_wfo ? (
+                  <div
+                    className="rules-rich-editor space-y-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
+                    dangerouslySetInnerHTML={{ __html: helpRules.rules_wfo }}
+                  />
                 ) : (
-                  <Link
-                    href={data.todayRecord?.checkInAt ? "/login?action=checkout" : "/login"}
-                    className={cn(
-                      buttonVariants({ variant: "default", size: "sm" }),
-                      "flex items-center gap-1 text-xs bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-900 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 cursor-pointer"
-                    )}
-                  >
-                    <Camera className="size-3.5" />
-                    {data.todayRecord?.checkInAt ? "Scan Out" : "Scan In"}
-                  </Link>
-                )
-              )}
-            </CardContent>
-          </Card>
-
-          {data.notes && (
-            <Card className="shadow-none border border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/10">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-50">
-                  <FileText className="size-4 text-blue-600 dark:text-blue-450" />
-                  Admin / Management Notes
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-xs text-zinc-600 dark:text-zinc-400 whitespace-pre-line leading-relaxed pb-3">
-                {data.notes}
-              </CardContent>
-            </Card>
-          )}
-
-        </div>
-
-        {/* Work Calendar Card */}
-        <PersonalWorkCalendarClient
-          initialData={initialCalendarData}
-          initialMonthKey={month.monthKey}
-        />
-      </div>
-
-      <div className="mt-6 grid items-stretch gap-4 md:grid-cols-2">
-        <Card className="shadow-none border border-zinc-200 dark:border-zinc-800">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-              <Brush className="size-4 text-amber-600" />
-              Picket Schedule
-            </CardTitle>
-            <CardDescription className="text-xs text-zinc-500">
-              Today&apos;s cleaning duty information.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pb-4 pt-1 text-sm">
-            {data.picketDay && data.picketDay.trim() !== "" ? (
-              <p className="text-zinc-750 dark:text-zinc-355">
-                Your cleaning duty is on <span className="font-semibold text-amber-750 dark:text-amber-400">{data.picketDay}</span>.
-              </p>
-            ) : (
-              <p className="text-zinc-500 dark:text-zinc-400">You are not assigned to picket duty today.</p>
-            )}
-          </CardContent>
-        </Card>
-
-        {data.qrCredential ? (
-          <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-white p-4 shadow-sm animate-in fade-in duration-200 dark:border-zinc-800 dark:bg-zinc-950">
-            <div className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-405">
-              <div className="flex size-9 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/50">
-                <QrCode className="size-4 text-zinc-500" />
-              </div>
-              <div>
-                <p className="font-semibold text-zinc-900 dark:text-zinc-100">Your active QR Card is ready.</p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">Use this card for WFO check-in and check-out.</p>
-              </div>
-            </div>
-            <Link
-              href="/member/qr-card"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-8 text-xs flex items-center gap-1.5 cursor-pointer font-sans"
-              )}
-            >
-              <QrCode className="size-3.5" />
-              View My Card
-            </Link>
+                  <div className="rules-rich-editor space-y-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                    <div>
+                      <h4 className="font-bold text-zinc-900 dark:text-zinc-200">1. Late Limit</h4>
+                      <p className="mt-0.5">Regular check-in is at <b>08:00 AM</b> with a grace period of <b>10 minutes</b> (08:10 AM). Checking in after this will be marked as Late.</p>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-zinc-900 dark:text-zinc-200">2. Absent (Alpha) Threshold</h4>
+                      <p className="mt-0.5">Employees who have not checked in by <b>12:00 PM (noon)</b> will automatically be marked as Absent (Alpha) for that day.</p>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-zinc-900 dark:text-zinc-200">3. Early Check-out Lock</h4>
+                      <p className="mt-0.5">The check-out button is locked until the minimum work duration (8 hours from check-in) is met to prevent premature checkout.</p>
+                    </div>
+                    <div className="rounded-lg bg-zinc-50 dark:bg-zinc-900/50 p-2.5 border border-zinc-100 dark:border-zinc-800/80">
+                      <h4 className="font-bold text-orange-700 dark:text-orange-400">Personal Matters & Early Checkout</h4>
+                      <p className="mt-0.5 text-zinc-600 dark:text-zinc-400">If you must leave early for urgent personal matters, you must compensate for the missing hours. The remaining minutes will be added to your time debt balance (Late Owed) to be replaced on another day.</p>
+                    </div>
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
+          </CardTitle>
+          <CardDescription className="text-zinc-500 dark:text-zinc-400">
+            {formatFullDate(new Date())}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3 grid-cols-3">
+          <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 shadow-sm">
+            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">Check-in</p>
+            <p className="mt-1 text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              {formatTime(data.todayRecord?.checkInAt ?? null)}
+            </p>
           </div>
-        ) : (
-          <Card className="shadow-none border-dashed border-2 border-zinc-200 dark:border-zinc-800">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50 text-base">
-                <QrCode className="size-5 text-zinc-750 dark:text-zinc-400 animate-pulse" />
-                Setup Your QR Card
-              </CardTitle>
-              <CardDescription className="text-zinc-550 dark:text-zinc-450 text-xs">
-                Activate your QR Card once to check in at the studio.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <form action={createPersonalQrCredentialAction}>
-                <Button type="submit" size="sm" className="w-full sm:w-auto bg-zinc-950 text-white hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 font-semibold cursor-pointer">
-                  <ShieldCheck className="mr-1.5 size-4" />
-                  Activate QR Card
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+          <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 shadow-sm">
+            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">Check-out</p>
+            <p className="mt-1 text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              {formatTime(data.todayRecord?.checkOutAt ?? null)}
+            </p>
+          </div>
+          <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 shadow-sm">
+            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">Status</p>
+            <div className="mt-1">
+              {data.todayRecord ? (
+                <Badge
+                  className={cn("text-[10px] font-semibold px-1.5 py-0 border shadow-none", statusColor[data.todayRecord.status])}
+                >
+                  {statusLabel[data.todayRecord.status] ?? data.todayRecord.status}
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 text-[10px] px-1.5 py-0 shadow-none">
+                  Absent
+                </Badge>
+              )}
+            </div>
+          </div>
+        </CardContent>
+
+        {isWfhMode && (
+          <CardContent className="border-t border-zinc-100 dark:border-zinc-800 pt-3 mt-3">
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50/50 dark:bg-zinc-900/10">
+              <h3 className="text-xs font-semibold mb-2 text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5">
+                <Home className="size-3.5 text-emerald-600" />
+                WFH Attendance
+              </h3>
+              <WfhForm
+                hasCheckedIn={!!data.todayRecord?.checkInAt}
+                hasCheckedOut={!!data.todayRecord?.checkOutAt}
+                checkInPlan={data.todayRecord?.wfhPlan}
+                rulesPlanContent={helpRules.rules_wfh_plan}
+                rulesReportContent={helpRules.rules_wfh_report}
+              />
+            </div>
+          </CardContent>
+        )}
+
+        {!isWfhMode && data.todayRecord?.checkInAt && (
+          <CardContent className="border-t border-zinc-100 dark:border-zinc-800 pt-3 mt-3">
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50/50 dark:bg-zinc-900/10">
+              <h3 className="text-xs font-semibold mb-2 text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5 font-sans">
+                <FileText className="size-3.5 text-emerald-600" />
+                Today&apos;s WFO Journal
+              </h3>
+              <WfoJournalForm
+                initialJournal={data.todayRecord.wfhReport}
+                hasCheckedIn={!!data.todayRecord?.checkInAt}
+                hasCheckedOut={!!data.todayRecord?.checkOutAt}
+              />
+            </div>
+          </CardContent>
         )}
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[0.35fr_0.65fr] mt-6">
-        {data.internProfile ? (
-          <Card className="shadow-none flex flex-col justify-between">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
-                Internship Supervision
-              </CardTitle>
-              <CardDescription className="text-xs text-zinc-500">Mentor information and remaining internship period</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 flex-1 flex flex-col justify-between">
-              {/* Mentor Info */}
-              <div className="rounded-md border border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-3 flex flex-col gap-1">
-                <p className="text-[10px] uppercase tracking-wider font-bold text-zinc-400">Supervisor / Mentor</p>
-                <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-                  {data.internProfile.mentor?.name ?? "Not assigned yet"}
-                </p>
-                {data.internProfile.mentor?.email && (
-                  <p className="text-xs text-zinc-500">{data.internProfile.mentor.email}</p>
-                )}
+      <CardContent className="mt-auto pt-3 border-t border-zinc-150 dark:border-zinc-850 flex flex-wrap gap-2 justify-between">
+        <Link
+          href="/member/presensi/riwayat"
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex items-center gap-1 text-xs")}
+        >
+          <History className="size-3.5" />
+          History
+        </Link>
+        
+        {!isWfhMode && (!data.todayRecord || !data.todayRecord.checkOutAt) && (
+          (data.todayRecord?.checkInAt && !data.todayRecord?.wfhReport?.trim()) ? (
+            <span
+              aria-disabled="true"
+              title="Please fill and save your Today's WFO Journal before checking out."
+              className={cn(
+                buttonVariants({ variant: "default", size: "sm" }),
+                "flex cursor-not-allowed items-center gap-1 text-xs bg-amber-100 dark:bg-amber-950/40 text-amber-850 dark:text-amber-300 border border-amber-200 dark:border-amber-900"
+              )}
+            >
+              <FileText className="size-3.5 text-amber-600" />
+              Fill WFO Journal First
+            </span>
+          ) : isCheckoutLocked ? (
+            <span
+              aria-disabled="true"
+              title={`Check-out opens at ${checkoutAvailableTime}`}
+              className={cn(
+                buttonVariants({ variant: "default", size: "sm" }),
+                "flex cursor-not-allowed items-center gap-1 text-xs bg-zinc-200 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400"
+              )}
+            >
+              <Camera className="size-3.5" />
+              Locked {checkoutAvailableTime}
+            </span>
+          ) : (
+            <Link
+              href={data.todayRecord?.checkInAt ? "/login?action=checkout" : "/login"}
+              className={cn(
+                buttonVariants({ variant: "default", size: "sm" }),
+                "flex items-center gap-1 text-xs bg-zinc-950 dark:bg-zinc-100 hover:bg-zinc-900 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 cursor-pointer"
+              )}
+            >
+              <Camera className="size-3.5" />
+              {data.todayRecord?.checkInAt ? "Scan Out" : "Scan In"}
+            </Link>
+          )
+        )}
+      </CardContent>
+    </Card>
+
+    {data.notes && (
+      <Card className="shadow-none border border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/10">
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-zinc-50">
+            <FileText className="size-4 text-blue-600 dark:text-blue-450" />
+            Admin / Management Notes
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="text-xs text-zinc-600 dark:text-zinc-400 whitespace-pre-line leading-relaxed pb-3">
+          {data.notes}
+        </CardContent>
+      </Card>
+    )}
+
+  </div>
+
+  {/* Work Calendar Card */}
+  <PersonalWorkCalendarClient
+    initialData={initialCalendarData}
+    initialMonthKey={month.monthKey}
+  />
+</div>
+
+<div className="mt-6 grid items-stretch gap-4 md:grid-cols-2">
+  <Card className="shadow-none border border-zinc-200 dark:border-zinc-800">
+    <CardHeader className="pb-2">
+      <CardTitle className="text-sm font-bold flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
+        <Brush className="size-4 text-amber-600" />
+        Picket Schedule
+      </CardTitle>
+      <CardDescription className="text-xs text-zinc-500">
+        Today&apos;s cleaning duty information.
+      </CardDescription>
+    </CardHeader>
+    <CardContent className="pb-4 pt-1 text-sm">
+      {data.picketDay && data.picketDay.trim() !== "" ? (
+        <p className="text-zinc-750 dark:text-zinc-355">
+          Your cleaning duty is on <span className="font-semibold text-amber-750 dark:text-amber-400">{data.picketDay}</span>.
+        </p>
+      ) : (
+        <p className="text-zinc-500 dark:text-zinc-400">You are not assigned to picket duty today.</p>
+      )}
+    </CardContent>
+  </Card>
+
+  {data.qrCredential ? (
+    <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-white p-4 shadow-sm animate-in fade-in duration-200 dark:border-zinc-800 dark:bg-zinc-950">
+      <div className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-405">
+        <div className="flex size-9 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <QrCode className="size-4 text-zinc-500" />
+        </div>
+        <div>
+          <p className="font-semibold text-zinc-900 dark:text-zinc-100">Your active QR Card is ready.</p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">Use this card for WFO check-in and check-out.</p>
+        </div>
+      </div>
+      <Link
+        href="/member/qr-card"
+        className={cn(
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "h-8 text-xs flex items-center gap-1.5 cursor-pointer font-sans"
+        )}
+      >
+        <QrCode className="size-3.5" />
+        View My Card
+      </Link>
+    </div>
+  ) : (
+    <Card className="shadow-none border-dashed border-2 border-zinc-200 dark:border-zinc-800">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50 text-base">
+          <QrCode className="size-5 text-zinc-750 dark:text-zinc-400 animate-pulse" />
+          Setup Your QR Card
+        </CardTitle>
+        <CardDescription className="text-zinc-550 dark:text-zinc-450 text-xs">
+          Activate your QR Card once to check in at the studio.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="pt-0">
+        <form action={createPersonalQrCredentialAction}>
+          <Button type="submit" size="sm" className="w-full sm:w-auto bg-zinc-950 text-white hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 font-semibold cursor-pointer">
+            <ShieldCheck className="mr-1.5 size-4" />
+            Activate QR Card
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  )}
+</div>
+
+<div className="grid items-start gap-6 lg:grid-cols-[0.35fr_0.65fr] mt-6">
+  {data.internProfile ? (
+    <Card className="shadow-none flex flex-col justify-between">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
+          Internship Supervision
+        </CardTitle>
+        <CardDescription className="text-xs text-zinc-500">Mentor information and remaining internship period</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4 flex-1 flex flex-col justify-between">
+        {/* Mentor Info */}
+        <div className="rounded-md border border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-3 flex flex-col gap-1">
+          <p className="text-[10px] uppercase tracking-wider font-bold text-zinc-400">Supervisor / Mentor</p>
+          <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+            {data.internProfile.mentor?.name ?? "Not assigned yet"}
+          </p>
+          {data.internProfile.mentor?.email && (
+            <p className="text-xs text-zinc-500">{data.internProfile.mentor.email}</p>
+          )}
+        </div>
+
+        {/* Progress Bar */}
+        {(() => {
+          const start = new Date(data.internProfile.startDate);
+          const end = new Date(data.internProfile.endDate);
+          const startUTC = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
+          const endUTC = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+          const todayKey = getJakartaDateKey(new Date());
+          const todayObj = dateOnlyFromKey(todayKey);
+          const todayUTC = Date.UTC(todayObj.getUTCFullYear(), todayObj.getUTCMonth(), todayObj.getUTCDate());
+
+          const daysRemaining = Math.round((endUTC - todayUTC) / (1000 * 60 * 60 * 24));
+          const totalDays = Math.max(1, Math.round((endUTC - startUTC) / (1000 * 60 * 60 * 24)));
+          const passedDays = Math.max(0, Math.min(totalDays, Math.round((todayUTC - startUTC) / (1000 * 60 * 60 * 24))));
+          const percent = Math.min(100, Math.max(0, Math.round((passedDays / totalDays) * 100)));
+
+          const isOverdue = daysRemaining < -3;
+          const isGracePeriod = daysRemaining < 0 && daysRemaining >= -3;
+          const isEndingToday = daysRemaining === 0;
+
+          const daysLabel = isOverdue
+            ? `Overdue (${Math.abs(daysRemaining)}d past)`
+            : isGracePeriod
+            ? `Grace Period Day ${Math.min(3, Math.abs(daysRemaining))}/3`
+            : isEndingToday
+            ? `Ends Today`
+            : `${daysRemaining} Day${daysRemaining > 1 ? "s" : ""} Left`;
+
+          return (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-zinc-500">Internship Period</span>
+                <span className={cn(
+                  "font-semibold",
+                  isOverdue || isGracePeriod
+                    ? "text-rose-600 dark:text-rose-400"
+                    : isEndingToday
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-zinc-700 dark:text-zinc-300"
+                )}>
+                  {daysLabel}
+                </span>
               </div>
 
-              {/* Progress Bar */}
-              {(() => {
-                const start = new Date(data.internProfile.startDate);
-                const end = new Date(data.internProfile.endDate);
-                const startUTC = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
-                const endUTC = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
-                const todayKey = getJakartaDateKey(new Date());
-                const todayObj = dateOnlyFromKey(todayKey);
-                const todayUTC = Date.UTC(todayObj.getUTCFullYear(), todayObj.getUTCMonth(), todayObj.getUTCDate());
+              <div className="space-y-1">
+                <div className="h-2 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all"
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-[9px] text-zinc-400">
+                  <span>{start.toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
+                  <span className="font-bold text-zinc-600 dark:text-zinc-400">{percent}% completed</span>
+                  <span>{end.toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+      </CardContent>
+    </Card>
+  ) : null}
 
-                const daysRemaining = Math.round((endUTC - todayUTC) / (1000 * 60 * 60 * 24));
-                const totalDays = Math.max(1, Math.round((endUTC - startUTC) / (1000 * 60 * 60 * 24)));
-                const passedDays = Math.max(0, Math.min(totalDays, Math.round((todayUTC - startUTC) / (1000 * 60 * 60 * 24))));
-                const percent = Math.min(100, Math.max(0, Math.round((passedDays / totalDays) * 100)));
-
-                const isOverdue = daysRemaining < -3;
-                const isGracePeriod = daysRemaining < 0 && daysRemaining >= -3;
-                const isEndingToday = daysRemaining === 0;
-
-                const daysLabel = isOverdue
-                  ? `Overdue (${Math.abs(daysRemaining)}d past)`
-                  : isGracePeriod
-                  ? `Grace Period Day ${Math.min(3, Math.abs(daysRemaining))}/3`
-                  : isEndingToday
-                  ? `Ends Today`
-                  : `${daysRemaining} Day${daysRemaining > 1 ? "s" : ""} Left`;
-
-                return (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-zinc-500">Internship Period</span>
-                      <span className={cn(
-                        "font-semibold",
-                        isOverdue || isGracePeriod
-                          ? "text-rose-600 dark:text-rose-400"
-                          : isEndingToday
-                          ? "text-amber-600 dark:text-amber-400"
-                          : "text-zinc-700 dark:text-zinc-300"
-                      )}>
-                        {daysLabel}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="h-2 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all"
-                          style={{ width: `${percent}%` }}
-                        />
-                      </div>
-                      <div className="flex justify-between text-[9px] text-zinc-400">
-                        <span>{start.toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
-                        <span className="font-bold text-zinc-600 dark:text-zinc-400">{percent}% completed</span>
-                        <span>{end.toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-            </CardContent>
-          </Card>
-        ) : null}
-
-        <Card className={cn("shadow-none", !data.internProfile && "lg:col-span-2")}>
-          <CardHeader>
-            <CardTitle className="text-zinc-900 dark:text-zinc-50">My Attendance History</CardTitle>
-            <CardDescription className="text-zinc-500 dark:text-zinc-400">
-              Recent records for the logged-in account.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Default Studio</TableHead>
-                  <TableHead>Mode</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.recentAttendance.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={4}
-                      className="h-24 text-center text-sm text-zinc-500"
-                    >
-                      No attendance records yet.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  data.recentAttendance.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell>{formatDate(item.attendanceDate)}</TableCell>
-                      <TableCell>{item.ownerStudio.name}</TableCell>
-                      <TableCell>
-                        <Badge variant="secondary" className="dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-300">{item.workMode}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant="secondary"
-                          className={statusColor[item.status]}
-                        >
-                          {statusLabel[item.status] ?? item.status}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+  <Card className={cn("shadow-none", !data.internProfile && "lg:col-span-2")}>
+    <CardHeader>
+      <CardTitle className="text-zinc-900 dark:text-zinc-50">My Attendance History</CardTitle>
+      <CardDescription className="text-zinc-500 dark:text-zinc-400">
+        Recent records for the logged-in account.
+      </CardDescription>
+    </CardHeader>
+    <CardContent className="p-0">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Date</TableHead>
+            <TableHead>Default Studio</TableHead>
+            <TableHead>Mode</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data.recentAttendance.length === 0 ? (
+            <TableRow>
+              <TableCell
+                colSpan={4}
+                className="h-24 text-center text-sm text-zinc-500"
+              >
+                No attendance records yet.
+              </TableCell>
+            </TableRow>
+          ) : (
+            data.recentAttendance.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell>{formatDate(item.attendanceDate)}</TableCell>
+                <TableCell>{item.ownerStudio.name}</TableCell>
+                <TableCell>
+                  <Badge variant="secondary" className="dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-300">{item.workMode}</Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge
+                    variant="secondary"
+                    className={statusColor[item.status]}
+                  >
+                    {statusLabel[item.status] ?? item.status}
+                  </Badge>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </CardContent>
+  </Card>
       </div>
-    </DashboardShell>
+    </>
   );
 }

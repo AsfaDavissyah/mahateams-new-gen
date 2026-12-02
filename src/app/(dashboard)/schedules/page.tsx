@@ -1,9 +1,9 @@
-import { DashboardShell } from "@/components/dashboard-shell";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseMonthKey } from "@/lib/calendar";
 import { fetchScheduleDataAction } from "./actions";
 import { SchedulesClient } from "./schedules-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -36,13 +36,8 @@ export default async function WorkSchedulesPage({
   });
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/schedules"
-      badge="Team Schedules"
-      title="Work Schedules"
-      description="Monthly in-studio (WFO) and remote (WFH) work schedules, holidays, and studio events for team members."
-    >
+    <>
+      <PageHeader badge="Team Schedules" title="Work Schedules" description="Monthly in-studio (WFO) and remote (WFH) work schedules, holidays, and studio events for team members." />
       <SchedulesClient
         initialData={initialData}
         initialMonthKey={month.monthKey}
@@ -50,6 +45,6 @@ export default async function WorkSchedulesPage({
         isSuperAdmin={isSuperAdmin}
         studios={studios}
       />
-    </DashboardShell>
+    </>
   );
 }

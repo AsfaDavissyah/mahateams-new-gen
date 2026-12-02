@@ -1,9 +1,9 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { ApprovalsTabsClient } from "./approvals-tabs-client";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -170,17 +170,16 @@ export default async function AdminApprovalsPage({
   const defaultTab = params.tab || "requests";
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/admin/requests"
-      badge={currentUser.role === "SUPER_ADMIN" ? "Super Admin Approval" : "Admin Approval"}
-      title="Approvals & Requests"
-      description={
-        currentUser.role === "SUPER_ADMIN"
-          ? "Manage member leave requests and attendance correction requests from all studios."
-          : `Manage member leave requests and attendance correction requests for studio ${currentUser.defaultStudio?.name ?? ""}.`
-      }
-    >
+    <>
+      <PageHeader
+        badge={currentUser.role === "SUPER_ADMIN" ? "Super Admin Approval" : "Admin Approval"}
+        title="Approvals & Requests"
+        description={
+          currentUser.role === "SUPER_ADMIN"
+            ? "Manage member leave requests and attendance correction requests from all studios."
+            : `Manage member leave requests and attendance correction requests for studio ${currentUser.defaultStudio?.name ?? ""}.`
+        }
+      />
       <ToastNotificationListener successMessages={successMessages} />
 
       <ApprovalsTabsClient
@@ -191,6 +190,6 @@ export default async function AdminApprovalsPage({
         historyCorrections={historyCorrections}
         defaultTab={defaultTab}
       />
-    </DashboardShell>
+    </>
   );
 }

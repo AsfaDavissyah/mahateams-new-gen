@@ -1,10 +1,10 @@
 import { Clock } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DashboardShell } from "@/components/dashboard-shell";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AuditLogsTableClient } from "./audit-logs-table-client";
 import { AuditLogsFilterClient } from "./audit-logs-filter-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -60,13 +60,8 @@ export default async function AuditLogsPage({
   });
 
   return (
-    <DashboardShell
-      user={user}
-      currentPath="/super-admin/audit-logs"
-      badge="Audit Trail"
-      title="Administrator Audit Log"
-      description="Monitor important action history performed by Admin and Super Admin."
-    >
+    <>
+      <PageHeader badge="Audit Trail" title="Administrator Audit Log" description="Monitor important action history performed by Admin and Super Admin." />
       <div className="space-y-6">
         {/* Info Banner */}
         <div className="rounded-xl border border-primary/20 bg-primary/5 dark:bg-primary/10 p-4 text-sm text-zinc-900 dark:text-zinc-100 flex items-start gap-3">
@@ -104,6 +99,6 @@ export default async function AuditLogsPage({
           </CardContent>
         </Card>
       </div>
-    </DashboardShell>
+    </>
   );
 }

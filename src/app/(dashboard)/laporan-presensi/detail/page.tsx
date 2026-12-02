@@ -2,12 +2,12 @@ import type { Prisma } from "@/generated/prisma/client";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { materializeDailyAlpha } from "@/lib/attendance-alpha";
-import { DashboardShell } from "@/components/dashboard-shell";
 import {
   resolveReportRange,
   summarizeAttendanceStatuses,
 } from "@/lib/attendance-report";
 import { DetailStatisticClient } from "./detail-client";
+import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -331,13 +331,8 @@ export default async function AttendanceDetailStatPage({
   };
 
   return (
-    <DashboardShell
-      user={currentUser}
-      currentPath="/laporan-presensi"
-      badge="Filtered Statistics Details"
-      title="Detail & Filtered Statistics"
-      description={`Displaying data for ${metricTitleMap[metric] || metric} for ${range.label} (${studioLabel}).`}
-    >
+    <>
+      <PageHeader badge="Filtered Statistics Details" title="Detail & Filtered Statistics" description={`Displaying data for ${metricTitleMap[metric] || metric} for ${range.label} (${studioLabel}).`} />
       <DetailStatisticClient
         currentUser={{
           id: currentUser.id,
@@ -357,6 +352,6 @@ export default async function AttendanceDetailStatPage({
         attendanceRecords={serializedAttendanceRecords}
         minusWorkdayUsers={serializedMinusWorkdayUsers}
       />
-    </DashboardShell>
+    </>
   );
 }
