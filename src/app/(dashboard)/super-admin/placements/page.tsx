@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PlacementsClient } from "./placements-client";
 import { PageHeader } from "@/components/shared/page-header";
@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 export const dynamic = "force-dynamic";
 
 export default async function PlacementsPage() {
-  const currentUser = await requireRole("SUPER_ADMIN");
+  const currentUser = await requireUser();
 
   const [placements, users, studios] = await Promise.all([
     prisma.placement.findMany({

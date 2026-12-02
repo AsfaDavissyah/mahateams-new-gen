@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminDashboardClient } from "./admin-dashboard-client";
 import { ConfettiTrigger } from "@/components/confetti-trigger";
@@ -429,10 +429,8 @@ export default async function AdminDashboardPage({
 }: {
   searchParams: Promise<{ month?: string; tab?: string }>;
 }) {
-  const [currentUser, params] = await Promise.all([
-    requireRole("ADMIN"),
-    searchParams,
-  ]);
+  const currentUser = await requireUser();
+  const params = await searchParams;
 
   const month = parseMonthKey(params.month);
   const [data, helpRules, initialCalendarData] = await Promise.all([

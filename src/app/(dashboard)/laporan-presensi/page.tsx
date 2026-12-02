@@ -22,7 +22,7 @@ import {
   resolveReportRange,
   summarizeAttendanceStatuses,
 } from "@/lib/attendance-report";
-import { requireAnyRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { materializeDailyAlpha } from "@/lib/attendance-alpha";
 import { PageHeader } from "@/components/shared/page-header";
@@ -59,7 +59,7 @@ export default async function AttendanceReportPage({
   }>;
 }) {
   const [currentUser, params] = await Promise.all([
-    requireAnyRole(["SUPER_ADMIN", "ADMIN"]),
+    requireUser(),
     searchParams,
   ]);
   const status = normalizeStatus(params.status);

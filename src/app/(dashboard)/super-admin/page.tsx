@@ -40,7 +40,7 @@ import {
   normalizeReportMonth,
   summarizeAttendanceStatuses,
 } from "@/lib/attendance-report";
-import { requireRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { cn } from "@/lib/utils";
@@ -331,7 +331,7 @@ export default async function SuperAdminDashboardPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const currentUser = await requireRole("SUPER_ADMIN");
+  const currentUser = await requireUser();
   const params = await searchParams;
 
   const data = await getSuperAdminDashboardData(params.month);

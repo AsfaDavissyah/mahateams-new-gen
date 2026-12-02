@@ -1,4 +1,4 @@
-import { requireAnyRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseMonthKey } from "@/lib/calendar";
 import { fetchScheduleDataAction } from "./actions";
@@ -13,7 +13,7 @@ export default async function WorkSchedulesPage({
   searchParams: Promise<{ month?: string; userId?: string; studioId?: string }>;
 }) {
   const [currentUser, params] = await Promise.all([
-    requireAnyRole(["SUPER_ADMIN", "ADMIN"]),
+    requireUser(),
     searchParams,
   ]);
   const month = parseMonthKey(params.month);

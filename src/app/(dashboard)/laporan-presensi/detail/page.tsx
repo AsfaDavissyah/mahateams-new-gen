@@ -1,5 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { requireAnyRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { materializeDailyAlpha } from "@/lib/attendance-alpha";
 import {
@@ -55,7 +55,7 @@ export default async function AttendanceDetailStatPage({
   }>;
 }) {
   const [currentUser, params] = await Promise.all([
-    requireAnyRole(["SUPER_ADMIN", "ADMIN"]),
+    requireUser(),
     searchParams,
   ]);
 

@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/table";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { AttachmentViewer } from "@/components/attachment-viewer";
-import { requireAnyRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { cancelRequestAction } from "./actions";
 import { RequestFormClient } from "./request-form-client";
@@ -98,7 +98,7 @@ const errorMessages: Record<string, string> = {
 };
 
 export default async function MemberRequestsPage() {
-  const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
+  const currentUser = await requireUser();
   const [userWithBalance, helpRules] = await Promise.all([
     prisma.user.findUnique({
       where: { id: currentUser.id },

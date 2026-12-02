@@ -62,7 +62,7 @@ import {
 } from "@/lib/attendance-report";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
-import { requireRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/shared/page-header";
@@ -376,10 +376,8 @@ export default async function MemberDashboardPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const [currentUser, params] = await Promise.all([
-    requireRole("MEMBER"),
-    searchParams,
-  ]);
+  const currentUser = await requireUser();
+  const params = await searchParams;
 
   const month = parseMonthKey(params.month);
   const [data, helpRules, initialCalendarData] = await Promise.all([

@@ -3,7 +3,7 @@ import { Clock3, ArrowLeft, ShieldAlert, QrCode } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { requireAnyRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { cn } from "@/lib/utils";
@@ -65,7 +65,7 @@ const errorMessages: Record<string, string> = {
 };
 
 export default async function MemberPresensiPage() {
-  const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
+  const currentUser = await requireUser();
   const dashboardPath = currentUser.role === "ADMIN" ? "/admin" : "/member";
 
   const todayKey = getJakartaDateKey();

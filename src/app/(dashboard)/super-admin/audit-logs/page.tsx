@@ -1,6 +1,6 @@
 import { Clock } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { requireRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AuditLogsTableClient } from "./audit-logs-table-client";
 import { AuditLogsFilterClient } from "./audit-logs-filter-client";
@@ -13,7 +13,7 @@ export default async function AuditLogsPage({
 }: {
   searchParams: Promise<{ actorId?: string; entity?: string; search?: string }>;
 }) {
-  const user = await requireRole("SUPER_ADMIN");
+  const user = await requireUser();
   const params = await searchParams;
 
   const filterActorId = params.actorId || "";

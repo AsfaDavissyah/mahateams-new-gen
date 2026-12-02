@@ -1,5 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { requireAnyRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ApprovalsTabsClient } from "./approvals-tabs-client";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
@@ -18,7 +18,7 @@ export default async function AdminApprovalsPage({
 }: {
   searchParams: Promise<{ success?: string; error?: string; tab?: string }>;
 }) {
-  const currentUser = await requireAnyRole(["SUPER_ADMIN", "ADMIN"]);
+  const currentUser = await requireUser();
   const params = await searchParams;
 
   const adminStudioId = currentUser.defaultStudioId ?? "__NO_STUDIO__";

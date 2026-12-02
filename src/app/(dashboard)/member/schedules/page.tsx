@@ -2,7 +2,7 @@ import { CalendarClock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireAnyRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { PageHeader } from "@/components/shared/page-header";
@@ -29,7 +29,7 @@ function formatDate(date: Date) {
 }
 
 export default async function MemberSchedulesPage() {
-  const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
+  const currentUser = await requireUser();
   const { start, end, today } = getMonthRange();
 
   const [personalSchedules, todaySchedule] = await Promise.all([

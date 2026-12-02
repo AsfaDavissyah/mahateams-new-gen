@@ -21,7 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
-import { requireAnyRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createCorrectionAction, cancelCorrectionAction } from "./actions";
 import { getJakartaDateKey } from "@/lib/attendance-time";
@@ -102,7 +102,7 @@ export default async function MemberCorrectionsPage({
 }: {
   searchParams: Promise<{ recordId?: string; success?: string; error?: string }>;
 }) {
-  const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
+  const currentUser = await requireUser();
   const maxCorrectionDays = await getMaxCorrectionDays();
   const params = await searchParams;
   const recordIdParam = params.recordId ?? "";

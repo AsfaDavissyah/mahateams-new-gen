@@ -1,4 +1,4 @@
-import { requireAnyRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getMaxCorrectionDays } from "@/lib/default-help-rules";
 import { RiwayatPresensiClient } from "./riwayat-presensi-table-client";
@@ -26,7 +26,7 @@ export default async function PersonalAttendanceHistoryPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
+  const currentUser = await requireUser();
   const maxCorrectionDays = await getMaxCorrectionDays();
   const params = await searchParams;
 

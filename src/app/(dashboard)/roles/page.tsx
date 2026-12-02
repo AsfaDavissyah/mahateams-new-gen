@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { requireAnyRole } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { ensureAnnualLeaveForActiveTeams } from "@/lib/annual-leave";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { RolesClient } from "./roles-client";
@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
-async function getRoleData(actor: Awaited<ReturnType<typeof requireAnyRole>>) {
+async function getRoleData(actor: Awaited<ReturnType<typeof requireUser>>) {
   await ensureAnnualLeaveForActiveTeams();
 
   const isSuperAdmin = actor.role === "SUPER_ADMIN";
@@ -160,7 +160,7 @@ export default async function RolesPage({
   searchParams: Promise<{ search?: string }>;
 }) {
   const [currentUser, params] = await Promise.all([
-    requireAnyRole(["SUPER_ADMIN", "ADMIN"]),
+    requireUser(),
     searchParams,
   ]);
   const data = await getRoleData(currentUser);
