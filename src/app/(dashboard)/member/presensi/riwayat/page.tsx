@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { getMaxCorrectionDays } from "@/lib/default-help-rules";
+import { getPersonalAttendanceHistory } from "@/data/attendance";
 import { RiwayatPresensiClient } from "./riwayat-presensi-table-client";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -46,72 +46,11 @@ export default async function PersonalAttendanceHistoryPage({
   const monthStart = new Date(Date.UTC(selectedYear, selectedMonth - 1, 1));
   const nextMonthStart = new Date(Date.UTC(selectedYear, selectedMonth, 1));
 
-  const monthFilter = {
-    userId: currentUser.id,
-    attendanceDate: { gte: monthStart, lt: nextMonthStart },
-  };
-
-  const [total, onTime, late, wfh, alpha, leave, lateSum, records] = await Promise.all([
-    prisma.attendanceRecord.count({ where: monthFilter }),
-    prisma.attendanceRecord.count({
-      where: { ...monthFilter, status: { in: ["PRESENT", "ON_TIME", "DISPENSATION"] } },
-    }),
-    prisma.attendanceRecord.count({
-      where: { ...monthFilter, status: "LATE" },
-    }),
-    prisma.attendanceRecord.count({
-      where: {
-        ...monthFilter,
-        OR: [{ status: "WFH" }, { workMode: "WFH" }],
-      },
-    }),
-    prisma.attendanceRecord.count({
-      where: { ...monthFilter, status: "ALPHA" },
-    }),
-    prisma.attendanceRecord.count({
-      where: { ...monthFilter, status: { in: ["SICK", "PERMISSION", "LEAVE"] } },
-    }),
-    prisma.attendanceRecord.aggregate({
-      where: monthFilter,
-      _sum: { lateMinutes: true, earlyCheckoutMinutes: true },
-    }),
-    prisma.attendanceRecord.findMany({
-      where: monthFilter,
-      orderBy: [{ attendanceDate: "desc" }, { createdAt: "desc" }],
-      select: {
-        id: true,
-        attendanceDate: true,
-        workMode: true,
-        status: true,
-        checkInAt: true,
-        checkOutAt: true,
-        lateMinutes: true,
-        earlyCheckoutMinutes: true,
-        mood: true,
-        moodNote: true,
-        wfhPlan: true,
-        wfhReport: true,
-        isManualCorrection: true,
-        extraWorkdayBalanceApplied: true,
-        locationValidationStatus: true,
-        distanceMeters: true,
-        ownerStudio: { select: { id: true, name: true } },
-        locationStudio: { select: { id: true, name: true } },
-        corrections: {
-          select: {
-            id: true,
-            status: true,
-            newStatus: true,
-            createdAt: true,
-          },
-        },
-      },
-    }),
-  ]);
-
-  const onTimeRate = total > 0 ? Math.round((onTime / total) * 100) : 100;
-  const totalLateMinutes = lateSum._sum.lateMinutes ?? 0;
-  const totalEarlyMinutes = lateSum._sum.earlyCheckoutMinutes ?? 0;
+  const { records, stats } = await getPersonalAttendanceHistory(
+    currentUser.id,
+    monthStart,
+    nextMonthStart
+  );
 
   const monthLabel = new Intl.DateTimeFormat("en-US", {
     month: "long",
@@ -124,18 +63,7 @@ export default async function PersonalAttendanceHistoryPage({
       <PageHeader badge="Personal History" title="Attendance History" description={`Monthly attendance logs and presence insights for ${currentUser.name}.`} />
       <RiwayatPresensiClient
         records={records}
-        stats={{
-          total,
-          onTime,
-          late,
-          wfh,
-          alpha,
-          leave,
-          onTimeRate,
-          totalLateMinutes,
-          totalEarlyMinutes,
-          workDayBalance: currentUser.workDayBalance,
-        }}
+        stats={{ ...stats, workDayBalance: currentUser.workDayBalance }}
         selectedMonthKey={selectedMonthKey}
         monthLabel={monthLabel}
         maxCorrectionDays={maxCorrectionDays}
