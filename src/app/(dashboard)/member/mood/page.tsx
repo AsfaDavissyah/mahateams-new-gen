@@ -34,12 +34,12 @@ export default async function MemberMoodPage() {
     },
   });
 
+  const dashboardPath = getDashboardPath(currentUser.role);
+
   // Validasi: User harus punya attendance record untuk tanggal hari ini yang sudah check-in / submit plan
   if (!todayRecord || (!todayRecord.checkInAt && !todayRecord.wfhPlan)) {
-    redirect("/member/presensi");
+    redirect(dashboardPath);
   }
-
-  const dashboardPath = getDashboardPath(currentUser.role);
 
   return (
     <DashboardShell

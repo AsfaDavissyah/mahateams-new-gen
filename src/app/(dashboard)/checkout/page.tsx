@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
-import { QrLoginScanner } from "@/app/login/qr-login-scanner";
+import { QrLoginScanner } from "@/app/(auth)/login/qr-login-scanner";
 
 export const dynamic = "force-dynamic";
 

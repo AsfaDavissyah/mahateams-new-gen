@@ -22,7 +22,21 @@ import {
 
 export const dynamic = "force-dynamic";
 import { getHelpRules } from "@/lib/default-help-rules";
-import { fetchPersonalWorkCalendarMonthAction } from "@/app/member/calendar-actions";
+import { fetchPersonalWorkCalendarMonthAction } from "@/app/(dashboard)/member/calendar-actions";
+import { ToastNotificationListener } from "@/components/toast-notification-listener";
+
+const successMessages: Record<string, string> = {
+  checkin: "Successfully checked in WFH!",
+  checkout: "Successfully checked out WFH!",
+  done: "Today's attendance has been completed.",
+  "qr-created": "Personal QR card generated successfully.",
+};
+
+const errorMessages: Record<string, string> = {
+  studio: "Placement studio not found.",
+  mode: "Today's schedule is not configured for WFH.",
+  "missing-checkout": "You have not checked out on the previous day. Please submit an attendance correction.",
+};
 
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -467,6 +481,7 @@ export default async function AdminDashboardPage({
       title="Admin Dashboard"
       description={`Hello ${currentUser.name}. This page contains your personal attendance and studio operational modules.`}
     >
+      <ToastNotificationListener successMessages={successMessages} errorMessages={errorMessages} />
       {isBirthday && (
         <>
           <ConfettiTrigger preset="fireworks" storageKey="user_birthday_confetti" />

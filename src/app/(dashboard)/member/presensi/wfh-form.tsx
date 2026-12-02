@@ -92,9 +92,9 @@ export function WfhForm({
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Write down the work plan that you will complete today..."
-            className="w-full rounded-lg border border-input bg-transparent p-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+            className="w-full rounded-lg border border-input bg-transparent p-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 read-only:opacity-60"
             required
-            disabled={loading}
+            readOnly={loading}
           />
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
             The work plan must be filled in before WFH Check-in.
@@ -149,9 +149,9 @@ export function WfhForm({
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Write down your work report results achieved today..."
-              className="w-full rounded-lg border border-input bg-transparent p-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+              className="w-full rounded-lg border border-input bg-transparent p-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 read-only:opacity-60"
               required
-              disabled={loading}
+              readOnly={loading}
             />
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               The work report must be filled in before WFH Check-out.

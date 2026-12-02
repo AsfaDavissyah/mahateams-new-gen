@@ -2,7 +2,7 @@ import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { ROLE_LABEL } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
-import { NotificationBellClient } from "@/app/notifications/notification-bell-client";
+import { NotificationBellClient } from "@/app/(dashboard)/notifications/notification-bell-client";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BackgroundCustomizerDropdown } from "@/components/background-customizer-dropdown";
 import { DashboardInset } from "@/components/dashboard-inset";

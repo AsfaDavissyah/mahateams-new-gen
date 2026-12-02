@@ -32,9 +32,9 @@ import {
   CalendarDays
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { createPersonalQrCredentialAction } from "@/app/member/presensi/actions";
-import { WfhForm } from "@/app/member/presensi/wfh-form";
-import { WfoJournalForm } from "@/app/member/presensi/wfo-journal-form";
+import { createPersonalQrCredentialAction } from "@/app/(dashboard)/member/presensi/actions";
+import { WfhForm } from "@/app/(dashboard)/member/presensi/wfh-form";
+import { WfoJournalForm } from "@/app/(dashboard)/member/presensi/wfo-journal-form";
 import { DashboardCharts } from "@/components/dashboard-charts";
 import { AttendanceSummary } from "@/lib/attendance-report";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
@@ -55,7 +55,7 @@ import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-pol
 import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
 import { formatMonthLabel } from "@/lib/calendar";
 import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
-import type { PersonalCalendarMonthData } from "@/app/member/calendar-actions";
+import type { PersonalCalendarMonthData } from "@/app/(dashboard)/member/calendar-actions";
 
 type Props = {
   currentUser: {

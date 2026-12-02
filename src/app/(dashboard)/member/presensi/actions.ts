@@ -457,6 +457,7 @@ export async function submitWfoAttendanceAction(formData: FormData) {
 
 export async function submitWfhAttendanceAction(formData: FormData) {
   const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
+  const dashboardPath = currentUser.role === "ADMIN" ? "/admin" : "/member";
 
   // Check active placement
   const activePlacement = await prisma.placement.findFirst({
@@ -471,7 +472,7 @@ export async function submitWfhAttendanceAction(formData: FormData) {
   const currentStudioId = activePlacement?.studioId ?? currentUser.defaultStudioId;
 
   if (!currentStudioId) {
-    redirect("/member/presensi?error=studio");
+    redirect(`${dashboardPath}?error=studio`);
   }
 
   const now = new Date();
@@ -492,7 +493,7 @@ export async function submitWfhAttendanceAction(formData: FormData) {
   });
 
   if (personalSchedule?.workMode !== "WFH") {
-    redirect("/member/presensi?error=mode");
+    redirect(`${dashboardPath}?error=mode`);
   }
 
   // 2. Cari record kehadiran hari ini
@@ -507,11 +508,15 @@ export async function submitWfhAttendanceAction(formData: FormData) {
       id: true,
       checkInAt: true,
       checkOutAt: true,
+      absenceBalanceApplied: true,
+      status: true,
     },
   });
 
   // 3. Proses check-in atau check-out
-  if (!existingRecord) {
+  const isCheckIn = !existingRecord || !existingRecord.checkInAt;
+
+  if (isCheckIn) {
     const unfinishedRecord = await prisma.attendanceRecord.findFirst({
       where: {
         userId: currentUser.id,
@@ -523,35 +528,63 @@ export async function submitWfhAttendanceAction(formData: FormData) {
     });
 
     if (unfinishedRecord) {
-      redirect("/member/presensi?error=missing-checkout");
+      redirect(`${dashboardPath}?error=missing-checkout`);
     }
 
     // Check-in WFH
     const wfhPlan = String(formData.get("wfhPlan") ?? "").trim();
     if (!wfhPlan) {
-      throw new Error("Rencana kerja WFH wajib diisi.");
+      throw new Error("WFH work plan is required.");
     }
 
-    try {
-      await prisma.attendanceRecord.create({
-        data: {
-          userId: currentUser.id,
-          attendanceDate,
-          ownerStudioId: currentUser.defaultStudioId ?? currentStudioId,
-          locationStudioId: currentStudioId,
-          workMode: "WFH",
-          status: "WFH",
-          checkInAt: now,
-          wfhPlan,
-          locationValidationStatus: "NOT_REQUIRED",
-          createdById: currentUser.id,
-        },
+    if (existingRecord) {
+      await prisma.$transaction(async (tx) => {
+        await tx.attendanceRecord.update({
+          where: { id: existingRecord.id },
+          data: {
+            workMode: "WFH",
+            status: "WFH",
+            checkInAt: now,
+            wfhPlan,
+            locationValidationStatus: "NOT_REQUIRED",
+            absenceBalanceApplied: false,
+            updatedAt: now,
+          },
+        });
+
+        if (existingRecord.absenceBalanceApplied) {
+          await tx.user.update({
+            where: { id: currentUser.id },
+            data: {
+              workDayBalance: {
+                increment: 1,
+              },
+            },
+          });
+        }
       });
-    } catch (error) {
-      if (isUniqueConstraintError(error)) {
-        redirect("/member/presensi?success=checkin");
+    } else {
+      try {
+        await prisma.attendanceRecord.create({
+          data: {
+            userId: currentUser.id,
+            attendanceDate,
+            ownerStudioId: currentUser.defaultStudioId ?? currentStudioId,
+            locationStudioId: currentStudioId,
+            workMode: "WFH",
+            status: "WFH",
+            checkInAt: now,
+            wfhPlan,
+            locationValidationStatus: "NOT_REQUIRED",
+            createdById: currentUser.id,
+          },
+        });
+      } catch (error) {
+        if (isUniqueConstraintError(error)) {
+          redirect(`${dashboardPath}?success=checkin`);
+        }
+        throw error;
       }
-      throw error;
     }
 
     revalidatePersonalAttendance(currentUser.role);
@@ -559,12 +592,12 @@ export async function submitWfhAttendanceAction(formData: FormData) {
   } else {
     // Check-out WFH
     if (existingRecord.checkInAt && existingRecord.checkOutAt) {
-      redirect("/member/presensi?success=done");
+      redirect(`${dashboardPath}?success=done`);
     }
 
     const wfhReport = String(formData.get("wfhReport") ?? "").trim();
     if (!wfhReport) {
-      throw new Error("Laporan kerja WFH wajib diisi.");
+      throw new Error("WFH work report is required.");
     }
 
     const policy = await prisma.attendancePolicy.findFirst({
@@ -618,7 +651,6 @@ export async function submitWfhAttendanceAction(formData: FormData) {
     });
 
     revalidatePersonalAttendance(currentUser.role);
-    const dashboardPath = currentUser.role === "ADMIN" ? "/admin" : "/member";
     redirect(`${dashboardPath}?success=checkout`);
   }
 }

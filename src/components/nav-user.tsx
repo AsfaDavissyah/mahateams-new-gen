@@ -32,7 +32,7 @@ import {
 import { ChevronsUpDown, Settings, LogOut, ShieldCheck, MapPin, Smile, Loader2 } from "lucide-react";
 import { ROLE_LABEL } from "@/lib/roles";
 import { getMood, MOODS } from "@/lib/moods";
-import { updateMoodAction } from "@/app/settings/actions";
+import { updateMoodAction } from "@/app/(dashboard)/settings/actions";
 import { toast } from "sonner";
 
 type SidebarUser = {

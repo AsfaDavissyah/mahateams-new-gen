@@ -160,7 +160,7 @@ export async function updateProfileAction(formData: FormData): Promise<{ success
 }
 
 export async function updateMoodAction(formData: FormData) {
-  const { submitAttendanceMoodAction } = await import("@/app/member/mood/actions");
+  const { submitAttendanceMoodAction } = await import("@/app/(dashboard)/member/mood/actions");
   return submitAttendanceMoodAction(formData);
 }
 

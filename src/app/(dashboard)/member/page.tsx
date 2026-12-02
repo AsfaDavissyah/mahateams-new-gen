@@ -21,9 +21,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { createPersonalQrCredentialAction } from "@/app/member/presensi/actions";
-import { WfhForm } from "@/app/member/presensi/wfh-form";
-import { WfoJournalForm } from "@/app/member/presensi/wfo-journal-form";
+import { createPersonalQrCredentialAction } from "@/app/(dashboard)/member/presensi/actions";
+import { WfhForm } from "@/app/(dashboard)/member/presensi/wfh-form";
+import { WfoJournalForm } from "@/app/(dashboard)/member/presensi/wfo-journal-form";
 import { FileText } from "lucide-react";
 import { getHelpRules } from "@/lib/default-help-rules";
 import {
@@ -39,8 +39,22 @@ import { ConfettiTrigger } from "@/components/confetti-trigger";
 import { DailySignalsBanner } from "@/components/daily-signals-banner";
 import { getDailySignals } from "@/lib/daily-signals";
 import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
-import { fetchPersonalWorkCalendarMonthAction } from "@/app/member/calendar-actions";
+import { fetchPersonalWorkCalendarMonthAction } from "@/app/(dashboard)/member/calendar-actions";
 import { parseMonthKey } from "@/lib/calendar";
+import { ToastNotificationListener } from "@/components/toast-notification-listener";
+
+const successMessages: Record<string, string> = {
+  checkin: "Successfully checked in WFH!",
+  checkout: "Successfully checked out WFH!",
+  done: "Today's attendance has been completed.",
+  "qr-created": "Personal QR card generated successfully.",
+};
+
+const errorMessages: Record<string, string> = {
+  studio: "Placement studio not found.",
+  mode: "Today's schedule is not configured for WFH.",
+  "missing-checkout": "You have not checked out on the previous day. Please submit an attendance correction.",
+};
 import {
   formatMonthLabel,
   getMonthRange,
@@ -533,6 +547,7 @@ export default async function MemberDashboardPage({
       title="Member Dashboard"
       description={`Hello ${currentUser.name}. This dashboard focuses on your personal attendance, schedule, QR card, and request submissions.`}
     >
+      <ToastNotificationListener successMessages={successMessages} errorMessages={errorMessages} />
       {isBirthday && (
         <>
           <ConfettiTrigger preset="fireworks" storageKey="user_birthday_confetti" />

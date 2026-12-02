@@ -17,7 +17,7 @@ import { dateOnly, formatDateKey } from "@/lib/calendar";
 import {
   PersonalCalendarMonthData,
   fetchPersonalWorkCalendarMonthAction,
-} from "@/app/member/calendar-actions";
+} from "@/app/(dashboard)/member/calendar-actions";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",

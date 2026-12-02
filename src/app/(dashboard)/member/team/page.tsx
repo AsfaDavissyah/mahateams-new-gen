@@ -212,8 +212,15 @@ export default async function TeamMoodPage() {
                               {mood.label}
                             </span>
                           </div>
-                          <Badge variant="secondary" className="text-[10px] font-semibold px-2 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-0">
-                            {u.todayAttendance?.workMode}
+                          <Badge
+                            variant="secondary"
+                            className={`text-[10px] font-semibold px-2 py-0.5 border-0 shrink-0 ${
+                              u.todayAttendance?.workMode === "WFH"
+                                ? "bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-bold"
+                                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                            }`}
+                          >
+                            {u.todayAttendance?.workMode ?? "WFO"}
                           </Badge>
                         </div>
                         <div className="text-xs text-zinc-650 dark:text-zinc-350 italic bg-zinc-50 dark:bg-zinc-900/40 p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800/60 min-h-[60px] flex items-center">
@@ -237,12 +244,12 @@ export default async function TeamMoodPage() {
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {pendingMoodUsers.map((u) => (
-                <Card key={u.id} className="shadow-none border border-zinc-200 dark:border-zinc-800 opacity-80">
+                <Card key={u.id} className="shadow-none border border-zinc-200 dark:border-zinc-800 opacity-90">
                   <CardHeader className="p-4 pb-3 flex flex-row items-center gap-3">
                     <div className="size-10 rounded-full flex items-center justify-center text-lg shrink-0 border bg-zinc-100 dark:bg-zinc-800 text-zinc-400 select-none">
                       👤
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <h4 className="font-bold text-sm text-zinc-950 dark:text-zinc-50 truncate" title={u.name}>
                           {u.name}
@@ -252,6 +259,16 @@ export default async function TeamMoodPage() {
                             Admin
                           </Badge>
                         )}
+                        <Badge
+                          variant="secondary"
+                          className={`text-[10px] font-semibold px-2 py-0.5 border-0 shrink-0 ml-auto ${
+                            u.todayAttendance?.workMode === "WFH"
+                              ? "bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-bold"
+                              : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                          }`}
+                        >
+                          {u.todayAttendance?.workMode ?? "WFO"}
+                        </Badge>
                       </div>
                       <p className="text-[10px] text-zinc-500 truncate">
                         {u.defaultStudio?.name ?? "No studio assigned"}

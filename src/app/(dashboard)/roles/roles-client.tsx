@@ -34,7 +34,7 @@ import { getMood } from "@/lib/moods";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { AttendanceDetailDialog, type DetailRecord } from "@/app/laporan-presensi/attendance-detail-dialog";
+import { AttendanceDetailDialog, type DetailRecord } from "@/app/(dashboard)/laporan-presensi/attendance-detail-dialog";
 
 type UserWithRelations = {
   id: string;
