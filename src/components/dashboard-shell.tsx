@@ -8,19 +8,10 @@ import { BackgroundCustomizerDropdown } from "@/components/background-customizer
 import { DashboardInset } from "@/components/dashboard-inset";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { DashboardShellWrapper } from "@/components/dashboard-shell-wrapper";
-import {
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { AppSidebar } from "@/components/app-sidebar";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { DashboardBreadcrumbs } from "@/components/dashboard-breadcrumbs";
 
 type DashboardUser = {
   id: string;
@@ -35,34 +26,16 @@ type DashboardUser = {
   } | null;
 };
 
-const BREADCRUMB_MAP: Record<string, string> = {
-  member: "Member",
-  admin: "Admin",
-  "super-admin": "Super Admin",
-  roles: "User",
-  schedules: "WFO/WFH",
-  calendar: "Calendar",
-  piket: "Picket Schedule",
-  "laporan-presensi": "Attendance",
-  requests: "Requests",
-  corrections: "Attendance Corrections",
-  "audit-logs": "Audit Trail",
-  settings: "Settings",
-  presensi: "Attendance",
-  riwayat: "History",
-  "laporan-wfh": "Work Journal",
-};
+
 
 export async function DashboardShell({
   user,
-  currentPath,
   badge,
   title,
   description,
   children,
 }: {
   user: DashboardUser;
-  currentPath: string;
   badge: string;
   title: string;
   description: string;
@@ -88,25 +61,6 @@ export async function DashboardShell({
     createdAt: n.createdAt.toISOString(),
   }));
 
-
-
-  // Generate breadcrumb list dynamically
-  const dashboardBase = user.role === "SUPER_ADMIN" ? "super-admin" : user.role === "ADMIN" ? "admin" : "member";
-  const pathSegments = currentPath.split("/").filter(Boolean);
-  const filteredSegments = pathSegments.filter((segment, index) => {
-    return !(index === 0 && segment === dashboardBase);
-  });
-
-  const breadcrumbs = filteredSegments.map((segment, index) => {
-    const originalIndex = pathSegments.indexOf(segment);
-    const href = "/" + pathSegments.slice(0, originalIndex + 1).join("/");
-    const label = BREADCRUMB_MAP[segment] || segment.charAt(0).toUpperCase() + segment.slice(1);
-    const isLast = index === filteredSegments.length - 1;
-    return { href, label, isLast };
-  });
-
-  const hasSubpages = breadcrumbs.length > 0;
-
   return (
     <DashboardShellWrapper defaultOpen={user.role === "SUPER_ADMIN"}>
       <AppSidebar user={user} />
@@ -116,41 +70,14 @@ export async function DashboardShell({
           <div className="flex items-center gap-2">
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4 self-center bg-zinc-200 dark:bg-zinc-800" />
-            
-            <Breadcrumb className="flex items-center">
-              <BreadcrumbList>
-                <BreadcrumbItem className="hidden md:block">
-                  {hasSubpages ? (
-                    <BreadcrumbLink href={user.role === "SUPER_ADMIN" ? "/super-admin" : user.role === "ADMIN" ? "/admin" : "/member"}>
-                      Kolega
-                    </BreadcrumbLink>
-                  ) : (
-                    <BreadcrumbPage>Kolega</BreadcrumbPage>
-                  )}
-                </BreadcrumbItem>
-                {breadcrumbs.map((item) => (
-                  <React.Fragment key={item.href}>
-                    <BreadcrumbSeparator className="hidden md:block" />
-                    <BreadcrumbItem>
-                      {item.isLast ? (
-                        <BreadcrumbPage>{item.label}</BreadcrumbPage>
-                      ) : (
-                        <BreadcrumbLink href={item.href} className="hidden md:block">
-                          {item.label}
-                        </BreadcrumbLink>
-                      )}
-                    </BreadcrumbItem>
-                  </React.Fragment>
-                ))}
-              </BreadcrumbList>
-            </Breadcrumb>
+
+            <DashboardBreadcrumbs />
           </div>
 
           <div className="flex items-center gap-2 md:gap-3">
             <ThemeToggle />
             <BackgroundCustomizerDropdown />
             <NotificationBellClient
-              key={`${unreadCount}:${unreadNotifications.map((item) => `${item.id}:${item.readAt ?? "unread"}`).join("|")}`}
               initialNotifications={unreadNotifications}
               initialUnreadCount={unreadCount}
             />
@@ -170,7 +97,7 @@ export async function DashboardShell({
                 {description}
               </p>
             </div>
-            
+
             {/* Child content page */}
             {children}
           </div>
