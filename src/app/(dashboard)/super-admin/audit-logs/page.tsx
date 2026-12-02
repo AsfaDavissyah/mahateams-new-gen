@@ -13,10 +13,8 @@ export default async function AuditLogsPage({
 }: {
   searchParams: Promise<{ actorId?: string; entity?: string; search?: string }>;
 }) {
-  const [user, params] = await Promise.all([
-    requireRole("SUPER_ADMIN"),
-    searchParams,
-  ]);
+  const user = await requireRole("SUPER_ADMIN");
+  const params = await searchParams;
 
   const filterActorId = params.actorId || "";
   const filterEntity = params.entity || "";

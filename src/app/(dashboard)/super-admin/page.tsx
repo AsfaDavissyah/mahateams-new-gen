@@ -331,10 +331,8 @@ export default async function SuperAdminDashboardPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const [currentUser, params] = await Promise.all([
-    requireRole("SUPER_ADMIN"),
-    searchParams,
-  ]);
+  const currentUser = await requireRole("SUPER_ADMIN");
+  const params = await searchParams;
 
   const data = await getSuperAdminDashboardData(params.month);
   const currentDate = new Date();
@@ -342,7 +340,7 @@ export default async function SuperAdminDashboardPage({
   const isBirthday = birthDate &&
     birthDate.getUTCDate() === currentDate.getDate() &&
     birthDate.getUTCMonth() === currentDate.getMonth();
-  const currentMonthKey = normalizeReportMonth((await searchParams).month);
+  const currentMonthKey = normalizeReportMonth(params.month);
   const metrics = [
     {
       metricKey: "TOTAL",
