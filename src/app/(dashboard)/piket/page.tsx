@@ -1,5 +1,5 @@
 import { CalendarRange } from "lucide-react";
-import { getCurrentUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -14,7 +14,9 @@ export default async function PicketPage({
 }: {
   searchParams: Promise<{ studioId?: string }>;
 }) {
-  const [user, params] = await Promise.all([getCurrentUser(), searchParams]);
+  const user = await requireUser();
+  const params = await searchParams;
+
 
   if (!user) redirect("/login");
 

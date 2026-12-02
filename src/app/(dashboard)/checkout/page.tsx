@@ -1,5 +1,5 @@
 import { Terminal } from "lucide-react";
-import { getCurrentUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
@@ -8,7 +8,7 @@ import { QrLoginScanner } from "@/app/(auth)/login/qr-login-scanner";
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {
-  const currentUser = await getCurrentUser();
+  const currentUser = await requireUser();
 
   let statusText = "Scan QR Card to check-out";
   let statusColor = "bg-zinc-100 text-zinc-500 border-zinc-200 dark:bg-zinc-950 dark:border-zinc-800 dark:text-zinc-400";

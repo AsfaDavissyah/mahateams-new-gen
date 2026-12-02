@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseMonthKey, formatMonthLabel } from "@/lib/calendar";
 import { LaporanWfhClient } from "./laporan-wfh-client";
@@ -25,8 +25,7 @@ export default async function MemberLaporanWfhPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  const user = await requireUser();
 
   // Admin and Member can access their own reports
   if (user.role !== "MEMBER" && user.role !== "ADMIN") {
