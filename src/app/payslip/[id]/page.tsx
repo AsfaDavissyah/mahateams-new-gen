@@ -15,7 +15,7 @@ const MONTH_NAMES = [
 export default async function PrintablePayslipPage({
   params,
 }: {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const resolvedParams = await params;
   const actor = await requireUser();

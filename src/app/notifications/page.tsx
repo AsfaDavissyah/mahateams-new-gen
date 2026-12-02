@@ -6,8 +6,12 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { markNotificationReadAction, markAllNotificationsReadAction } from "./actions";
 import { revalidatePath } from "next/cache";
+import {
+  markNotificationReadFormAction,
+  markAllNotificationsReadFormAction,
+  deleteAllNotificationsFormAction,
+} from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -22,26 +26,6 @@ export default async function NotificationsPage() {
   });
 
   const unreadCount = notifications.filter((n) => !n.readAt).length;
-
-  async function handleMarkReadServer(formData: FormData) {
-    "use server";
-    const id = formData.get("id") as string;
-    if (id) await markNotificationReadAction(id);
-  }
-
-  async function handleMarkAllReadServer() {
-    "use server";
-    await markAllNotificationsReadAction();
-  }
-
-  async function handleDeleteAll() {
-    "use server";
-    const u = await getCurrentUser();
-    if (u) {
-      await prisma.notification.deleteMany({ where: { userId: u.id } });
-      revalidatePath("/notifications");
-    }
-  }
 
   return (
     <DashboardShell
@@ -61,7 +45,7 @@ export default async function NotificationsPage() {
           </div>
           <div className="flex items-center gap-2">
             {unreadCount > 0 && (
-              <form action={handleMarkAllReadServer}>
+              <form action={markAllNotificationsReadFormAction}>
                 <Button type="submit" variant="outline" size="sm">
                   <Check className="size-4 mr-1.5" />
                   Mark All Read
@@ -69,7 +53,7 @@ export default async function NotificationsPage() {
               </form>
             )}
             {notifications.length > 0 && (
-              <form action={handleDeleteAll}>
+              <form action={deleteAllNotificationsFormAction}>
                 <Button type="submit" variant="ghost" size="sm" className="text-zinc-500 dark:text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20">
                   <Trash2 className="size-4 mr-1.5" />
                   Delete All
@@ -110,7 +94,7 @@ export default async function NotificationsPage() {
                       <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-2">{dateStr}</p>
                     </div>
                     {!n.readAt && (
-                      <form action={handleMarkReadServer}>
+                      <form action={markNotificationReadFormAction}>
                         <input type="hidden" name="id" value={n.id} />
                         <Button
                           type="submit"

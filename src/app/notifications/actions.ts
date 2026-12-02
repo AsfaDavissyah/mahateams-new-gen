@@ -51,3 +51,30 @@ export async function markAllNotificationsReadAction() {
   revalidatePath("/notifications");
   return { success: true };
 }
+
+export async function deleteAllNotificationsAction() {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Unauthorized");
+
+  await prisma.notification.deleteMany({
+    where: { userId: user.id },
+  });
+
+  revalidatePath("/notifications");
+  return { success: true };
+}
+
+export async function markNotificationReadFormAction(formData: FormData) {
+  const id = formData.get("id");
+  if (typeof id === "string" && id) {
+    await markNotificationReadAction(id);
+  }
+}
+
+export async function markAllNotificationsReadFormAction() {
+  await markAllNotificationsReadAction();
+}
+
+export async function deleteAllNotificationsFormAction() {
+  await deleteAllNotificationsAction();
+}
