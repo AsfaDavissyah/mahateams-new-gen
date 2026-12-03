@@ -1,9 +1,17 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { requireRole, requireUser, hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getSecurityPinError } from "@/lib/security-pin";
+import {
+  revalidateAdminDashboard,
+  revalidateAttendance,
+  revalidateCalendar,
+  revalidateLogin,
+  revalidateRequests,
+  revalidateSchedules,
+  revalidateSettings,
+} from "@/lib/revalidate";
 
 // ─── WeeklyWorkRule upsert (bulk 7 hari per studio) ─────────────────────────
 
@@ -49,8 +57,8 @@ export async function upsertWeeklyWorkRulesAction(studioId: string, rules: DayRu
     )
   );
 
-  revalidatePath("/settings");
-  revalidatePath("/schedules");
+  revalidateSettings();
+  revalidateSchedules();
 }
 
 // ─── Update Studio weekStartDay ──────────────────────────────────────────────
@@ -64,7 +72,7 @@ export async function updateStudioWeekStartAction(studioId: string, weekStartDay
   }
 
   await prisma.studio.update({ where: { id: studioId }, data: { weekStartDay } });
-  revalidatePath("/settings");
+  revalidateSettings();
 }
 
 // ─── Self-Service Profile Update ─────────────────────────────────────────────
@@ -155,7 +163,7 @@ export async function updateProfileAction(formData: FormData): Promise<{ success
     },
   });
 
-  revalidatePath("/settings");
+  revalidateSettings();
   return { success: true };
 }
 
@@ -209,7 +217,7 @@ export async function updateUserPinAction(formData: FormData): Promise<{ success
     },
   });
 
-  revalidatePath("/settings");
+  revalidateSettings();
   return { success: true };
 }
 
@@ -257,11 +265,11 @@ export async function updateStudioPolicyAction(
     },
   });
 
-  revalidatePath("/settings");
-  revalidatePath("/calendar");
-  revalidatePath("/schedules");
-  revalidatePath("/member");
-  revalidatePath("/admin");
+  revalidateSettings();
+  revalidateCalendar();
+  revalidateSchedules();
+  revalidateAdminDashboard();
+  revalidateAttendance();
 }
 
 // ─── Update Studio Geofence & Location ───────────────────────────────────────
@@ -297,7 +305,7 @@ export async function updateStudioGeofenceAction(
     },
   });
 
-  revalidatePath("/settings");
+  revalidateSettings();
 }
 
 export async function updateHelpRulesAction(rules: {
@@ -374,13 +382,10 @@ export async function updateHelpRulesAction(rules: {
 
   await prisma.$transaction(ops);
 
-  revalidatePath("/settings");
-  revalidatePath("/login");
-  revalidatePath("/member");
-  revalidatePath("/admin");
-  revalidatePath("/member/requests");
-  revalidatePath("/member/corrections");
-  revalidatePath("/member/presensi/riwayat");
+  revalidateSettings();
+  revalidateLogin();
+  revalidateAttendance();
+  revalidateRequests();
 }
 
 export async function updateMaxCorrectionDaysAction(days: number) {
@@ -394,9 +399,7 @@ export async function updateMaxCorrectionDaysAction(days: number) {
     update: { value: String(validDays) },
   });
 
-  revalidatePath("/settings");
-  revalidatePath("/member");
-  revalidatePath("/member/requests");
-  revalidatePath("/member/corrections");
-  revalidatePath("/member/presensi/riwayat");
+  revalidateSettings();
+  revalidateAttendance();
+  revalidateRequests();
 }

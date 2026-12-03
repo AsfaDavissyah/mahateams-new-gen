@@ -72,3 +72,12 @@ export function revalidateLaporanWfh() {
 export function revalidateArchivedAccounts() {
   revalidatePath("/super-admin/archived-accounts");
 }
+
+export function revalidateLogin() {
+  revalidatePath("/login");
+}
+
+export function revalidateMood() {
+  revalidatePath("/member/mood");
+  revalidatePath("/member/team");
+}
