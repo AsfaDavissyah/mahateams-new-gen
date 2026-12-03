@@ -1,10 +1,18 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { isValidMoodKey } from "@/lib/moods";
 import { prisma } from "@/lib/prisma";
+import {
+  revalidateAttendance,
+  revalidateMood,
+  revalidatePickets,
+  revalidatePayslips,
+  revalidateRoles,
+  revalidateSettings,
+  revalidateSuperAdmin,
+} from "@/lib/revalidate";
 
 export async function submitAttendanceMoodAction(formData: FormData) {
   const currentUser = await requireUser();
@@ -51,18 +59,13 @@ export async function submitAttendanceMoodAction(formData: FormData) {
     }),
   ]);
 
-  revalidatePath("/member");
-  revalidatePath("/admin");
-  revalidatePath("/super-admin");
-  revalidatePath("/member/team");
-  revalidatePath("/laporan-presensi");
-  revalidatePath("/member/presensi/riwayat");
-  revalidatePath("/settings");
-  revalidatePath("/member/mood");
-  revalidatePath("/roles");
-  revalidatePath("/piket");
-  revalidatePath("/member/payslips");
-  revalidatePath("/super-admin/payslips");
+  revalidateAttendance();
+  revalidateSuperAdmin();
+  revalidateMood();
+  revalidateRoles();
+  revalidatePickets();
+  revalidatePayslips();
+  revalidateSettings();
 
   return { success: true };
 }

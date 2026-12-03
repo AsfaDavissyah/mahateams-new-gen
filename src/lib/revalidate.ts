@@ -20,6 +20,10 @@ export function revalidateAdminDashboard() {
   revalidatePath("/admin");
 }
 
+export function revalidateSuperAdmin() {
+  revalidatePath("/super-admin");
+}
+
 export function revalidateAttendance() {
   revalidatePath("/member");
   revalidatePath("/member/presensi");
