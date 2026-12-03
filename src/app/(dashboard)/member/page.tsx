@@ -254,7 +254,7 @@ export default async function MemberDashboardPage({
   return (
     <>
       <PageHeader badge="Welcome, Member" title="Member Dashboard" description={`Hello ${currentUser.name}. This dashboard focuses on your personal attendance, schedule, QR card, and request submissions.`} />
-      <ToastNotificationListener successMessages={successMessages} errorMessages={errorMessages} />
+      <ToastNotificationListener successMessages={attendanceSuccessMessages} errorMessages={attendanceErrorMessages} />
       {isBirthday && (
         <>
           <ConfettiTrigger preset="fireworks" storageKey="user_birthday_confetti" />

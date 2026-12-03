@@ -73,7 +73,7 @@ export default async function AdminDashboardPage({
         title="Admin Dashboard"
         description={`Hello ${currentUser.name}. This page contains your personal attendance and studio operational modules.`}
       />
-      <ToastNotificationListener successMessages={successMessages} errorMessages={errorMessages} />
+      <ToastNotificationListener successMessages={attendanceSuccessMessages} errorMessages={attendanceErrorMessages} />
       {isBirthday && (
         <>
           <ConfettiTrigger preset="fireworks" storageKey="user_birthday_confetti" />
