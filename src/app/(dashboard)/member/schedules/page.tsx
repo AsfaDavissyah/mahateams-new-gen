@@ -1,6 +1,5 @@
 import { CalendarClock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireUser } from "@/lib/auth";
 import {
@@ -9,6 +8,8 @@ import {
 } from "@/data/schedules";
 import { getMonthRange } from "@/lib/attendance-report";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
+import { SectionCard } from "@/components/shared/card/section-card";
+import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -43,34 +44,16 @@ export default async function MemberSchedulesPage() {
     <>
       <PageHeader badge="Personal Schedule" title="My Schedule" description="Personal WFO/WFH work schedule configured by Super Admin." />
       <div className="grid gap-4">
-        <Card className="shadow-none">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <CalendarClock className="size-5 text-blue-700 dark:text-blue-400" />
-              Today&apos;s Work Status
-            </CardTitle>
-            <CardDescription>
-              If no custom schedule is set, work mode follows default studio settings.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <SectionCard icon={CalendarClock} title="Today&apos;s Work Status" description="If no custom schedule is set, work mode follows default studio settings.">
             <Badge variant={todaySchedule?.workMode === "WFH" ? "secondary" : "outline"}>
               {todaySchedule?.workMode ?? "WFO"}
             </Badge>
             {todaySchedule?.note ? (
               <p className="mt-2 text-sm text-zinc-500">{todaySchedule.note.replace("WFH diatur oleh Super Admin", "WFH set by Super Admin")}</p>
             ) : null}
-          </CardContent>
-        </Card>
+          </SectionCard>
 
-        <Card className="shadow-none">
-          <CardHeader>
-            <CardTitle className="text-base">Custom Schedules This Month</CardTitle>
-            <CardDescription>
-              List of personal schedules overriding default settings.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+        <TableCard title="Custom Schedules This Month" description="List of personal schedules overriding default settings.">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -103,8 +86,7 @@ export default async function MemberSchedulesPage() {
                 )}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
+          </TableCard>
       </div>
     </>
   );
