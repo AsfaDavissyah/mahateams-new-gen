@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from "@/components/ui/input";
 import { updateHelpRulesAction } from "./actions";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
-import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 
 type Rules = {
   rules_wfo: string;
@@ -250,10 +250,10 @@ export function HelpDialogsSettingsClient({ initialRules }: { initialRules: Rule
         </CardContent>
 
         <CardFooter className="border-t border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/40 dark:bg-zinc-900/30 px-6 py-4 flex justify-end">
-          <Button type="submit" disabled={loading} className="w-full sm:w-auto font-semibold">
-            {loading ? <LoadingSpinner size={16} className="mr-2" /> : <Save className="size-4 mr-2" />}
+          <SubmitButton pending={loading} className="w-full sm:w-auto font-semibold">
+            <Save className="size-4 mr-2" />
             Save Help Dialog Rules
-          </Button>
+          </SubmitButton>
         </CardFooter>
       </form>
     </Card>
