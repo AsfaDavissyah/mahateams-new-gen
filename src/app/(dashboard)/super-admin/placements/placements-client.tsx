@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useMemo, useState, useTransition } from "react";
-import { Plus, Search, Check, X, Milestone, ArrowUpDown, Pencil } from "lucide-react";
+import { Plus, Check, X, Milestone, ArrowUpDown, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
 import { Combobox } from "@/components/ui/combobox";
 import {
@@ -315,24 +316,13 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
 
           {/* Row 2: Search input and Add Placement button below tabs */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 min-w-0 w-full">
-            <div className="relative flex-1 max-w-full sm:max-w-xs">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search member or studio..."
-                className="pl-9 pr-8 h-9 text-xs"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-                >
-                  <X className="size-4" />
-                </button>
-              )}
-            </div>
+            <SearchInput
+              className="flex-1 max-w-full sm:max-w-xs"
+              value={searchQuery}
+              onChange={setSearchQuery}
+              onClear={() => setSearchQuery("")}
+              placeholder="Search member or studio..."
+            />
             <Button onClick={() => setAddOpen(true)} size="sm" className="h-9 text-xs shrink-0 cursor-pointer">
               <Plus className="size-4 mr-1.5" />
               Add Placement
