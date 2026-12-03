@@ -4,13 +4,6 @@ import { AdminDashboardClient } from "./admin-dashboard-client";
 import { ConfettiTrigger } from "@/components/confetti-trigger";
 import { DailySignalsBanner } from "@/components/daily-signals-banner";
 import {
-  formatMonthLabel,
-  getMonthRange,
-  normalizeReportMonth,
-  summarizeAttendanceStatuses,
-} from "@/lib/attendance-report";
-import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
-import {
   dateOnly,
   formatDateKey,
   getCalendarDays,
@@ -34,7 +27,6 @@ const errorMessages: Record<string, string> = {
   "missing-checkout": "You have not checked out on the previous day. Please submit an attendance correction.",
 };
 
-import type { Prisma } from "@/generated/prisma/client";
 import { PageHeader } from "@/components/shared/page-header";
 
 
