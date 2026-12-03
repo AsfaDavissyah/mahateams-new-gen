@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { toast } from "sonner";
 import { MOODS, type MoodKey } from "@/lib/moods";
 import { submitAttendanceMoodAction } from "./actions";
@@ -103,23 +103,13 @@ export function MoodClient({ initialMood, initialMoodNote, dashboardPath }: Prop
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <Button
-              type="submit"
-              disabled={loading}
+            <SubmitButton
+              pending={loading}
               className="bg-blue-650 hover:bg-blue-750 text-white w-full sm:w-auto"
             >
-              {loading ? (
-                <>
-                  <LoadingSpinner size={16} className="mr-2" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Send className="mr-2 size-4" />
-                  Save & Continue to Dashboard
-                </>
-              )}
-            </Button>
+              <Send className="mr-2 size-4" />
+              Save & Continue to Dashboard
+            </SubmitButton>
           </div>
         </form>
       </CardContent>
