@@ -42,6 +42,7 @@ import { getHelpRules, getMaxCorrectionDays } from "@/lib/default-help-rules";
 export const dynamic = "force-dynamic";
 
 import { AttachmentViewer } from "@/components/attachment-viewer";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 
 const statusLabel = ATTENDANCE_STATUS_LABEL;
@@ -226,11 +227,8 @@ export default async function MemberCorrectionsPage({
               <TableBody>
                 {corrections.length === 0 ? (
                   <TableRow>
-                    <TableCell
-                      colSpan={8}
-                      className="h-24 text-center text-sm text-zinc-500"
-                    >
-                      No attendance correction requests submitted yet.
+                    <TableCell colSpan={8} className="p-0">
+                      <EmptyState title="No attendance correction requests submitted yet." />
                     </TableCell>
                   </TableRow>
                 ) : (

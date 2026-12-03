@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/shared/filters/search-input";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import {
   Card,
   CardContent,
@@ -618,11 +619,8 @@ export function RolesClient({
               <TableBody>
                 {filteredUsers.length === 0 ? (
                   <TableRow>
-                    <TableCell
-                      colSpan={canShowActions ? 5 : 4}
-                      className="h-24 text-center text-sm text-zinc-500"
-                    >
-                      No members match this search or status.
+                    <TableCell colSpan={canShowActions ? 5 : 4} className="p-0">
+                      <EmptyState title="No members match this search or status." />
                     </TableCell>
                   </TableRow>
                 ) : paginatedUsers.map((user) => {

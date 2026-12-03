@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { SearchInput } from "@/components/shared/filters/search-input";
 import {
   Card,
@@ -410,9 +411,9 @@ export function ApprovalsTabsClient({
                 <TableBody>
                   {sortedAndFilteredPendingReq.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="h-24 text-center text-sm text-zinc-500">
-                        No pending leave requests at this time.
-                      </TableCell>
+                      <TableCell colSpan={7} className="p-0">
+                      <EmptyState title="No pending leave requests at this time." />
+                    </TableCell>
                     </TableRow>
                   ) : (
                     sortedAndFilteredPendingReq.map((req) => {
@@ -614,12 +615,9 @@ export function ApprovalsTabsClient({
                 <TableBody>
                   {sortedAndFilteredHistoryReq.length === 0 ? (
                     <TableRow>
-                      <TableCell
-                        colSpan={9}
-                        className="h-24 text-center text-sm text-zinc-500"
-                      >
-                        No leave request history found.
-                      </TableCell>
+                      <TableCell colSpan={9} className="p-0">
+                        <EmptyState title="No leave request history found." />
+                    </TableCell>
                     </TableRow>
                   ) : (
                     sortedAndFilteredHistoryReq.map((req) => (
@@ -789,9 +787,9 @@ export function ApprovalsTabsClient({
                 <TableBody>
                   {sortedAndFilteredPendingCorr.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="h-24 text-center text-sm text-zinc-500">
-                        No pending attendance corrections at this time.
-                      </TableCell>
+                      <TableCell colSpan={6} className="p-0">
+                        <EmptyState title="No pending attendance corrections at this time." />
+                    </TableCell>
                     </TableRow>
                   ) : (
                     sortedAndFilteredPendingCorr.map((corr) => {
@@ -1036,11 +1034,8 @@ export function ApprovalsTabsClient({
                 <TableBody>
                   {sortedAndFilteredHistoryCorr.length === 0 ? (
                     <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="h-24 text-center text-sm text-zinc-500"
-                      >
-                        No correction history found.
+                      <TableCell colSpan={8} className="p-0">
+                        <EmptyState title="No correction history found." />
                       </TableCell>
                     </TableRow>
                   ) : (

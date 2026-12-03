@@ -58,6 +58,7 @@ import {
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { ATTENDANCE_STATUS_LABEL } from "@/lib/labels";
 import { getMood } from "@/lib/moods";
 import { fetchMonthlyAttendanceAction } from "./actions";
@@ -646,8 +647,8 @@ export function RiwayatPresensiClient({
               <TableBody>
                 {filteredRecords.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-32 text-center text-xs text-zinc-500">
-                      No attendance records found for {monthLabel}.
+                    <TableCell colSpan={7} className="p-0">
+                      <EmptyState title={`No attendance records found for ${monthLabel}.`} />
                     </TableCell>
                   </TableRow>
                 ) : (
