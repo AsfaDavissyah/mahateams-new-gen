@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getPlacementsAdminData } from "@/data/placements";
 import { PlacementsClient } from "./placements-client";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -8,40 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function PlacementsPage() {
   const currentUser = await requireUser();
 
-  const [placements, users, studios] = await Promise.all([
-    prisma.placement.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        user: { select: { id: true, name: true, email: true } },
-        studio: { select: { id: true, name: true } },
-      },
-    }),
-    prisma.user.findMany({
-      where: {
-        accountStatus: "ACTIVE",
-        role: { in: ["MEMBER", "ADMIN"] },
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        defaultStudioId: true,
-        defaultStudio: {
-          select: { id: true, name: true },
-        },
-        placements: {
-          where: { status: "ACTIVE" as const },
-          select: { studioId: true, studio: { select: { name: true } } },
-        },
-      },
-      orderBy: { name: "asc" },
-    }),
-    prisma.studio.findMany({
-      where: { isActive: true },
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-    }),
-  ]);
+  const { placements, users, studios } = await getPlacementsAdminData();
 
   return (
     <>

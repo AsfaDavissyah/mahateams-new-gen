@@ -1,7 +1,7 @@
 import { Clock } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getAuditLogsData } from "@/data/audit-logs";
 import { AuditLogsTableClient } from "./audit-logs-table-client";
 import { AuditLogsFilterClient } from "./audit-logs-filter-client";
 import { PageHeader } from "@/components/shared/page-header";
@@ -20,41 +20,11 @@ export default async function AuditLogsPage({
   const filterEntity = params.entity || "";
   const filterSearch = params.search || "";
 
-  // Query logs with filters
-  const logs = await prisma.auditLog.findMany({
-    where: {
-      ...(filterActorId ? { actorId: filterActorId } : {}),
-      ...(filterEntity ? { entity: filterEntity } : {}),
-      ...(filterSearch
-        ? {
-            OR: [
-              { action: { contains: filterSearch, mode: "insensitive" } },
-              { entity: { contains: filterSearch, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-    },
-    include: {
-      actor: { select: { name: true, email: true, role: true } },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 200,
-  });
-
-  // Query unique entities for filter dropdown
-  const uniqueEntitiesGroup = await prisma.auditLog.groupBy({
-    by: ["entity"],
-  });
-  const entities = uniqueEntitiesGroup.map((g) => g.entity);
-
-  // Query active admins for filter dropdown
-  const actors = await prisma.user.findMany({
-    where: {
-      role: { in: ["SUPER_ADMIN", "ADMIN"] },
-      accountStatus: "ACTIVE",
-    },
-    select: { id: true, name: true, email: true },
-    orderBy: { name: "asc" },
+  // Query logs + entities + actors
+  const { logs, entities, actors } = await getAuditLogsData({
+    actorId: filterActorId,
+    entity: filterEntity,
+    search: filterSearch,
   });
 
   return (
