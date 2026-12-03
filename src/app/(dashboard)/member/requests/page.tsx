@@ -32,6 +32,7 @@ import {
 } from "@/data/requests";
 import { cancelRequestAction } from "./actions";
 import { RequestFormClient } from "./request-form-client";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL, REQUEST_TYPE_STYLE } from "@/lib/labels";
 
@@ -171,8 +172,8 @@ export default async function MemberRequestsPage() {
               <TableBody>
                 {requests.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center text-zinc-500">
-                      No request history found.
+                    <TableCell colSpan={8} className="p-0">
+                      <EmptyState title="No request history found." />
                     </TableCell>
                   </TableRow>
                 ) : (
