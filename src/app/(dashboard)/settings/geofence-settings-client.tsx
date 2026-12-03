@@ -192,11 +192,7 @@ export function GeofenceSettingsClient({ studios }: Props) {
             onClick={handleDetectLocation}
             disabled={gpsLoading}
           >
-            {gpsLoading ? (
-              <LoadingSpinner size={16} />
-            ) : (
-              <Navigation className="size-4" />
-            )}
+            {gpsLoading ? <LoadingSpinner size={16} /> : <Navigation className="size-4" />}
             Use Current Location (GPS)
           </Button>
 
