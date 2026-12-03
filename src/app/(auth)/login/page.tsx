@@ -58,7 +58,10 @@ export default async function LoginPage({
     const todayKey = getJakartaDateKey();
     const todayDate = dateOnlyFromKey(todayKey);
 
-    const attendance = await getTodayAttendanceSummary(currentUser.id, todayDate);
+    const [attendance, personalSchedule] = await Promise.all([
+      getTodayAttendanceSummary(currentUser.id, todayDate),
+      getTodayPersonalSchedule(currentUser.id, todayDate),
+    ]);
 
     if (attendance) {
       if (attendance.status === "SICK") {
@@ -120,13 +123,9 @@ export default async function LoginPage({
     } else if (params.action === "checkout") {
       scannerDisabled = true;
       scannerDisabledMessage = "You have not checked in (WFO) today.";
-    } else {
-      const personalSchedule = await getTodayPersonalSchedule(currentUser.id, todayDate);
-
-      if (personalSchedule?.workMode === "WFH") {
-        statusText = "WFH Schedule (Not checked in)";
-        statusColor = "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900/50";
-      }
+    } else if (personalSchedule?.workMode === "WFH") {
+      statusText = "WFH Schedule (Not checked in)";
+      statusColor = "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900/50";
     }
   }
 
