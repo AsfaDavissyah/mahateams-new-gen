@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import { requireAnyRole } from "@/lib/auth";
+import { requireAnyRole, getDashboardPath } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { GEIST_FONT_BASE64 } from "@/lib/fonts/geist-base64";
 
@@ -59,7 +59,7 @@ export async function GET(request: Request) {
   }
 
   const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
-  const dashboardPath = currentUser.role === "ADMIN" ? "/admin" : "/member";
+  const dashboardPath = getDashboardPath(currentUser.role);
   const credential = await prisma.qrCredential.findFirst({
     where: {
       userId: currentUser.id,

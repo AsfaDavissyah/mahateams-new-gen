@@ -69,7 +69,7 @@ export async function createPersonalQrCredentialAction() {
     },
   });
 
-  const dashboardPath = currentUser.role === "ADMIN" ? "/admin" : "/member";
+  const dashboardPath = getDashboardPath(currentUser.role);
 
   if (existingCredential) {
     redirect(dashboardPath);
@@ -326,7 +326,7 @@ export async function submitWfoAttendanceAction(formData: FormData) {
     });
 
     revalidatePersonalAttendance(currentUser.role);
-    const dashboardPath = currentUser.role === "ADMIN" ? "/admin" : "/member/presensi";
+    const dashboardPath = `${getDashboardPath(currentUser.role)}/presensi`;
     if (result.count === 1) {
       redirect(`${dashboardPath}?success=checkout`);
     } else {
@@ -457,7 +457,7 @@ export async function submitWfoAttendanceAction(formData: FormData) {
 
 export async function submitWfhAttendanceAction(formData: FormData) {
   const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
-  const dashboardPath = currentUser.role === "ADMIN" ? "/admin" : "/member";
+  const dashboardPath = getDashboardPath(currentUser.role);
 
   // Check active placement
   const activePlacement = await prisma.placement.findFirst({
