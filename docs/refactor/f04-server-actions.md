@@ -83,6 +83,26 @@ const dashboardPath = getDashboardPath(currentUser.role);
 Return shape: `{ ok: boolean, code?: string, fieldErrors?: Record<string, string> }`.
 Pertahankan `redirect` untuk sukses — itu sudah benar dan mendukung progressive enhancement.
 
+### 8. Hasil action besar → balikin field yang dikonsumsi saja (rule `server-serialization`)
+
+**Konteks bandwidth:** spike Fast Data Transfer Vercel (2,1 GB Agu → 4,9 GB Okt → 10 GB Nov 2026) dengan user DB tetap. Payload action yang dikonsumsi client untuk month-switching adalah salah satu penggali transfer.
+
+Action read seperti `fetchMonthlyAttendanceAction` dan `fetchPersonalWorkCalendarMonthAction` jangan balikin record Prisma mentah — map dulu ke field yang benar-benar dipakai client di sisi server, sebelum di-serialize:
+
+- Riwayat presensi: cukup status/workMode/jam — bukan seluruh row + relasi.
+- Kalender bulanan: cukup tanggal + workMode + note (lihat pola `scheduleByDateMap` di `admin/page.tsx:59`).
+
+Ukur RSC payload `/admin` & `/member` sebelum/sesudah (Network tab, response payload RSC). Tanpa pengukuran, jangan klaim hemat.
+
+### 9. Parallelize sisa sequential awaits (rule `async-parallel`)
+
+Audit des 2026: `Promise.all` sudah dipakai di hampir semua dashboard page (admin, member, calendar, roles, requests). Sisa yang masih sequential:
+
+- `login/page.tsx` (line 61+): `getTodayAttendanceSummary` → `getStudioPolicyForCheckout` → `getTodayPersonalSchedule` — cek satu-satu mana yang independen, parallel-kan yang bisa.
+- `piket/page.tsx`: `getActiveStudios` → `getPicketMembers` punya dependency beneran (`studios[0]`), biarkan.
+
+Kalau ragu apakah ada dependency, lihat argumen pemanggilan: kalau argumen query kedua bukan hasil query pertama, itu kandidat `Promise.all`.
+
 ---
 
 ## Pembagian PR

@@ -112,6 +112,18 @@ Ekstrak `successMessages`/`errorMessages` yang **identik** di `member/page.tsx` 
 
 ---
 
+## F5.5 Slim props dashboard (rule `server-serialization`, `server-dedup-props`)
+
+**Konteks bandwidth:** spike Fast Data Transfer Vercel (2,1 GB Agu → 4,9 GB Okt → 10 GB Nov 2026) dengan user DB tetap dan tanpa perubahan kode (gap commit 29 Agu – 1 Des). Penurunan FDT per-page-view terbesar yang bisa dilakukan tanpa caching = kirim props lebih sedikit ke client component.
+
+- `admin/page.tsx` → `AdminDashboardClient`: jangan kirim `data` utuh + `currentUser` utuh. Pick field yang benar-benar dipakai (nama/role buat greeting, tanpa `birthDate` dsb. — `isBirthday` sudah dihitung di server).
+- `member/page.tsx`: pola sama — `data` bulanan + schedules dikirim utuh; map ke bentuk yang dikonsumsi di sisi server dulu.
+- Jangan duplikat serialization: kalau dua client component di satu page butuh subset yang sama, kirim satu prop, bukan dua versi.
+
+Terapkan **saat F6 memigrasi** halaman-halaman ini ke komponen shared — bukan di F5 (F5 tidak menyentuh halaman existing). Ukur RSC payload `/admin` & `/member` sebelum/sesudah migrasi (Network tab).
+
+---
+
 ## Verifikasi
 
 ```

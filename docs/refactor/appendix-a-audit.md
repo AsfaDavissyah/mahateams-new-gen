@@ -169,3 +169,40 @@ admin/page.tsx                       1 (getAdminDashboardData)
 | `member/team/page.tsx` | +25 (badge WFH) | F7 |
 | `member/presensi/wfh-form.tsx` | 8 (`readOnly`) | F7 |
 | `member/mood/page.tsx` | 6 (redirect role-aware) | F2 |
+
+## Audit Bandwidth & React Best Practices (des 2026)
+
+Diagnosis spike **Fast Data Transfer** Vercel: 2,1 GB (Agu) → 4,9 GB (Okt) → 10 GB (Nov), dengan user DB tetap dan **tanpa perubahan kode** (gap commit 29 Agu – 1 Des).
+
+Diagnosis pakai skill `vercel-react-best-practices` (70 rules, Vercel Engineering) + hipotesis bot. Foto/blob QR **tersingkir** sebagai tersangka: `AttendanceRecord` hanya menyimpan koordinat GPS, `html5-qrcode` decode di client (frame tidak dikirim ke server), tidak ada storage/blob sama sekali di project.
+
+### Kepatuhan (sudah benar)
+
+| Rule | Bukti |
+|---|---|
+| `async-parallel` | `Promise.all` di hampir semua dashboard page (admin, member, calendar, roles, requests) |
+| `bundle-barrel-imports` | nol barrel file, import per-component langsung |
+| `server-serialization` (sebagian) | DAL select eksplisit via `satisfies Prisma.XSelect` |
+| `server-no-shared-module-state` | satu-satunya module `let` = `email.ts` transporter singleton (lazy init, bukan request data — aman) |
+| `rerender-no-inline-components` | nol nested component (kecuali 1 leaf di `studios-client.tsx`) |
+
+### Pelanggaran / temuan
+
+| Temuan | Rule | Bukti | Fase |
+|---|---|---|---|
+| nol `robots.txt` | (infra) | `ls public/robots.txt` kosong; bot tidak men-cache → tiap visit = full asset fetch | F11 §5 |
+| nol `<Suspense>` | `async-suspense-boundaries` | `grep -rn Suspense src/app` → 0 | F8 §3 |
+| Props dashboard bloat | `server-serialization` | `AdminDashboardClient` terima `data` utuh + `currentUser` utuh | F5.5, F4 §8 |
+| Polling notif 30s | `client-swr-dedup` | `notification-bell-client.tsx:37` — ±1.500 req/user/hari | F11 §6 |
+| QR card font 168 KB/response | `server-hoist-static-io` | `lib/fonts/geist-base64.ts` (168.044 byte) di-embed per response | F11 §7 |
+| nol `React.cache()` | `server-cache-react` | belum dibutuhkan (1 call/request); pasang hanya saat ada dedup nyata | F11 §8 |
+| Sequential awaits sisa | `async-parallel` | `login/page.tsx:61+` (3 query berurutan); `piket/page.tsx` punya dependency beneran, biarkan | F4 §9 |
+
+### Hipotesis penyebab spike (belum terbukti — wajib verifikasi dulu)
+
+1. **Bot/crawler** (paling cocok pola spike mendadak Nov): tidak ada robots.txt, bot tidak men-cache, request flood kecil pun ter-meter (FDT termasuk headers + full URL). **Verifikasi:** Vercel Observability group by path — rasio `/login` vs `/member`.
+2. **Payload dashboard × frekuensi** (penggali, bukan pemicu): payload per page view konstan; naik hanya kalau request naik.
+3. Deploy/perubahan sisi Vercel di sekitar tanggal spike: **verifikasi** via tab Deployments.
+4. Aktivitas organik per-user: dianggap tidak berubah (kandidat 1 ditolak Ouronii — libur/semester dihitung hari kerja sama).
+
+**Aturan:** jangan eksekusi optimasi payload (F5.5/F4 §8) sebelum hipotesis diverifikasi via Observability — biar tidak mengoptimalkan hal yang salah. `robots.txt` (F11 §5) murah dan wajib terlepas dari hasil verifikasi.

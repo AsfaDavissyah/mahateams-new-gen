@@ -59,6 +59,7 @@ Lampiran:
 | 6 | `cacheComponents: true` → **ditolak** (semua route per-user) | final |
 | 7 | Zod → **ditolak**, pakai helper hand-rolled | final |
 | 8 | `noUncheckedIndexedAccess` → ditunda ke fase terpisah | final |
+| 9 | `public/robots.txt` → `User-agent: *` + `Disallow: /` (app full-authed; konteks spike FDT, lihat [F11](./f11-performance.md) §5) | final |
 
 ## Non-Goals
 

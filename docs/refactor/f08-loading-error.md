@@ -39,6 +39,8 @@ schedules/loading.tsx
 
 Daily signals, chart dashboard — **bukan** seluruh page. Boundary yang salah tempat bisa memblokir navigasi client-side.
 
+Catatan audit des 2026: **nol** `<Suspense>` di seluruh `src/app` saat audit. Dashboard admin/member nunggu query paling lambat sebelum render apa pun — shell + stat cards bisa langsung muncul kalau widget lambat (trend chart, audit log table) dibungkus Suspense (rule `async-suspense-boundaries`). Streaming juga membagi RSC payload jadi bagian yang mengalir, bukan satu response besar (relevan dengan spike Fast Data Transfer — lihat [F5.5](./f05-ui-foundation.md)).
+
 ### 4. Pakai komponen dari F5
 
 `components/shared/feedback/page-skeleton` dan `error-state` dipakai di sini.
