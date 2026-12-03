@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ArrowLeftRight,
-  Loader2,
   Trash2,
   RefreshCw,
 } from "lucide-react";
@@ -14,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import {
   Dialog,
   DialogContent,
@@ -252,7 +252,7 @@ export function CalendarGridClient({
                 className="h-8 text-xs flex items-center gap-1 border-blue-200 hover:bg-blue-50 text-blue-700 dark:border-blue-900 dark:hover:bg-blue-950/30 dark:text-blue-400"
               >
                 {isSyncPending ? (
-                  <Loader2 className="size-3 animate-spin" />
+                  <LoadingSpinner size={12} />
                 ) : (
                   <RefreshCw className="size-3" />
                 )}
@@ -548,7 +548,7 @@ export function CalendarGridClient({
               <Button onClick={handleSubmit} disabled={isPending} className="bg-blue-700 hover:bg-blue-800 text-white dark:bg-blue-600 dark:hover:bg-blue-700">
                 {isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin mr-1.5" />
+                    <LoadingSpinner size={16} className="mr-1.5" />
                     Processing...
                   </>
                 ) : (

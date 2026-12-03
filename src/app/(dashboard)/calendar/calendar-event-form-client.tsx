@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Pencil, Plus, Trash2, Loader2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import {
   createCalendarEventAction,
   updateCalendarEventAction,
@@ -318,7 +319,7 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
                 <div className="flex items-center gap-2 mr-auto">
                   <span className="text-xs text-red-650 font-medium">Are you sure?</span>
                   <Button variant="destructive" size="sm" onClick={handleDelete} disabled={isPending}>
-                    {isPending ? <Loader2 className="size-3.5 animate-spin" /> : "Delete"}
+                    {isPending ? <LoadingSpinner size={14} /> : "Delete"}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => setDeleteConfirm(false)}>
                     Cancel
@@ -331,7 +332,7 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
             Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={isPending}>
-            {isPending ? <Loader2 className="size-4 animate-spin" /> : mode === "edit" ? "Save" : "Add"}
+            {isPending ? <LoadingSpinner size={16} /> : mode === "edit" ? "Save" : "Add"}
           </Button>
         </DialogFooter>
       </DialogContent>

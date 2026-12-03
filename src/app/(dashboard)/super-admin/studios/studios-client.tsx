@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useMemo, useState, useTransition, useEffect, useRef } from "react";
-import { ArrowUpDown, Building2, Edit2, Plus, Navigation, Loader2, Trash2 } from "lucide-react";
+import { ArrowUpDown, Building2, Edit2, Plus, Navigation, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import {
   Card,
   CardContent,
@@ -680,7 +681,7 @@ export function StudiosClient({ initialStudios }: Props) {
               className="w-full flex items-center gap-1.5 justify-center text-xs h-9 shadow-none border border-zinc-200 dark:border-zinc-800"
             >
               {addGpsLoading ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <LoadingSpinner size={14} />
               ) : (
                 <Navigation className="size-3.5 text-blue-600 dark:text-blue-400" />
               )}
@@ -827,7 +828,7 @@ export function StudiosClient({ initialStudios }: Props) {
               className="w-full flex items-center gap-1.5 justify-center text-xs h-9 shadow-none border border-zinc-200 dark:border-zinc-800"
             >
               {editGpsLoading ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <LoadingSpinner size={14} />
               ) : (
                 <Navigation className="size-3.5 text-blue-600 dark:text-blue-400" />
               )}

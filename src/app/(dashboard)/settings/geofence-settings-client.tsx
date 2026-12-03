@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Loader2, Navigation, CheckCircle } from "lucide-react";
+import { Navigation, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { updateStudioGeofenceAction } from "./actions";
 
 type Studio = {
@@ -192,7 +193,7 @@ export function GeofenceSettingsClient({ studios }: Props) {
             disabled={gpsLoading}
           >
             {gpsLoading ? (
-              <Loader2 className="size-4 animate-spin" />
+              <LoadingSpinner size={16} />
             ) : (
               <Navigation className="size-4" />
             )}
@@ -200,7 +201,7 @@ export function GeofenceSettingsClient({ studios }: Props) {
           </Button>
 
           <Button onClick={handleSave} disabled={isPending}>
-            {isPending && <Loader2 className="size-4 mr-2 animate-spin" />}
+            {isPending && <LoadingSpinner size={16} className="mr-2" />}
             Save Geofence
           </Button>
         </div>

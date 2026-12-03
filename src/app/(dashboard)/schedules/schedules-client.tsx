@@ -15,7 +15,6 @@ import {
   RotateCcw,
   Building2,
   Calendar as CalendarIcon,
-  Loader2,
   AlertCircle,
   Clock3,
   CheckCircle2,
@@ -31,6 +30,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { cn } from "@/lib/utils";
 import {
   dayLabels,
@@ -365,7 +365,7 @@ export function SchedulesClient({
               <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-baseline gap-1.5">
                 <span>{currentData.users.length}</span>
                 <span className="text-sm font-normal text-zinc-500">Active</span>
-                {isPending && <Loader2 className="size-3.5 animate-spin text-zinc-400 ml-1" />}
+                {isPending && <LoadingSpinner size={14} className="text-zinc-400 ml-1" />}
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                 {selectedStudioId === "all" ? "Across all studios" : "In selected studio"}
@@ -546,7 +546,7 @@ export function SchedulesClient({
                 >
                   <CalendarIcon className="size-3.5 text-zinc-400" />
                   <span>{currentData.monthLabel}</span>
-                  {isPending && <Loader2 className="size-3 animate-spin text-zinc-400 ml-0.5" />}
+                  {isPending && <LoadingSpinner size={12} className="text-zinc-400 ml-0.5" />}
                 </button>
               </PopoverTrigger>
               <PopoverContent align="center" sideOffset={6} className="w-64 p-3 z-50">
