@@ -30,7 +30,6 @@ import {
   MapPin,
   AlertCircle,
   CheckCircle2,
-  Loader2,
   Calendar as CalendarIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -59,6 +58,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { ATTENDANCE_STATUS_LABEL } from "@/lib/labels";
 import { getMood } from "@/lib/moods";
 import { fetchMonthlyAttendanceAction } from "./actions";
@@ -379,7 +379,7 @@ export function RiwayatPresensiClient({
               <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-baseline gap-1.5">
                 <span>{stats.total}</span>
                 <span className="text-sm font-normal text-zinc-500">Days</span>
-                {isPending && <Loader2 className="size-3.5 animate-spin text-zinc-400 ml-1" />}
+                {isPending && <LoadingSpinner size={14} className="text-zinc-400 ml-1" />}
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                 {stats.wfh} WFH • {stats.total - stats.wfh} WFO
@@ -465,7 +465,7 @@ export function RiwayatPresensiClient({
               >
                 <CalendarIcon className="size-3.5 text-zinc-400" />
                 <span>{monthLabel}</span>
-                {isPending && <Loader2 className="size-3 animate-spin text-zinc-400 ml-0.5" />}
+                {isPending && <LoadingSpinner size={12} className="text-zinc-400 ml-0.5" />}
               </button>
             </PopoverTrigger>
             <PopoverContent align="center" sideOffset={6} className="w-64 p-3 z-50">
