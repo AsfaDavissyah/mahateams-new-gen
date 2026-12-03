@@ -7,19 +7,11 @@ import {
   getMonthlyPersonalSchedules,
   getTodayPersonalSchedule,
 } from "@/data/schedules";
+import { getMonthRange } from "@/lib/attendance-report";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
-
-function getMonthRange() {
-  const todayKey = getJakartaDateKey();
-  const [year, month] = todayKey.split("-").map(Number);
-  const start = new Date(Date.UTC(year, month - 1, 1));
-  const end = new Date(Date.UTC(year, month, 0));
-
-  return { start, end, today: dateOnlyFromKey(todayKey) };
-}
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-US", {
@@ -33,10 +25,16 @@ function formatDate(date: Date) {
 
 export default async function MemberSchedulesPage() {
   const currentUser = await requireUser();
-  const { start, end, today } = getMonthRange();
+  const { start, endExclusive } = getMonthRange(getJakartaDateKey().slice(0, 7));
+  const today = dateOnlyFromKey(getJakartaDateKey());
 
   const [personalSchedules, todaySchedule] = await Promise.all([
-    getMonthlyPersonalSchedules(currentUser.id, start, end),
+    // endExclusive dikurangi 1 hari karena Prisma query ini pakai `lte` (inclusive).
+    getMonthlyPersonalSchedules(
+      currentUser.id,
+      start,
+      new Date(endExclusive.getTime() - 24 * 60 * 60 * 1000)
+    ),
     getTodayPersonalSchedule(currentUser.id, today),
   ]);
 
