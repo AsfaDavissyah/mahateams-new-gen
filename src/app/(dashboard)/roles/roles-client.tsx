@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Building2, Edit, Search, UserCog, UserPlus, Loader2, ArrowUpDown, RefreshCw, KeyRound, X } from "lucide-react";
+import { Building2, Edit, UserCog, UserPlus, Loader2, ArrowUpDown, RefreshCw, KeyRound } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/shared/filters/search-input";
 import {
   Card,
   CardContent,
@@ -517,33 +518,19 @@ export function RolesClient({
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative w-full sm:max-w-sm">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
-                aria-hidden="true"
-              />
-              <Input
-                value={searchQuery}
-                onChange={(event) => {
-                  setSearchQuery(event.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search full name..."
-                className="pl-9 pr-8"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setPage(1);
-                  }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-                >
-                  <X className="size-4" />
-                </button>
-              )}
-            </div>
+            <SearchInput
+              className="w-full sm:max-w-sm"
+              value={searchQuery}
+              onChange={(value) => {
+                setSearchQuery(value);
+                setPage(1);
+              }}
+              onClear={() => {
+                setSearchQuery("");
+                setPage(1);
+              }}
+              placeholder="Search full name..."
+            />
             <div className="flex gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-0.5 shadow-sm flex-wrap">
               <Button
                 type="button"
