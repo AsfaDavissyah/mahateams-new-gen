@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/shared/form/form-field";
 import {
   Select,
   SelectContent,
@@ -175,8 +176,7 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
 
         <div className="grid gap-4 py-2">
           {/* Type */}
-          <div className="grid gap-1.5">
-            <Label>Event Type</Label>
+          <FormField label="Event Type">
             <Select value={type} onValueChange={(val) => setType((val ?? "NATIONAL_HOLIDAY") as CalendarEventType)}>
               <SelectTrigger>
                 <SelectValue />
@@ -187,45 +187,41 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
                 ))}
               </SelectContent>
             </Select>
-          </div>
+          </FormField>
 
           {/* Title */}
-          <div className="grid gap-1.5">
-            <Label htmlFor="ev-title">Title</Label>
+          <FormField label="Title" htmlFor="ev-title">
             <Input
               id="ev-title"
               placeholder="Example: Eid al-Fitr Holiday"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
-          </div>
+          </FormField>
 
           {/* Dates */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5">
-              <Label htmlFor="ev-start">Start Date</Label>
+            <FormField label="Start Date" htmlFor="ev-start">
               <Input
                 id="ev-start"
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
               />
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="ev-end">End Date</Label>
+            </FormField>
+            <FormField label="End Date" htmlFor="ev-end">
               <Input
                 id="ev-end"
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
               />
-            </div>
+            </FormField>
           </div>
 
           {/* Studio (hidden for national holiday) */}
           {type !== "NATIONAL_HOLIDAY" && (
-            <div className="grid gap-1.5">
-              <Label>Studio</Label>
+            <FormField label="Studio">
               <Select value={studioId || "__global__"} onValueChange={(v) => setStudioId(v === "__global__" || !v ? "" : v)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select studio or leave global">
@@ -239,7 +235,7 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </FormField>
           )}
 
           {/* Replacement */}
@@ -257,15 +253,14 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
                 <Label htmlFor="ev-replacement" className="cursor-pointer">Requires replacement workday</Label>
               </div>
               {isReplacementRequired && (
-                <div className="grid gap-1.5">
-                  <Label htmlFor="ev-repdate">Replacement Date</Label>
+                <FormField label="Replacement Date" htmlFor="ev-repdate">
                   <Input
                     id="ev-repdate"
                     type="date"
                     value={replacementDate}
                     onChange={(e) => setReplacementDate(e.target.value)}
                   />
-                </div>
+                </FormField>
               )}
             </div>
           )}
@@ -286,8 +281,7 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
           )}
 
           {/* Note */}
-          <div className="grid gap-1.5">
-            <Label htmlFor="ev-note">Notes (optional)</Label>
+          <FormField label="Notes (optional)" htmlFor="ev-note">
             <Textarea
               id="ev-note"
               placeholder="Additional details..."
@@ -296,7 +290,7 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
               className="resize-none"
               rows={2}
             />
-          </div>
+          </FormField>
 
           {error && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</p>}
         </div>
