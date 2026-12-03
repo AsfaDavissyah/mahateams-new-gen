@@ -48,6 +48,7 @@ import { getMemberDashboardData, parseMonthKey } from "@/data/member-dashboard";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { StatCard } from "@/components/shared/card/stat-card";
 
 export const dynamic = "force-dynamic";
 
@@ -263,24 +264,16 @@ export default async function MemberDashboardPage({
             <HoverCard key={metric.label}>
               <HoverCardTrigger
                 render={
-                  <Card className="shadow-none h-full flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
-                    <CardHeader className="p-3.5 pb-1">
-                      <CardDescription className="flex items-center gap-1.5 text-[11px] font-medium">
-                        <Icon className={cn("size-4 shrink-0", metric.color)} />
-                        <span className="truncate select-none">{metric.label}</span>
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="p-3.5 pt-0">
-                      <p className={cn("text-2xl font-bold tracking-tight", metric.color)}>
-                        {metric.value.toLocaleString("en-US")}
-                      </p>
-                      {metric.subValue && (
-                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate font-medium">
-                          {metric.subValue}
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
+                  <div className="cursor-pointer h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm rounded-2xl">
+                    <StatCard
+                      className="h-full"
+                      label={metric.label}
+                      value={metric.value.toLocaleString("en-US")}
+                      icon={metric.icon}
+                      color={metric.color}
+                      hint={metric.subValue}
+                    />
+                  </div>
                 }
               />
               <HoverCardContent side="top" align="center" className="w-auto px-3 py-1.5 text-xs">
