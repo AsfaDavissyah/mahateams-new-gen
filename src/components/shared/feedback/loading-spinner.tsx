@@ -1,7 +1,10 @@
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Spinner standar — ganti 57 ad-hoc spinner (F5.4). */
+/**
+ * Spinner standar (F5.4). Warna inherits `currentColor` — aman dipakai
+ * di dalam button maupun teks biasa.
+ */
 export function LoadingSpinner({
   size = 16,
   label,
@@ -15,7 +18,7 @@ export function LoadingSpinner({
     <span
       role="status"
       aria-live="polite"
-      className={cn("inline-flex items-center gap-2 text-zinc-500 dark:text-zinc-400", className)}
+      className={cn("inline-flex items-center gap-2", className)}
     >
       <Loader2 className="animate-spin" style={{ width: size, height: size }} />
       {label && <span className="text-sm">{label}</span>}
