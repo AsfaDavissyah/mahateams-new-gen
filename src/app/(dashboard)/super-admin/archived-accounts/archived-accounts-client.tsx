@@ -3,9 +3,7 @@
 import React, { useMemo, useState, useTransition } from "react";
 import {
   RotateCcw,
-  Search,
   UserMinus,
-  X,
   Calendar as CalendarIcon,
   GraduationCap,
   UserCheck,
@@ -16,7 +14,7 @@ import { format, parseISO, isValid, startOfDay } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -245,24 +243,13 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
         </div>
 
         {/* Search Box */}
-        <div className="relative w-full sm:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search name, email, or username..."
-            className="pl-9 pr-8"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          className="w-full sm:max-w-sm"
+          value={searchQuery}
+          onChange={setSearchQuery}
+          onClear={() => setSearchQuery("")}
+          placeholder="Search name, email, or username..."
+        />
       </div>
 
       <Card className="shadow-none">
