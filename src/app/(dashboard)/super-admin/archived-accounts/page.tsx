@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getArchivedAccounts } from "@/data/payslips";
 import { ArchivedAccountsClient } from "./archived-accounts-client";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -8,24 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function ArchivedAccountsPage() {
   const currentUser = await requireUser();
 
-  const archivedUsers = await prisma.user.findMany({
-    where: {
-      accountStatus: {
-        in: ["INACTIVE", "ARCHIVED"],
-      },
-    },
-    include: {
-      defaultStudio: { select: { name: true } },
-      internProfile: {
-        select: {
-          program: true,
-          institution: true,
-          endDate: true,
-        },
-      },
-    },
-    orderBy: { updatedAt: "desc" },
-  });
+  const archivedUsers = await getArchivedAccounts();
 
   return (
     <>

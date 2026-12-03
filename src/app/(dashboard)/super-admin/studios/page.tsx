@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getAllStudios } from "@/data/payslips";
 import { StudiosClient } from "./studios-client";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -8,9 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function StudiosPage() {
   const currentUser = await requireUser();
 
-  const studios = await prisma.studio.findMany({
-    orderBy: { createdAt: "desc" },
-  });
+  const studios = await getAllStudios();
 
   return (
     <>

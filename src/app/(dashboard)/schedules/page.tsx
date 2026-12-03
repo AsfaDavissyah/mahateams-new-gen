@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getActiveStudios } from "@/data/studios";
 import { parseMonthKey } from "@/lib/calendar";
 import { fetchScheduleDataAction } from "./actions";
 import { SchedulesClient } from "./schedules-client";
@@ -19,11 +19,7 @@ export default async function WorkSchedulesPage({
   const month = parseMonthKey(params.month);
   const isSuperAdmin = currentUser.role === "SUPER_ADMIN";
 
-  const studios = await prisma.studio.findMany({
-    where: { isActive: true },
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-  });
+  const studios = await getActiveStudios();
 
   const filterStudioId = isSuperAdmin
     ? params.studioId || (studios[0]?.id ?? "all")

@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { getPayslipById } from "@/data/payslips";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Terminal } from "lucide-react";
 import Link from "next/link";
@@ -20,16 +20,7 @@ export default async function PrintablePayslipPage({
   const resolvedParams = await params;
   const actor = await requireUser();
 
-  const payslip = await prisma.payslip.findUnique({
-    where: { id: resolvedParams.id },
-    include: {
-      user: {
-        include: {
-          defaultStudio: true
-        }
-      }
-    }
-  });
+  const payslip = await getPayslipById(resolvedParams.id);
 
   if (!payslip) {
     notFound();
