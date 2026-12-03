@@ -20,6 +20,8 @@ export function StatCard({
   value,
   icon: Icon,
   tone = "default",
+  /** Class warna langsung (prioritas di atas `tone`) — buat metric map dinamis. */
+  color,
   href,
   hint,
 }: {
@@ -27,28 +29,28 @@ export function StatCard({
   value: React.ReactNode;
   icon?: LucideIcon;
   tone?: StatCardTone;
+  color?: string;
   href?: string;
   hint?: string;
 }) {
+  const valueColor = color ?? toneStyles[tone];
+
   const body = (
     <Card className="shadow-none p-0 gap-0">
       <CardContent className="flex items-center justify-between gap-3 px-4 py-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-2 truncate">
+            {Icon && <Icon className="size-4 shrink-0" />}
             {label}
           </p>
-          <p className={cn("mt-1 text-2xl font-bold tracking-tight", toneStyles[tone])}>
+          <p className={cn("mt-1 text-2xl font-bold tracking-tight", valueColor)}>
             {value}
           </p>
           {hint && (
             <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{hint}</p>
           )}
         </div>
-        {Icon && (
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-            <Icon className="size-5 text-zinc-500 dark:text-zinc-400" />
-          </div>
-        )}
+        {!Icon && null}
       </CardContent>
     </Card>
   );
