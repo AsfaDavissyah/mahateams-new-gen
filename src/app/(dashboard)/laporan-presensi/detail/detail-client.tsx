@@ -41,6 +41,7 @@ import {
   ATTENDANCE_STATUS_LABEL,
 } from "@/lib/attendance-report";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import type { MetricType } from "./page";
 
 type Props = {
@@ -543,9 +544,7 @@ export function DetailStatisticClient({
             {metric === "MINUS_WORKDAYS" ? (
               /* Table View for MINUS_WORKDAYS */
               minusWorkdayUsers.length === 0 ? (
-                <div className="p-8 text-center text-muted-foreground text-sm">
-                  No members with negative workday balance found.
-                </div>
+                <EmptyState title="No members with negative workday balance found." />
               ) : (
                 <Table>
                   <TableHeader>

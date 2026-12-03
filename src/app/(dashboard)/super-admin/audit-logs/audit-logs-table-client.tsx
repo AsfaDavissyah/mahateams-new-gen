@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { ArrowUpDown, ShieldAlert, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import {
   Table,
   TableBody,
@@ -101,13 +102,7 @@ export function AuditLogsTableClient({ logs }: Props) {
   }, [logs, sortField, sortAsc]);
 
   if (logs.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-12 text-center text-zinc-500">
-        <ShieldAlert className="size-10 text-zinc-300 mb-2" />
-        <p className="text-sm font-semibold">No Logs Found</p>
-        <p className="text-xs text-zinc-400 mt-1">No audit log records match the current filter.</p>
-      </div>
-    );
+    return <EmptyState icon={ShieldAlert} title="No Logs Found" description="No audit log records match the current filter." />;
   }
 
   return (
