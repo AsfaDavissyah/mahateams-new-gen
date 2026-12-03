@@ -24,12 +24,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import {
   SidebarMenu,
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ChevronsUpDown, Settings, LogOut, ShieldCheck, MapPin, Smile, Loader2 } from "lucide-react";
+import { ChevronsUpDown, Settings, LogOut, ShieldCheck, MapPin, Smile } from "lucide-react";
 import { ROLE_LABEL } from "@/lib/roles";
 import { getMood, MOODS } from "@/lib/moods";
 import { updateMoodAction } from "@/app/(dashboard)/settings/actions";
@@ -219,7 +220,7 @@ export function NavUser({ user }: { user: SidebarUser }) {
               disabled={isPending}
               className="bg-blue-700 hover:bg-blue-800 text-white flex items-center gap-1"
             >
-              {isPending && <Loader2 className="size-3 animate-spin" />}
+              {isPending && <LoadingSpinner size={12} />}
               {isPending ? "Saving..." : "Save Mood"}
             </Button>
           </DialogFooter>

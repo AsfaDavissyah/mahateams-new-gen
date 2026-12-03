@@ -23,7 +23,6 @@ import {
   Megaphone,
   Check,
   X,
-  Loader2,
   ChevronLeft,
   ChevronRight,
   FileText,
@@ -56,6 +55,7 @@ import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-pol
 import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
 import { formatMonthLabel } from "@/lib/calendar";
 import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import type { PersonalCalendarMonthData } from "@/app/(dashboard)/member/calendar-actions";
 
 type Props = {
@@ -877,7 +877,7 @@ export function AdminDashboardClient({
                                 onClick={() => handleQuickReviewRequest(req.id, false)}
                                 disabled={isPending || isReviewing}
                               >
-                                {isReviewing ? <Loader2 className="size-3 animate-spin" /> : <X className="size-3 mr-1" />}
+                                {isReviewing ? <LoadingSpinner size={12} /> : <X className="size-3 mr-1" />}
                                 Reject
                               </Button>
                               <Button
@@ -887,7 +887,7 @@ export function AdminDashboardClient({
                                 onClick={() => handleQuickReviewRequest(req.id, true)}
                                 disabled={isPending || isReviewing}
                               >
-                                {isReviewing ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3 mr-1" />}
+                                {isReviewing ? <LoadingSpinner size={12} /> : <Check className="size-3 mr-1" />}
                                 Approve
                               </Button>
                             </div>
@@ -922,7 +922,7 @@ export function AdminDashboardClient({
                                 onClick={() => handleQuickReviewCorrection(corr.id, false)}
                                 disabled={isPending || isReviewing}
                               >
-                                {isReviewing ? <Loader2 className="size-3 animate-spin" /> : <X className="size-3 mr-1" />}
+                                {isReviewing ? <LoadingSpinner size={12} /> : <X className="size-3 mr-1" />}
                                 Reject
                               </Button>
                               <Button
@@ -932,7 +932,7 @@ export function AdminDashboardClient({
                                 onClick={() => handleQuickReviewCorrection(corr.id, true)}
                                 disabled={isPending || isReviewing}
                               >
-                                {isReviewing ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3 mr-1" />}
+                                {isReviewing ? <LoadingSpinner size={12} /> : <Check className="size-3 mr-1" />}
                                 Approve
                               </Button>
                             </div>
@@ -1026,7 +1026,7 @@ export function AdminDashboardClient({
                   onClick={handleBroadcast}
                   disabled={isPending || !announcementMsg.trim()}
                 >
-                  {isPending ? <Loader2 className="size-3.5 animate-spin mr-1.5" /> : null}
+                  {isPending ? <LoadingSpinner size={14} className="mr-1.5" /> : null}
                   Broadcast Message
                 </Button>
               </CardContent>

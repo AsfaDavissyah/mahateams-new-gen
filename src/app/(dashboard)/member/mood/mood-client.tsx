@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Smile, Loader2, Send } from "lucide-react";
+import { Smile, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { toast } from "sonner";
 import { MOODS, type MoodKey } from "@/lib/moods";
 import { submitAttendanceMoodAction } from "./actions";
@@ -109,7 +110,7 @@ export function MoodClient({ initialMood, initialMoodNote, dashboardPath }: Prop
             >
               {loading ? (
                 <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  <LoadingSpinner size={16} className="mr-2" />
                   Saving...
                 </>
               ) : (

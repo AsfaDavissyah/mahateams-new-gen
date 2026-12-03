@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Send, FileText, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Send, FileText, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { saveWfoJournalAction } from "./actions";
 import { toast } from "sonner";
 
@@ -69,7 +70,7 @@ export function WfoJournalForm({ initialJournal, hasCheckedIn, hasCheckedOut }: 
 
       <Button type="submit" disabled={loading || !text.trim()} className="w-full sm:w-auto self-start flex items-center gap-1.5 h-9 text-xs">
         {loading ? (
-          <Loader2 className="size-3.5 animate-spin" />
+          <LoadingSpinner size={14} />
         ) : saved ? (
           <CheckCircle2 className="size-3.5 text-emerald-500" />
         ) : (

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Send, FileText, Loader2, ChevronRight } from "lucide-react";
+import { Send, FileText, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { submitWfhAttendanceAction } from "./actions";
 import {
   Dialog,
@@ -163,7 +164,7 @@ export function WfhForm({
       <Button type="submit" disabled={loading || !text.trim()} className="w-full sm:w-auto self-start">
         {loading ? (
           <>
-            <Loader2 className="mr-2 size-4 animate-spin" />
+            <LoadingSpinner size={16} className="mr-2" />
             Submitting...
           </>
         ) : (

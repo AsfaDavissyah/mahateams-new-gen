@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AttendanceTableBodyClient } from "./attendance-table-body-client";
 import { FileText, Home, ArrowUpDown, Search, X } from "lucide-react";
@@ -459,9 +460,9 @@ export function LaporanPresensiTabsClient({
                 <TableBody>
                   {paginatedJournalRecords.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="h-24 text-center text-sm text-zinc-500">
-                        No daily journals found for the selected filter.
-                      </TableCell>
+                      <TableCell colSpan={6} className="p-0">
+                      <EmptyState title="No daily journals found for the selected filter." />
+                    </TableCell>
                     </TableRow>
                   ) : (
                     paginatedJournalRecords.map((item) => (

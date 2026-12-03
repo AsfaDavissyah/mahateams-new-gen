@@ -5,13 +5,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar as CalendarIcon,
-  Loader2,
   CalendarDays,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { cn } from "@/lib/utils";
 import { dateOnly, formatDateKey } from "@/lib/calendar";
 import {
@@ -200,7 +200,7 @@ export function PersonalWorkCalendarClient({
         <div>
           <CardTitle className="text-zinc-900 dark:text-zinc-50 text-base flex items-center gap-2">
             <span>My Work Calendar</span>
-            {isPending && <Loader2 className="size-3.5 animate-spin text-zinc-400" />}
+            {isPending && <LoadingSpinner size={14} className="text-zinc-400" />}
           </CardTitle>
           <CardDescription className="text-zinc-550 dark:text-zinc-450 text-xs">
             Work schedule, attendance records, and holiday calendar.

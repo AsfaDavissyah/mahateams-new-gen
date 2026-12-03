@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ArrowLeftRight, Loader2 } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import {
   Select,
   SelectContent,
@@ -168,7 +169,7 @@ export function HolidaySwapFormClient({ studios, monthKey }: Props) {
               Cancel
             </Button>
             <Button onClick={handleSubmit} disabled={isPending}>
-              {isPending ? <Loader2 className="size-4 animate-spin" /> : "Process Swap"}
+              {isPending ? <LoadingSpinner size={16} /> : "Process Swap"}
             </Button>
           </DialogFooter>
         </DialogContent>

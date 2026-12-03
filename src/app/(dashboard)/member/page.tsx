@@ -46,6 +46,7 @@ import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-pol
 import { requireUser } from "@/lib/auth";
 import { getMemberDashboardData, parseMonthKey } from "@/data/member-dashboard";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
@@ -664,12 +665,9 @@ export default async function MemberDashboardPage({
         <TableBody>
           {data.recentAttendance.length === 0 ? (
             <TableRow>
-              <TableCell
-                colSpan={4}
-                className="h-24 text-center text-sm text-zinc-500"
-              >
-                No attendance records yet.
-              </TableCell>
+              <TableCell colSpan={4} className="p-0">
+                      <EmptyState title="No attendance records yet." />
+                    </TableCell>
             </TableRow>
           ) : (
             data.recentAttendance.map((item) => (

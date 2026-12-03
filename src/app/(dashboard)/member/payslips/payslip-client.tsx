@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import {
   Table,
   TableBody,
@@ -56,9 +57,9 @@ export function MemberPayslipClient({
           <TableBody>
             {payslips.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-8 text-zinc-500">
-                  No payslip data issued for you yet.
-                </TableCell>
+                <TableCell colSpan={4} className="p-0">
+                      <EmptyState title="No payslip data issued for you yet." />
+                    </TableCell>
               </TableRow>
             ) : (
               payslips.map((p) => (

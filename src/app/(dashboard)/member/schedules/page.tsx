@@ -9,6 +9,7 @@ import {
 } from "@/data/schedules";
 import { getMonthRange } from "@/lib/attendance-report";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
@@ -82,8 +83,8 @@ export default async function MemberSchedulesPage() {
               <TableBody>
                 {personalSchedules.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="h-24 text-center text-sm text-zinc-500">
-                      No custom personal schedules for this month.
+                    <TableCell colSpan={4} className="p-0">
+                      <EmptyState title="No custom personal schedules for this month." />
                     </TableCell>
                   </TableRow>
                 ) : (
