@@ -24,6 +24,7 @@ export function StatCard({
   color,
   href,
   hint,
+  className,
 }: {
   label: string;
   value: React.ReactNode;
@@ -32,11 +33,12 @@ export function StatCard({
   color?: string;
   href?: string;
   hint?: string;
+  className?: string;
 }) {
   const valueColor = color ?? toneStyles[tone];
 
   const body = (
-    <Card className="shadow-none p-0 gap-0">
+    <Card className={cn("shadow-none p-0 gap-0", className)}>
       <CardContent className="flex items-center justify-between gap-3 px-4 py-4">
         <div className="min-w-0">
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-2 truncate">
@@ -50,7 +52,6 @@ export function StatCard({
             <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{hint}</p>
           )}
         </div>
-        {!Icon && null}
       </CardContent>
     </Card>
   );
