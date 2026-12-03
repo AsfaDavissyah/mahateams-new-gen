@@ -58,6 +58,7 @@ import {
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+import { ATTENDANCE_STATUS_LABEL } from "@/lib/labels";
 import { getMood } from "@/lib/moods";
 import { fetchMonthlyAttendanceAction } from "./actions";
 
@@ -110,19 +111,7 @@ type Props = {
   userName?: string;
 };
 
-const statusLabel: Record<string, string> = {
-  PRESENT: "Present",
-  ON_TIME: "On Time",
-  LATE: "Late",
-  WFH: "WFH",
-  PERMISSION: "Permission",
-  SICK: "Sick",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Annual Leave",
-  ALPHA: "Alpha",
-  HOLIDAY: "Holiday",
-  OFF_DAY: "Off Day",
-};
+const statusLabel = ATTENDANCE_STATUS_LABEL;
 
 const statusBadgeStyle: Record<string, { badgeClass: string; dotClass: string }> = {
   ON_TIME: {
