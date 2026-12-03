@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { QrScannerForm } from "./qr-scanner-form";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { PageHeader } from "@/components/shared/page-header";
+import { SectionCard } from "@/components/shared/card/section-card";
 import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
@@ -79,13 +80,7 @@ export default async function MemberPresensiPage() {
         </Link>
 
         {/* Status Card */}
-        <Card className="shadow-none">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <Clock3 className="size-4 text-blue-700 dark:text-blue-400" />
-              Today&apos;s Attendance Status
-            </CardTitle>
-          </CardHeader>
+        <SectionCard icon={Clock3} title="Today&apos;s Attendance Status">
           <CardContent className="grid gap-3 sm:grid-cols-3 text-xs">
             <div className="rounded-md border border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5">
               <p className="text-zinc-500 font-medium">Check-in</p>
@@ -122,26 +117,17 @@ export default async function MemberPresensiPage() {
               </p>
             </CardContent>
           ) : null}
-        </Card>
+        </SectionCard>
 
         {/* Scanner Card */}
-        <Card className="shadow-none">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-sm font-bold">
-              <QrCode className="size-4 text-emerald-600" />
-              QR Scanner Camera
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Scan your active QR Card to check-in or check-out.
-            </CardDescription>
-          </CardHeader>
+        <SectionCard icon={QrCode} title="QR Scanner Camera" description="Scan your active QR Card to check-in or check-out.">
           <CardContent className="flex flex-col items-center justify-center">
             <QrScannerForm
               disabled={!hasQr || hasCheckedOut}
               submitLabel={hasCheckedOut ? "Attendance Completed" : (hasCheckedIn ? "Check-out WFO" : "Check-in WFO")}
             />
           </CardContent>
-        </Card>
+        </SectionCard>
       </div>
     </>
   );
