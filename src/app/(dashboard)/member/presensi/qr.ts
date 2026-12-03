@@ -1,0 +1,43 @@
+"use server";
+
+// Action QR credential personal (F4 §4 split dari actions.ts).
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getDashboardPath, hashPassword, requireAnyRole } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { createQrUid } from "./_shared";
+
+export async function createPersonalQrCredentialAction() {
+  const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
+
+  const existingCredential = await prisma.qrCredential.findFirst({
+    where: {
+      userId: currentUser.id,
+      status: "ACTIVE",
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  const dashboardPath = getDashboardPath(currentUser.role);
+
+  if (existingCredential) {
+    redirect(dashboardPath);
+  }
+
+  const qrUid = createQrUid();
+
+  await prisma.qrCredential.create({
+    data: {
+      userId: currentUser.id,
+      qrUid,
+      tokenHash: hashPassword(qrUid),
+      createdById: currentUser.id,
+    },
+  });
+
+  revalidatePath(dashboardPath);
+  redirect(`${dashboardPath}?success=qr-created`);
+}
