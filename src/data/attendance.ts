@@ -1,7 +1,57 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { getActivePlacementStudioId } from "@/data/requests";
 
+/** Record attendance hari ini untuk user (status ringkas di login/QR). */
+export async function getTodayAttendanceSummary(
+  userId: string,
+  todayDate: Date
+) {
+  return prisma.attendanceRecord.findUnique({
+    where: {
+      userId_attendanceDate: { userId, attendanceDate: todayDate },
+    },
+    select: {
+      checkInAt: true,
+      checkOutAt: true,
+      status: true,
+      lateMinutes: true,
+      workMode: true,
+    },
+  });
+}
+
+/** Policy studio aktif untuk cek eligibility check-out. */
+export async function getStudioPolicyForCheckout(
+  userId: string,
+  fallbackStudioId: string | null
+) {
+  const currentStudioId = await getActivePlacementStudioId(
+    userId,
+    fallbackStudioId
+  );
+  if (!currentStudioId) return null;
+
+  return prisma.attendancePolicy.findFirst({
+    where: { studioId: currentStudioId, isActive: true },
+    orderBy: { createdAt: "desc" },
+    select: { checkInTime: true, checkOutTime: true },
+  });
+}
+
+/** Jadwal kerja personal hari ini. */
+export async function getTodayPersonalSchedule(
+  userId: string,
+  todayDate: Date
+) {
+  return prisma.personalWorkSchedule.findUnique({
+    where: {
+      userId_workDate: { userId, workDate: todayDate },
+    },
+    select: { workMode: true },
+  });
+}
 export type PersonalAttendanceRecord = {
   id: string;
   attendanceDate: Date;

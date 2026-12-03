@@ -4,7 +4,11 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/password-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import {
+  getTodayAttendanceSummary,
+  getStudioPolicyForCheckout,
+  getTodayPersonalSchedule,
+} from "@/data/attendance";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { loginAction } from "./actions";
@@ -54,21 +58,7 @@ export default async function LoginPage({
     const todayKey = getJakartaDateKey();
     const todayDate = dateOnlyFromKey(todayKey);
 
-    const attendance = await prisma.attendanceRecord.findUnique({
-      where: {
-        userId_attendanceDate: {
-          userId: currentUser.id,
-          attendanceDate: todayDate,
-        },
-      },
-      select: {
-        checkInAt: true,
-        checkOutAt: true,
-        status: true,
-        lateMinutes: true,
-        workMode: true,
-      },
-    });
+    const attendance = await getTodayAttendanceSummary(currentUser.id, todayDate);
 
     if (attendance) {
       if (attendance.status === "SICK") {
@@ -108,21 +98,10 @@ export default async function LoginPage({
           }
 
           if (params.action === "checkout") {
-            const activePlacement = await prisma.placement.findFirst({
-              where: {
-                userId: currentUser.id,
-                status: "ACTIVE",
-              },
-              select: { studioId: true },
-            });
-            const currentStudioId = activePlacement?.studioId ?? currentUser.defaultStudioId;
-            const policy = currentStudioId
-              ? await prisma.attendancePolicy.findFirst({
-                  where: { studioId: currentStudioId, isActive: true },
-                  orderBy: { createdAt: "desc" },
-                  select: { checkInTime: true, checkOutTime: true },
-                })
-              : null;
+            const policy = await getStudioPolicyForCheckout(
+              currentUser.id,
+              currentUser.defaultStudioId
+            );
             const eligibility = getCheckoutEligibility({
               checkInAt: attendance.checkInAt,
               policy,
@@ -142,15 +121,7 @@ export default async function LoginPage({
       scannerDisabled = true;
       scannerDisabledMessage = "You have not checked in (WFO) today.";
     } else {
-      const personalSchedule = await prisma.personalWorkSchedule.findUnique({
-        where: {
-          userId_workDate: {
-            userId: currentUser.id,
-            workDate: todayDate,
-          },
-        },
-        select: { workMode: true },
-      });
+      const personalSchedule = await getTodayPersonalSchedule(currentUser.id, todayDate);
 
       if (personalSchedule?.workMode === "WFH") {
         statusText = "WFH Schedule (Not checked in)";
