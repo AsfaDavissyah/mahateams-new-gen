@@ -1,5 +1,3 @@
-"use server";
-
 // Helper bersama action manajemen user (F4 §4 split dari actions.ts).
 
 import { prisma } from "@/lib/prisma";

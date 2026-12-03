@@ -1,7 +1,6 @@
-"use server";
-
-// Barrel re-export — implementasi di-split per tanggung jawab (F4 §4).
-// Import existing dari client tetap `./actions` tanpa perubahan.
+// Barrel — implementasi di-split per tanggung jawab (F4 §4).
+// File sumber punya directive "use server" masing-masing; barrel HANYA
+// re-export (tanpa directive) karena "use server" melarang non-async export.
 
 export { createPersonalQrCredentialAction } from "./qr";
 export { submitWfoAttendanceAction } from "./check-in";

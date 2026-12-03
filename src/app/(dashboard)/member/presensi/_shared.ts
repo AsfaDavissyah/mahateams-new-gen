@@ -1,5 +1,3 @@
-"use server";
-
 // Helper bersama untuk action presensi (check-in/out WFO & WFH, QR).
 // Dipakai lintas file split — tidak dieksekusi langsung dari client.
 
