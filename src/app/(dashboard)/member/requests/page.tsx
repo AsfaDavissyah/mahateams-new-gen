@@ -32,6 +32,8 @@ import {
 } from "@/data/requests";
 import { cancelRequestAction } from "./actions";
 import { RequestFormClient } from "./request-form-client";
+import { SectionCard } from "@/components/shared/card/section-card";
+import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL, REQUEST_TYPE_STYLE } from "@/lib/labels";
@@ -113,16 +115,7 @@ export default async function MemberRequestsPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <PlusCircle className="size-5 text-zinc-700" />
-              Create Request
-            </CardTitle>
-            <CardDescription>
-              Fill in the request details. The default status is PENDING.
-            </CardDescription>
-          </CardHeader>
+        <SectionCard className="h-fit" icon={PlusCircle} title="Create Request" description="Fill in the request details. The default status is PENDING.">
           <CardContent>
             {currentUser.memberStatus === "TEAM" && (
               <div className="mb-4 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/20 p-3 flex items-center justify-between">
@@ -143,19 +136,9 @@ export default async function MemberRequestsPage() {
               replacementDates={replacementDates}
             />
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="size-5 text-zinc-700" />
-              Request History
-            </CardTitle>
-            <CardDescription>
-              List of submitted requests and their current review status.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <TableCard icon={FileText} title="Request History" description="List of submitted requests and their current review status.">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -229,8 +212,7 @@ export default async function MemberRequestsPage() {
                 )}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
+          </TableCard>
       </div>
     </>
   );
