@@ -525,8 +525,6 @@ export function LaporanPresensiTabsClient({
         record={enrichedDetailRecord}
         open={isDetailOpen}
         onOpenChange={setIsDetailOpen}
-        statusColor={statusColor}
-        statusLabel={statusLabel}
       />
     </div>
   );

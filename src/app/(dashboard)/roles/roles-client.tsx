@@ -1269,26 +1269,6 @@ export function RolesClient({
         record={detailRecordForDialog}
         open={viewOpen}
         onOpenChange={setViewOpen}
-        statusColor={{
-          PRESENT: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-          LATE: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-          ABSENT: "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30",
-          WFH: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",
-          SICK: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30",
-          PERMISSION: "bg-amber-400/15 text-amber-700 dark:text-amber-300 border-amber-400/30",
-          LEAVE: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30",
-          ALPHA: "bg-red-600/15 text-red-700 dark:text-red-300 border-red-600/30",
-        }}
-        statusLabel={{
-          PRESENT: "On Time",
-          LATE: "Late",
-          ABSENT: "Absent",
-          WFH: "WFH Approved",
-          SICK: "Sick",
-          PERMISSION: "Permission",
-          LEAVE: "Leave",
-          ALPHA: "Alpha",
-        }}
       />
     </div>
   );

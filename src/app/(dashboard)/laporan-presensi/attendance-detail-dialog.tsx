@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 import {
   Dialog,
   DialogContent,
@@ -106,8 +107,8 @@ type Props = {
   record: DetailRecord | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  statusColor: Record<string, string>;
-  statusLabel: Record<string, string>;
+  statusColor?: Record<string, string>;
+  statusLabel?: Record<string, string>;
 };
 
 function formatDate(dateVal: string | Date) {
@@ -154,8 +155,8 @@ export function AttendanceDetailDialog({
   record,
   open,
   onOpenChange,
-  statusColor,
-  statusLabel,
+  statusColor = ATTENDANCE_STATUS_STYLE,
+  statusLabel = ATTENDANCE_STATUS_LABEL,
 }: Props) {
   const hasCheckIn = typeof record?.checkInLatitude === "number" && typeof record?.checkInLongitude === "number";
   const hasCheckOut = typeof record?.checkOutLatitude === "number" && typeof record?.checkOutLongitude === "number";
