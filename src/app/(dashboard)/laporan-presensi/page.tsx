@@ -23,7 +23,12 @@ import {
   summarizeAttendanceStatuses,
 } from "@/lib/attendance-report";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import {
+  buildReportWhere,
+  getAttendanceStatusGroups,
+  getReportDetailRecords,
+  getActiveStudios,
+} from "@/data/attendance-report";
 import { materializeDailyAlpha } from "@/lib/attendance-alpha";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -83,101 +88,16 @@ export default async function AttendanceReportPage({
       ? (currentUser.defaultStudioId ?? "__unassigned__")
       : undefined;
 
-  const baseWhere: Prisma.AttendanceRecordWhereInput = {
-    attendanceDate: { gte: start, lt: endExclusive },
-    ...(selectedStudioId
-      ? {
-          OR: [
-            { ownerStudioId: selectedStudioId },
-            { locationStudioId: selectedStudioId }
-          ]
-        }
-      : {}),
-  };
-
+  const baseWhere = buildReportWhere({ start, endExclusive, selectedStudioId });
   const detailWhere: Prisma.AttendanceRecordWhereInput = {
     ...baseWhere,
     ...(status !== "ALL" ? { status } : {}),
   };
 
   const [groups, records, studios] = await Promise.all([
-    prisma.attendanceRecord.groupBy({
-      by: ["status"],
-      where: baseWhere,
-      _count: { _all: true },
-    }),
-    prisma.attendanceRecord.findMany({
-      take: 500,
-      where: detailWhere,
-      orderBy: [{ attendanceDate: "desc" }, { user: { name: "asc" } }],
-      select: {
-        id: true,
-        attendanceDate: true,
-        workMode: true,
-        status: true,
-        checkInAt: true,
-        checkOutAt: true,
-        lateMinutes: true,
-        earlyCheckoutMinutes: true,
-        locationValidationStatus: true,
-        distanceMeters: true,
-        checkInLatitude: true,
-        checkInLongitude: true,
-        checkOutLatitude: true,
-        checkOutLongitude: true,
-        isManualCorrection: true,
-        mood: true,
-        moodNote: true,
-        createdAt: true,
-        updatedAt: true,
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true,
-            memberStatus: true,
-            currentMood: true,
-            workDayBalance: true,
-            annualLeaveBalance: true,
-            notes: true,
-            defaultStudio: { select: { name: true } },
-            internProfile: {
-              select: {
-                program: true,
-                institution: true,
-                startDate: true,
-                endDate: true,
-                mentor: { select: { name: true } },
-              },
-            },
-            attendanceRecords: {
-              orderBy: [{ attendanceDate: "desc" }, { createdAt: "desc" }],
-              select: {
-                id: true,
-                attendanceDate: true,
-                workMode: true,
-                status: true,
-                checkInAt: true,
-                checkOutAt: true,
-                lateMinutes: true,
-                mood: true,
-              },
-            },
-          },
-        },
-        createdBy: { select: { name: true } },
-        ownerStudio: { select: { name: true } },
-        locationStudio: { select: { name: true } },
-        wfhPlan: true,
-        wfhReport: true,
-      },
-    }),
-    prisma.studio.findMany({
-      where: { isActive: true },
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-    }),
+    getAttendanceStatusGroups(baseWhere),
+    getReportDetailRecords(detailWhere),
+    getActiveStudios(),
   ]);
   const summary = summarizeAttendanceStatuses(groups);
   const metrics = [

@@ -36,7 +36,7 @@ export type PersonalAttendanceStats = {
   totalEarlyMinutes: number;
 };
 
-const RECORD_SELECT = {
+const PERSONAL_SELECT = {
   id: true,
   attendanceDate: true,
   workMode: true,
@@ -109,7 +109,7 @@ export async function getPersonalAttendanceHistory(
     prisma.attendanceRecord.findMany({
       where: monthFilter,
       orderBy: [{ attendanceDate: "desc" }, { createdAt: "desc" }],
-      select: RECORD_SELECT,
+      select: PERSONAL_SELECT,
     }),
   ]);
 
