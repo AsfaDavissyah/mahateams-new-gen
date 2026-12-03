@@ -69,6 +69,17 @@ export async function hasActiveQrCredential(userId: string): Promise<boolean> {
   return Boolean(cred);
 }
 
+/** QR credential aktif + metadata (dashboard admin). */
+export async function getActiveQrCredentialDetail(
+  userId: string
+): Promise<{ qrUid: string; issuedAt: Date } | null> {
+  return prisma.qrCredential.findFirst({
+    where: { userId, status: "ACTIVE" },
+    orderBy: { issuedAt: "desc" },
+    select: { qrUid: true, issuedAt: true },
+  });
+}
+
 /** Record attendance hari ini fokus mood (halaman Daily Mood). */
 export async function getTodayMoodRecord(
   userId: string,
