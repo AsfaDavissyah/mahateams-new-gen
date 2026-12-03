@@ -1,6 +1,11 @@
-import type { Prisma } from "@/generated/prisma/client";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import {
+  getPendingRequests,
+  getHistoryRequests,
+  getPendingCorrections,
+  getHistoryCorrections,
+  getDualStudioFilter,
+} from "@/data/corrections";
 import { ApprovalsTabsClient } from "./approvals-tabs-client";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { PageHeader } from "@/components/shared/page-header";
@@ -21,150 +26,19 @@ export default async function AdminApprovalsPage({
   const currentUser = await requireUser();
   const params = await searchParams;
 
-  const adminStudioId = currentUser.defaultStudioId ?? "__NO_STUDIO__";
-  const userDualStudioFilter: Prisma.UserWhereInput = {
-    role: { not: "SUPER_ADMIN" },
-    OR: [
-      { defaultStudioId: currentUser.defaultStudioId },
-      { placements: { some: { studioId: adminStudioId, status: "ACTIVE" as const } } },
-    ],
-  };
-
-  const scopedWhereRequests: Prisma.RequestWhereInput =
-    currentUser.role === "SUPER_ADMIN"
-      ? { status: "PENDING", type: { in: ["PERMISSION", "SICK", "DISPENSATION", "LEAVE", "WFH"] } }
-      : {
-          status: "PENDING",
-          type: { in: ["PERMISSION", "SICK", "DISPENSATION", "LEAVE", "WFH"] },
-          user: userDualStudioFilter,
-        };
-
-  const scopedWhereCorrections: Prisma.AttendanceCorrectionWhereInput =
-    currentUser.role === "SUPER_ADMIN"
-      ? { status: "PENDING" }
-      : {
-          status: "PENDING",
-          attendanceRecord: {
-            user: userDualStudioFilter,
-          },
-        };
-
-  const scopedWhereHistoryRequests: Prisma.RequestWhereInput =
-    currentUser.role === "SUPER_ADMIN"
-      ? { status: { in: ["APPROVED", "REJECTED", "CANCELLED"] }, type: { in: ["PERMISSION", "SICK", "DISPENSATION", "LEAVE", "WFH"] } }
-      : {
-          status: { in: ["APPROVED", "REJECTED", "CANCELLED"] },
-          type: { in: ["PERMISSION", "SICK", "DISPENSATION", "LEAVE", "WFH"] },
-          user: userDualStudioFilter,
-        };
-
-  const scopedWhereHistoryCorrections: Prisma.AttendanceCorrectionWhereInput =
-    currentUser.role === "SUPER_ADMIN"
-      ? { status: { in: ["APPROVED", "REJECTED"] } }
-      : {
-          status: { in: ["APPROVED", "REJECTED"] },
-          attendanceRecord: {
-            user: userDualStudioFilter,
-          },
-        };
-
-  const userSelectFields = {
-    name: true,
-    email: true,
-    role: true,
-    defaultStudioId: true,
-    defaultStudio: { select: { name: true } },
-    placements: {
-      where: { status: "ACTIVE" as const },
-      select: { studioId: true, studio: { select: { name: true } } },
-    },
-  };
+  const isSuperAdmin = currentUser.role === "SUPER_ADMIN";
+  const userScope = isSuperAdmin
+    ? {}
+    : { user: getDualStudioFilter(currentUser.defaultStudioId) };
+  const recordUserScope = isSuperAdmin
+    ? {}
+    : { attendanceRecord: { user: getDualStudioFilter(currentUser.defaultStudioId) } };
 
   const [requests, corrections, historyRequests, historyCorrections] = await Promise.all([
-    prisma.request.findMany({
-      where: scopedWhereRequests,
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        userId: true,
-        type: true,
-        status: true,
-        startDate: true,
-        endDate: true,
-        reason: true,
-        attachmentUrl: true,
-        reviewerId: true,
-        reviewedAt: true,
-        createdAt: true,
-        updatedAt: true,
-        user: {
-          select: userSelectFields,
-        },
-        reviewer: {
-          select: { name: true },
-        },
-      },
-    }),
-    prisma.attendanceCorrection.findMany({
-      where: scopedWhereCorrections,
-      orderBy: { createdAt: "desc" },
-      include: {
-        requestedBy: {
-          select: userSelectFields,
-        },
-        attendanceRecord: {
-          select: {
-            attendanceDate: true,
-          },
-        },
-        approvedBy: {
-          select: { name: true },
-        },
-      },
-    }),
-    prisma.request.findMany({
-      where: scopedWhereHistoryRequests,
-      orderBy: { updatedAt: "desc" },
-      take: 50,
-      select: {
-        id: true,
-        userId: true,
-        type: true,
-        status: true,
-        startDate: true,
-        endDate: true,
-        reason: true,
-        attachmentUrl: true,
-        reviewerId: true,
-        reviewedAt: true,
-        createdAt: true,
-        updatedAt: true,
-        user: {
-          select: userSelectFields,
-        },
-        reviewer: {
-          select: { name: true },
-        },
-      },
-    }),
-    prisma.attendanceCorrection.findMany({
-      where: scopedWhereHistoryCorrections,
-      orderBy: { updatedAt: "desc" },
-      take: 50,
-      include: {
-        requestedBy: {
-          select: userSelectFields,
-        },
-        attendanceRecord: {
-          select: {
-            attendanceDate: true,
-          },
-        },
-        approvedBy: {
-          select: { name: true },
-        },
-      },
-    }),
+    getPendingRequests(userScope),
+    getPendingCorrections(recordUserScope),
+    getHistoryRequests(userScope),
+    getHistoryCorrections(recordUserScope),
   ]);
 
   const defaultTab = params.tab || "requests";
