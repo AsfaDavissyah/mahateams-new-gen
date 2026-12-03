@@ -1,7 +1,7 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { ROLE_LABEL } from "@/lib/roles";
-import { prisma } from "@/lib/prisma";
+import { getUnreadNotifications } from "@/data/notifications";
 import { NotificationBellClient } from "@/app/(dashboard)/notifications/notification-bell-client";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BackgroundCustomizerDropdown } from "@/components/background-customizer-dropdown";
@@ -42,24 +42,9 @@ export async function DashboardShell({
   children: React.ReactNode;
 }) {
   // Fetch unread notifications for bell
-  const [unreadNotificationsList, unreadCount] = await Promise.all([
-    prisma.notification.findMany({
-      where: { userId: user.id },
-      orderBy: { createdAt: "desc" },
-      take: 5,
-    }),
-    prisma.notification.count({
-      where: { userId: user.id, readAt: null },
-    }),
-  ]);
-
-  const unreadNotifications = unreadNotificationsList.map((n) => ({
-    id: n.id,
-    title: n.title,
-    message: n.message,
-    readAt: n.readAt ? n.readAt.toISOString() : null,
-    createdAt: n.createdAt.toISOString(),
-  }));
+  const { unreadNotifications, unreadCount } = await getUnreadNotifications(
+    user.id
+  );
 
   return (
     <DashboardShellWrapper defaultOpen={user.role === "SUPER_ADMIN"}>
