@@ -1,11 +1,19 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { materializeDailyAlpha } from "@/lib/attendance-alpha";
 import {
   resolveReportRange,
   summarizeAttendanceStatuses,
 } from "@/lib/attendance-report";
+import {
+  buildReportWhere,
+  getAttendanceStatusGroups,
+  getActiveStudios,
+} from "@/data/attendance-report";
+import {
+  getMinusWorkdayData,
+  getMetricDetailRecords,
+} from "@/data/users";
 import { DetailStatisticClient } from "./detail-client";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -93,28 +101,7 @@ export default async function AttendanceDetailStatPage({
   }
 
   // Base filter for attendance records
-  const baseWhere: Prisma.AttendanceRecordWhereInput = {
-    attendanceDate: { gte: start, lt: endExclusive },
-    ...(selectedStudioId
-      ? {
-          OR: [
-            { ownerStudioId: selectedStudioId },
-            { locationStudioId: selectedStudioId },
-          ],
-        }
-      : {}),
-    ...(memberStatus !== "ALL" ? { user: { memberStatus } } : {}),
-    ...(searchQuery
-      ? {
-          user: {
-            OR: [
-              { name: { contains: searchQuery, mode: "insensitive" } },
-              { email: { contains: searchQuery, mode: "insensitive" } },
-            ],
-          },
-        }
-      : {}),
-  };
+  const baseWhere = buildReportWhere({ start, endExclusive, selectedStudioId });
 
   // Specific status filter based on metric
   let statusWhere: Prisma.AttendanceRecordWhereInput = {};
@@ -134,134 +121,44 @@ export default async function AttendanceDetailStatPage({
 
   const detailWhere: Prisma.AttendanceRecordWhereInput = {
     ...baseWhere,
+    ...(memberStatus !== "ALL" ? { user: { memberStatus } } : {}),
+    ...(searchQuery
+      ? {
+          user: {
+            OR: [
+              { name: { contains: searchQuery, mode: "insensitive" } },
+              { email: { contains: searchQuery, mode: "insensitive" } },
+            ],
+          },
+        }
+      : {}),
     ...statusWhere,
   };
 
   // Query summaries, records/users, and studios concurrently
   const [
     attendanceGroups,
-    minusWorkdaysCount,
+    minusWorkdaysData,
     studios,
     attendanceRecords,
-    minusWorkdayUsers,
   ] = await Promise.all([
     // Attendance status group counts for quick metric counters
-    prisma.attendanceRecord.groupBy({
-      by: ["status"],
-      where: baseWhere,
-      _count: { _all: true },
-    }),
-    // User count with negative workday balance
-    prisma.user.count({
-      where: {
-        role: { not: "SUPER_ADMIN" },
-        accountStatus: "ACTIVE",
-        workDayBalance: { lt: 0 },
-        ...(selectedStudioId ? { defaultStudioId: selectedStudioId } : {}),
-        ...(memberStatus !== "ALL" ? { memberStatus } : {}),
-        ...(searchQuery
-          ? {
-              OR: [
-                { name: { contains: searchQuery, mode: "insensitive" } },
-                { email: { contains: searchQuery, mode: "insensitive" } },
-              ],
-            }
-          : {}),
-      },
+    getAttendanceStatusGroups(baseWhere),
+    // Negative-workday users + count (metric MINUS_WORKDAYS)
+    getMinusWorkdayData({
+      studioId: selectedStudioId,
+      memberStatus,
+      searchQuery,
     }),
     // Active studios
-    prisma.studio.findMany({
-      where: { isActive: true },
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-    }),
+    getActiveStudios(),
     // Fetch attendance records if metric != MINUS_WORKDAYS
     metric !== "MINUS_WORKDAYS"
-      ? prisma.attendanceRecord.findMany({
-          take: 500,
-          where: detailWhere,
-          orderBy: [{ attendanceDate: "desc" }, { user: { name: "asc" } }],
-          select: {
-            id: true,
-            attendanceDate: true,
-            workMode: true,
-            status: true,
-            checkInAt: true,
-            checkOutAt: true,
-            lateMinutes: true,
-            earlyCheckoutMinutes: true,
-            locationValidationStatus: true,
-            distanceMeters: true,
-            isManualCorrection: true,
-            mood: true,
-            moodNote: true,
-            createdAt: true,
-            updatedAt: true,
-            wfhPlan: true,
-            wfhReport: true,
-            user: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-                role: true,
-                memberStatus: true,
-                defaultStudio: { select: { name: true } },
-              },
-            },
-            ownerStudio: { select: { name: true } },
-            locationStudio: { select: { name: true } },
-          },
-        })
-      : Promise.resolve([]),
-    // Fetch user list if metric === MINUS_WORKDAYS
-    // Fetch user list if metric === MINUS_WORKDAYS
-    metric === "MINUS_WORKDAYS"
-      ? prisma.user.findMany({
-          where: {
-            role: { not: "SUPER_ADMIN" },
-            accountStatus: "ACTIVE",
-            workDayBalance: { lt: 0 },
-            ...(selectedStudioId ? { defaultStudioId: selectedStudioId } : {}),
-            ...(memberStatus !== "ALL" ? { memberStatus } : {}),
-            ...(searchQuery
-              ? {
-                  OR: [
-                    { name: { contains: searchQuery, mode: "insensitive" } },
-                    { email: { contains: searchQuery, mode: "insensitive" } },
-                  ],
-                }
-              : {}),
-          },
-          orderBy: { workDayBalance: "asc" },
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true,
-            memberStatus: true,
-            workDayBalance: true,
-            internProfile: {
-              select: {
-                startDate: true,
-                endDate: true,
-              },
-            },
-            defaultStudio: { select: { name: true } },
-            placements: {
-              where: { status: "ACTIVE" },
-              take: 1,
-              select: { studio: { select: { name: true } } },
-            },
-            attendanceRecords: {
-              take: 1,
-              orderBy: { attendanceDate: "desc" },
-              select: { attendanceDate: true, checkInAt: true, status: true },
-            },
-          },
-        })
+      ? getMetricDetailRecords(detailWhere)
       : Promise.resolve([]),
   ]);
+  const minusWorkdaysCount = minusWorkdaysData.count;
+  const minusWorkdayUsers = minusWorkdaysData.users;
 
   const summary = summarizeAttendanceStatuses(attendanceGroups);
   const fullSummary = {
