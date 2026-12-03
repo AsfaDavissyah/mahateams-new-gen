@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/shared/form/form-field";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import {
   Select,
@@ -102,8 +102,7 @@ export function HolidaySwapFormClient({ studios, monthKey }: Props) {
 
           <div className="grid gap-4 py-2">
             {/* Studio */}
-            <div className="grid gap-1.5">
-              <Label>Studio</Label>
+            <FormField label="Studio">
               <Select value={studioId || "__global__"} onValueChange={(v) => setStudioId(v === "__global__" || !v ? "" : v)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select studio or leave global">
@@ -117,39 +116,36 @@ export function HolidaySwapFormClient({ studios, monthKey }: Props) {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </FormField>
 
             {/* Nama Libur */}
-            <div className="grid gap-1.5">
-              <Label htmlFor="swap-name">Original Holiday Name</Label>
+            <FormField label="Original Holiday Name" htmlFor="swap-name">
               <Input
                 id="swap-name"
                 placeholder="Example: Islamic New Year"
                 value={holidayName}
                 onChange={(e) => setHolidayName(e.target.value)}
               />
-            </div>
+            </FormField>
 
             {/* Dates */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5">
-                <Label htmlFor="swap-orig">Original Holiday Date</Label>
+              <FormField label="Original Holiday Date" htmlFor="swap-orig">
                 <Input
                   id="swap-orig"
                   type="date"
                   value={originalDate}
                   onChange={(e) => setOriginalDate(e.target.value)}
                 />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="swap-new">New Holiday Date</Label>
+              </FormField>
+              <FormField label="New Holiday Date" htmlFor="swap-new">
                 <Input
                   id="swap-new"
                   type="date"
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
                 />
-              </div>
+              </FormField>
             </div>
 
             <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-3 text-xs text-zinc-650 leading-relaxed">
