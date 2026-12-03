@@ -7,10 +7,12 @@ import {
   formatMonthLabel,
   formatRangeLabel,
   getMonthRange,
+} from "@/lib/dates";
+import {
   resolveReportRange,
   type ReportRange,
   type ReportRangeParams,
-} from "@/lib/dates";
+} from "@/lib/report-range";
 
 export { formatMonthLabel, formatRangeLabel, getMonthRange, resolveReportRange };
 export type { ReportRange, ReportRangeParams };
