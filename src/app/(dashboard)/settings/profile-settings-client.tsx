@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { User, Mail, ShieldAlert, KeyRound, Loader2, Save, Calendar, Phone, Home, ShieldCheck, Lock, Smile } from "lucide-react";
+import { User, Mail, ShieldAlert, KeyRound, Save, Calendar, Phone, Home, ShieldCheck, Lock, Smile } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { toast } from "sonner";
 import { updateMoodAction, updateProfileAction, updateUserPinAction } from "./actions";
 import { MOODS } from "@/lib/moods";
@@ -282,10 +283,7 @@ export function ProfileSettingsClient({ initialUser }: Props) {
           <CardFooter className="border-t border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/40 dark:bg-zinc-900/30 px-6 py-4 flex justify-end">
             <Button type="submit" disabled={loading} className="w-full sm:w-auto font-semibold cursor-pointer">
               {loading ? (
-                <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
-                  Saving Changes...
-                </>
+                <LoadingSpinner size={16} label="Saving Changes..." />
               ) : (
                 <>
                   <Save className="mr-2 size-4" />
@@ -385,10 +383,7 @@ export function ProfileSettingsClient({ initialUser }: Props) {
           <CardFooter className="border-t border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/40 dark:bg-zinc-900/30 px-6 py-4 flex justify-end">
             <Button type="submit" disabled={pinLoading} className="w-full sm:w-auto font-semibold cursor-pointer">
               {pinLoading ? (
-                <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
-                  Saving PIN...
-                </>
+                <LoadingSpinner size={16} label="Saving PIN..." />
               ) : (
                 <>
                   <Save className="mr-2 size-4" />
@@ -458,10 +453,7 @@ export function ProfileSettingsClient({ initialUser }: Props) {
             <CardFooter className="border-t border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/40 dark:bg-zinc-900/30 px-6 py-4 flex justify-end">
               <Button type="submit" disabled={moodLoading} className="w-full sm:w-auto font-semibold cursor-pointer">
                 {moodLoading ? (
-                  <>
-                    <Loader2 className="mr-2 size-4 animate-spin" />
-                    Saving...
-                  </>
+                  <LoadingSpinner size={16} label="Saving..." />
                 ) : (
                   <>
                     <Save className="mr-2 size-4" />
