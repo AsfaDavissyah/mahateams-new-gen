@@ -4,7 +4,7 @@
 // checkout ada di ./check-out.ts
 
 import { redirect } from "next/navigation";
-import { getDashboardPath, requireAnyRole, verifyPassword } from "@/lib/auth";
+import { requireAnyRole, verifyPassword } from "@/lib/auth";
 import {
   dateOnlyFromKey,
   getDayOfWeek,
