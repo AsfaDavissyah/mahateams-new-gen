@@ -1,6 +1,7 @@
 "use server";
 
 // Action presensi WFO: check-in via QR + geolocation, check-out. (F4 §4 split)
+// checkout ada di ./check-out.ts
 
 import { redirect } from "next/navigation";
 import { getDashboardPath, requireAnyRole, verifyPassword } from "@/lib/auth";
@@ -11,10 +12,13 @@ import {
   getJakartaMinutes,
   timeToMinutes,
 } from "@/lib/attendance-time";
-import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { prisma } from "@/lib/prisma";
-import { isExtraWorkday } from "@/lib/workday-balance";
-import { calculateDistance, isUniqueConstraintError, revalidatePersonalAttendance } from "./_shared";
+import {
+  calculateDistance,
+  isUniqueConstraintError,
+  revalidatePersonalAttendance,
+} from "./_shared";
+import { finishCheckout } from "./check-out";
 
 export async function submitWfoAttendanceAction(formData: FormData) {
   const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
@@ -197,65 +201,18 @@ export async function submitWfoAttendanceAction(formData: FormData) {
   }
 
   if (existingRecord?.checkInAt && !existingRecord.checkOutAt) {
-    const checkoutEligibility = getCheckoutEligibility({
-      checkInAt: existingRecord.checkInAt,
-      now,
+    await finishCheckout({
+      currentUser,
+      existingRecord,
       policy,
+      now,
+      attendanceDate,
+      currentStudioId,
+      userLat,
+      userLng,
+      distance,
+      locationValidationStatus,
     });
-
-    if (!checkoutEligibility.isAllowed) {
-      redirect(
-        `/member/presensi?error=checkout-too-early&time=${formatMinutesAsClock(checkoutEligibility.allowedCheckoutMinutes)}&remaining=${checkoutEligibility.remainingMinutes}`
-      );
-    }
-
-    const result = await prisma.$transaction(async (tx) => {
-      const extraWorkday = await isExtraWorkday(attendanceDate, currentStudioId);
-      const record = await tx.attendanceRecord.findUnique({
-        where: { id: existingRecord.id },
-        select: { extraWorkdayBalanceApplied: true },
-      });
-      const applyExtra = extraWorkday && !record?.extraWorkdayBalanceApplied;
-
-      const updateResult = await tx.attendanceRecord.updateMany({
-        where: {
-          id: existingRecord.id,
-          checkOutAt: null,
-        },
-        data: {
-          checkOutAt: now,
-          checkOutLatitude: userLat,
-          checkOutLongitude: userLng,
-          distanceMeters: distance,
-          locationValidationStatus,
-          earlyCheckoutMinutes: checkoutEligibility.earlyCheckoutMinutes,
-          lateMinutes: 0,
-          ...(applyExtra && { extraWorkdayBalanceApplied: true }),
-          updatedAt: now,
-        },
-      });
-
-      if (updateResult.count === 1 && applyExtra) {
-        await tx.user.update({
-          where: { id: currentUser.id },
-          data: {
-            workDayBalance: {
-              increment: 1,
-            },
-          },
-        });
-      }
-
-      return updateResult;
-    });
-
-    revalidatePersonalAttendance(currentUser.role);
-    const dashboardPath = `${getDashboardPath(currentUser.role)}/presensi`;
-    if (result.count === 1) {
-      redirect(`${dashboardPath}?success=checkout`);
-    } else {
-      redirect(`${dashboardPath}?success=done`);
-    }
   }
 
   if (!existingRecord || !existingRecord.checkInAt) {
