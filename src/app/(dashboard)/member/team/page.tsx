@@ -1,7 +1,9 @@
-import type { Prisma } from "@/generated/prisma/client";
 import { requireUser } from "@/lib/auth";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
-import { prisma } from "@/lib/prisma";
+import {
+  getActivePlacementStudioId,
+  getTeamMoodMembers,
+} from "@/data/signals";
 import { getMood, MOODS } from "@/lib/moods";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Smile, Clock, UserX } from "lucide-react";
@@ -15,67 +17,19 @@ export const dynamic = "force-dynamic";
 export default async function TeamMoodPage() {
   const currentUser = await requireUser();
 
-  const fullUser = await prisma.user.findUnique({
-    where: { id: currentUser.id },
-    select: {
-      placements: {
-        where: { status: "ACTIVE" as const },
-        select: { studioId: true, studio: { select: { name: true } } },
-      },
-    },
-  });
-
-  const activePlacement = fullUser?.placements?.[0];
-  const targetStudioId = activePlacement?.studioId ?? currentUser.defaultStudioId;
+  const targetStudioId = await getActivePlacementStudioId(
+    currentUser.id,
+    currentUser.defaultStudioId
+  );
 
   const todayKey = getJakartaDateKey(new Date());
   const todayDate = dateOnlyFromKey(todayKey);
 
-  const whereClause: Prisma.UserWhereInput = {
-    accountStatus: "ACTIVE",
-    role: { notIn: ["SUPER_ADMIN"] },
-  };
-
-  if (currentUser.role !== "SUPER_ADMIN" && targetStudioId) {
-    whereClause.OR = [
-      { placements: { some: { studioId: targetStudioId, status: "ACTIVE" as const } } },
-      { defaultStudioId: targetStudioId, placements: { none: { status: "ACTIVE" as const } } },
-    ];
-  }
-
-  const users = await prisma.user.findMany({
-    where: whereClause,
-    orderBy: { name: "asc" },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      defaultStudio: {
-        select: { name: true },
-      },
-      placements: {
-        where: { status: "ACTIVE" as const },
-        select: {
-          studio: {
-            select: { name: true },
-          },
-        },
-      },
-      attendanceRecords: {
-        where: {
-          attendanceDate: todayDate,
-        },
-        select: {
-          mood: true,
-          moodNote: true,
-          workMode: true,
-          status: true,
-          checkInAt: true,
-        },
-      },
-    },
-  });
+  const users = await getTeamMoodMembers(
+    currentUser.role,
+    targetStudioId,
+    todayDate
+  );
 
   const usersWithAttendance = users.map((u) => {
     const todayAtt = u.attendanceRecords[0] ?? null;
