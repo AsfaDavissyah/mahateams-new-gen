@@ -24,8 +24,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { createPayslip, deletePayslip, bulkGeneratePayslipsAction, updatePayslipAction, deleteAllPayslipsAction } from "./actions";
-import { Plus, Trash2, Printer, Loader2, FileText, Pencil, RefreshCw, ArrowUpDown } from "lucide-react";
+import { Plus, Trash2, Printer, FileText, Pencil, RefreshCw, ArrowUpDown } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 
 type Member = {
   id: string;
@@ -339,7 +340,7 @@ export function PayslipClient({
                 className="flex items-center gap-2"
               >
                 {isDeleteAllPending ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <LoadingSpinner size={16} />
                 ) : (
                   <Trash2 className="size-4" />
                 )}
@@ -403,10 +404,7 @@ export function PayslipClient({
                     </Button>
                     <Button type="submit" disabled={isBulkPending} className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950">
                       {isBulkPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Memproses...
-                        </>
+                        <LoadingSpinner size={16} label="Memproses..." />
                       ) : (
                         "Generate"
                       )}
@@ -514,10 +512,7 @@ export function PayslipClient({
                       className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
                     >
                       {isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Sending...
-                        </>
+                        <LoadingSpinner size={16} label="Sending..." />
                       ) : (
                         "Send Payslip"
                       )}
@@ -695,10 +690,7 @@ export function PayslipClient({
                 </Button>
                 <Button type="submit" disabled={isEditPending} className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950">
                   {isEditPending ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Saving...
-                    </>
+                    <LoadingSpinner size={16} label="Saving..." />
                   ) : (
                     "Save"
                   )}
