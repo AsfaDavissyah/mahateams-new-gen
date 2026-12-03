@@ -26,10 +26,10 @@ Update kolom status setiap fase selesai. Branch per fase mengikuti tabel di bawa
 
 | Fase | Judul | Branch | Status | Commit |
 |---|---|---|---|---|
-| [F0](./f00-cleanup-test.md) | Cleanup test tooling | `refactor/f00-cleanup` | ⬜ belum | — |
-| [F1](./f01-next16-proxy.md) | Konvensi Next 16 | `refactor/f01-proxy` | ⬜ belum | — |
-| [F2](./f02-route-groups.md) | Route group + layout per role | `refactor/f02-routes` | ⬜ belum | — |
-| [F3](./f03-data-access-layer.md) | Data Access Layer | `refactor/f03-dal` | ⬜ belum | — |
+| [F0](./f00-cleanup-test.md) | Cleanup test tooling | `refactor/f00-cleanup` | ✅ selesai | `361623a` |
+| [F1](./f01-next16-proxy.md) | Konvensi Next 16 | `refactor/f01-proxy` | ✅ selesai | `46fbf0b` |
+| [F2](./f02-route-groups.md) | Route group + layout per role | `refactor/f02-routes` | ✅ selesai | `9b20dda` |
+| [F3](./f03-data-access-layer.md) | Data Access Layer | `refactor/f03-dal` | ✅ selesai | `b15841f` |
 | [F4](./f04-server-actions.md) | Server action | `refactor/f04-actions` | ⬜ belum | — |
 | [F5](./f05-ui-foundation.md) | Fondasi UI reusable | `refactor/f05-ui-foundation` | ⬜ belum | — |
 | [F6](./f06-ui-migration.md) | Migrasi ke komponen shared | `refactor/f06-ui-migration` | ⬜ belum | — |
