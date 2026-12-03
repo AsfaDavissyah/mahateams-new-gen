@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { type AppRole, getDashboardPath } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateAttendanceRiwayat } from "@/lib/revalidate";
 
 export function createQrUid() {
   return `MHT-${globalThis.crypto.randomUUID().slice(0, 8).toUpperCase()}`;
@@ -41,7 +42,7 @@ export function isUniqueConstraintError(error: unknown) {
 export function revalidatePersonalAttendance(role: AppRole) {
   revalidatePath(getDashboardPath(role));
   revalidatePath("/member/presensi");
-  revalidatePath("/member/presensi/riwayat");
+  revalidateAttendanceRiwayat();
 }
 
 /** Studio aktif user: placement ACTIVE terakhir, fallback ke default studio. */

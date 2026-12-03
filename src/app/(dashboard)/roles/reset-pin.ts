@@ -2,9 +2,9 @@
 
 // Action reset PIN ke default (F4 §4 split dari actions.ts).
 
-import { revalidatePath } from "next/cache";
 import { requireAnyRole, hashPin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateRoles } from "@/lib/revalidate";
 
 export async function resetUserPinAction(userId: string) {
   try {
@@ -46,7 +46,7 @@ export async function resetUserPinAction(userId: string) {
       }),
     ]);
 
-    revalidatePath("/roles");
+    revalidateRoles();
     return { success: true };
   } catch (err: unknown) {
     return { success: false, error: err instanceof Error ? err.message : "Gagal mereset PIN." };

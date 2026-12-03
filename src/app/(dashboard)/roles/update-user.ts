@@ -2,10 +2,10 @@
 
 // Action update user + placement/intern transitions (F4 §4 split dari actions.ts).
 
-import { revalidatePath } from "next/cache";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { dateOnly } from "@/lib/calendar";
+import { revalidateRoles, revalidateSuperAdmin } from "@/lib/revalidate";
 import { ACCOUNT_STATUSES, parseDateInput, readInternData, validateMentor, validateStudioAssignment } from "./_helpers";
 
 export async function updateUserAction(formData: FormData) {
@@ -268,8 +268,8 @@ export async function updateUserAction(formData: FormData) {
       });
     });
 
-    revalidatePath("/roles");
-    revalidatePath("/super-admin");
+    revalidateRoles();
+    revalidateSuperAdmin();
     return { success: true };
   } catch (err: unknown) {
     return { success: false, error: err instanceof Error ? err.message : "Failed to update user." };

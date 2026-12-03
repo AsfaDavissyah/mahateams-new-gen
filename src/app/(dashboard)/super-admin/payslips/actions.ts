@@ -2,8 +2,8 @@
 
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { revalidatePayslips } from "@/lib/revalidate";
 import { requireRole } from "@/lib/auth";
-import { revalidatePath } from "next/cache";
 
 const MONTH_NAMES = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -142,8 +142,7 @@ export async function createPayslip(formData: {
     }
   });
 
-  revalidatePath("/super-admin/payslips");
-  revalidatePath("/member/payslips");
+  revalidatePayslips();
   return payslip;
 }
 
@@ -154,8 +153,7 @@ export async function deletePayslip(id: string) {
     where: { id }
   });
 
-  revalidatePath("/super-admin/payslips");
-  revalidatePath("/member/payslips");
+  revalidatePayslips();
   return deleted;
 }
 
@@ -214,8 +212,7 @@ export async function bulkGeneratePayslipsAction(month: number, year: number, st
     }
   }
 
-  revalidatePath("/super-admin/payslips");
-  revalidatePath("/member/payslips");
+  revalidatePayslips();
 
   return { success: true, generatedCount };
 }
@@ -285,8 +282,7 @@ export async function updatePayslipAction(
     });
   }
 
-  revalidatePath("/super-admin/payslips");
-  revalidatePath("/member/payslips");
+  revalidatePayslips();
 
   return updated;
 }
@@ -305,8 +301,7 @@ export async function deleteAllPayslipsAction(studioId?: string) {
     where: whereClause,
   });
 
-  revalidatePath("/super-admin/payslips");
-  revalidatePath("/member/payslips");
+  revalidatePayslips();
 
   return { success: true, count: deleted.count };
 }

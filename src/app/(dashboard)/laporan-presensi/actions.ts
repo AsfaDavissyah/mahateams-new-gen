@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateAttendanceRiwayat } from "@/lib/revalidate";
 
 export async function updateJournalAction(
   recordId: string,
@@ -37,6 +37,6 @@ export async function updateJournalAction(
     },
   });
 
-  revalidatePath("/laporan-presensi");
+  revalidateAttendanceRiwayat();
   return { success: true, message: "Jurnal berhasil diperbarui." };
 }

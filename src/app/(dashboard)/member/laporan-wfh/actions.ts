@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateAttendanceRiwayat, revalidateLaporanWfh } from "@/lib/revalidate";
 
 export async function updateOwnJournalAction(
   recordId: string,
@@ -43,8 +43,8 @@ export async function updateOwnJournalAction(
     },
   });
 
-  revalidatePath("/member/laporan-wfh");
-  revalidatePath("/laporan-presensi");
+  revalidateLaporanWfh();
+  revalidateAttendanceRiwayat();
   return { success: true, message: "Journal updated successfully." };
 }
 
@@ -117,8 +117,8 @@ export async function createOwnJournalAction(
     });
   }
 
-  revalidatePath("/member/laporan-wfh");
-  revalidatePath("/laporan-presensi");
+  revalidateLaporanWfh();
+  revalidateAttendanceRiwayat();
   return { success: true, message: "Journal saved successfully." };
 }
 
@@ -150,7 +150,7 @@ export async function deleteOwnJournalAction(recordId: string) {
     },
   });
 
-  revalidatePath("/member/laporan-wfh");
-  revalidatePath("/laporan-presensi");
+  revalidateLaporanWfh();
+  revalidateAttendanceRiwayat();
   return { success: true, message: "Journal deleted successfully." };
 }

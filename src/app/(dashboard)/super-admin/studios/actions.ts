@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateSettings, revalidateStudios } from "@/lib/revalidate";
 
 type StudioInput = {
   name: string;
@@ -67,8 +67,8 @@ export async function createStudioAction(input: StudioInput) {
     return studio;
   });
 
-  revalidatePath("/super-admin/studios");
-  revalidatePath("/settings");
+  revalidateStudios();
+  revalidateSettings();
   return { success: true, studio: newStudio };
 }
 
@@ -126,8 +126,8 @@ export async function updateStudioAction(id: string, input: StudioInput) {
     return studio;
   });
 
-  revalidatePath("/super-admin/studios");
-  revalidatePath("/settings");
+  revalidateStudios();
+  revalidateSettings();
   return { success: true, studio: updatedStudio };
 }
 
@@ -156,7 +156,7 @@ export async function toggleStudioActiveAction(id: string, isActive: boolean) {
     return studio;
   });
 
-  revalidatePath("/super-admin/studios");
+  revalidateStudios();
   return { success: true, studio: updatedStudio };
 }
 
@@ -232,7 +232,7 @@ export async function deleteStudioAction(id: string) {
     });
   });
 
-  revalidatePath("/super-admin/studios");
-  revalidatePath("/settings");
+  revalidateStudios();
+  revalidateSettings();
   return { success: true, deletedId: id };
 }

@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidatePickets } from "@/lib/revalidate";
 
 type PicketInput = {
   userId: string;
@@ -76,7 +76,7 @@ export async function assignPicketAction(input: PicketInput) {
     },
   });
 
-  revalidatePath("/piket");
+  revalidatePickets();
   return { success: true };
 }
 
@@ -127,7 +127,7 @@ export async function deletePicketAction(id: string) {
     },
   });
 
-  revalidatePath("/piket");
+  revalidatePickets();
   return { success: true };
 }
 
@@ -179,7 +179,7 @@ export async function updateUserPicketDayAction(userId: string, picketDay: strin
     },
   });
 
-  revalidatePath("/piket");
+  revalidatePickets();
   return { success: true };
 }
 

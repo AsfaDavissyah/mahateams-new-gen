@@ -1,10 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { AttendanceStatus, Prisma } from "@/generated/prisma/client";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateAdminDashboard, revalidateAttendanceRiwayat, revalidateRequests } from "@/lib/revalidate";
 import { getCorrectionBalanceImpact, isExtraWorkday } from "@/lib/workday-balance";
 
 type Reviewer = {
@@ -276,12 +276,9 @@ async function reviewCorrectionCore(
 }
 
 function revalidateCorrectionViews() {
-  revalidatePath("/admin");
-  revalidatePath("/admin/requests");
-  revalidatePath("/member");
-  revalidatePath("/member/corrections");
-  revalidatePath("/member/presensi/riwayat");
-  revalidatePath("/laporan-presensi");
+  revalidateAdminDashboard();
+  revalidateRequests();
+  revalidateAttendanceRiwayat();
 }
 
 export async function reviewCorrectionAction(formData: FormData) {

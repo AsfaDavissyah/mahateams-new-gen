@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateRoles, revalidateSchedules, revalidateStudios } from "@/lib/revalidate";
 import type { Prisma } from "@/generated/prisma/client";
 
 type PlacementInput = {
@@ -101,9 +101,9 @@ export async function createPlacementAction(input: PlacementInput): Promise<Acti
       return placement;
     });
 
-    revalidatePath("/super-admin/placements");
-    revalidatePath("/roles");
-    revalidatePath("/schedules");
+    revalidateStudios();
+    revalidateRoles();
+    revalidateSchedules();
     return { success: true, placement: newPlacement };
   } catch (err: any) {
     return { success: false, error: err?.message || "Failed to create placement." };
@@ -175,9 +175,9 @@ export async function updatePlacementAction(id: string, input: PlacementInput): 
       return placement;
     });
 
-    revalidatePath("/super-admin/placements");
-    revalidatePath("/roles");
-    revalidatePath("/schedules");
+    revalidateStudios();
+    revalidateRoles();
+    revalidateSchedules();
     return { success: true, placement: updatedPlacement };
   } catch (err: any) {
     return { success: false, error: err?.message || "Failed to update placement." };
@@ -223,9 +223,9 @@ export async function updatePlacementStatusAction(
       return placement;
     });
 
-    revalidatePath("/super-admin/placements");
-    revalidatePath("/roles");
-    revalidatePath("/schedules");
+    revalidateStudios();
+    revalidateRoles();
+    revalidateSchedules();
     return { success: true, placement: updatedPlacement };
   } catch (err: any) {
     return { success: false, error: err?.message || "Failed to update placement status." };

@@ -3,9 +3,9 @@
 // Action set/reset jadwal personal WFH/WFO (F4 §4 split dari actions.ts).
 // fetchScheduleDataAction ada di ./fetch-data.ts
 
-import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateSchedules } from "@/lib/revalidate";
 import { dateOnly, parseDateKey, parseMonthKey } from "@/lib/calendar";
 
 export async function setWfhScheduleAction(userId: string, workDateKey: string) {
@@ -83,7 +83,7 @@ export async function setWfhScheduleAction(userId: string, workDateKey: string) 
     }),
   ]);
 
-  revalidatePath("/schedules");
+  revalidateSchedules();
 }
 
 export async function resetWfoScheduleAction(userId: string, workDateKey: string) {
@@ -140,7 +140,7 @@ export async function resetWfoScheduleAction(userId: string, workDateKey: string
     }),
   ]);
 
-  revalidatePath("/schedules");
+  revalidateSchedules();
 }
 
 export async function batchSetScheduleAction({
@@ -223,7 +223,7 @@ export async function batchSetScheduleAction({
     ]);
   }
 
-  revalidatePath("/schedules");
+  revalidateSchedules();
 }
 
 export async function resetMonthScheduleAction({
@@ -256,5 +256,5 @@ export async function resetMonthScheduleAction({
     }),
   ]);
 
-  revalidatePath("/schedules");
+  revalidateSchedules();
 }

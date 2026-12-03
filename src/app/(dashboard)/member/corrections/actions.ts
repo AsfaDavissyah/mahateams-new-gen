@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateAttendanceRiwayat, revalidateRequests } from "@/lib/revalidate";
 import { getJakartaDateKey, timeToMinutes } from "@/lib/attendance-time";
 import { getMaxCorrectionDays } from "@/lib/default-help-rules";
 
@@ -194,8 +194,8 @@ export async function createCorrectionAction(formData: FormData) {
     );
   }
 
-  revalidatePath("/member/corrections");
-  revalidatePath("/member/presensi/riwayat");
+  revalidateRequests();
+  revalidateAttendanceRiwayat();
   redirect("/member/corrections?success=created");
 }
 
@@ -223,7 +223,7 @@ export async function cancelCorrectionAction(formData: FormData) {
     where: { id: correctionId },
   });
 
-  revalidatePath("/member/corrections");
-  revalidatePath("/member/presensi/riwayat");
+  revalidateRequests();
+  revalidateAttendanceRiwayat();
   redirect("/member/corrections?success=cancelled");
 }

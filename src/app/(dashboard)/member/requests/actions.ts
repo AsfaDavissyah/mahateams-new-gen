@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateRequests } from "@/lib/revalidate";
 import { getJakartaDateKey } from "@/lib/attendance-time";
 import { calculateEffectiveWorkdays } from "@/lib/workday-calc";
 
@@ -221,7 +221,7 @@ export async function createRequestAction(formData: FormData) {
     );
   }
 
-  revalidatePath("/member/requests");
+  revalidateRequests();
   redirect("/member/requests?success=created");
 }
 
@@ -249,6 +249,6 @@ export async function cancelRequestAction(formData: FormData) {
     where: { id: requestId },
   });
 
-  revalidatePath("/member/requests");
+  revalidateRequests();
   redirect("/member/requests?success=cancelled");
 }

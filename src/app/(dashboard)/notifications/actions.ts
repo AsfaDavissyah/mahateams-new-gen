@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateNotifications } from "@/lib/revalidate";
 
 export async function getUnreadCountAction() {
   const user = await getCurrentUser();
@@ -30,7 +30,7 @@ export async function markNotificationReadAction(id: string) {
     },
   });
 
-  revalidatePath("/notifications");
+  revalidateNotifications();
   return { success: true };
 }
 
@@ -48,7 +48,7 @@ export async function markAllNotificationsReadAction() {
     },
   });
 
-  revalidatePath("/notifications");
+  revalidateNotifications();
   return { success: true };
 }
 
@@ -60,7 +60,7 @@ export async function deleteAllNotificationsAction() {
     where: { userId: user.id },
   });
 
-  revalidatePath("/notifications");
+  revalidateNotifications();
   return { success: true };
 }
 

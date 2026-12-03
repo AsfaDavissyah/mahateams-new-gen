@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateAdminDashboard, revalidateAttendanceRiwayat, revalidatePickets } from "@/lib/revalidate";
 
 // ─── Broadcast Announcement to all active studio members ──────────────────────
 
@@ -58,8 +58,8 @@ export async function broadcastAnnouncementAction(message: string) {
     )
   );
 
-  revalidatePath("/member");
-  revalidatePath("/admin");
+  revalidateAttendanceRiwayat();
+  revalidateAdminDashboard();
   return { success: true, message: "Announcement broadcasted successfully to all members." };
 }
 
@@ -106,8 +106,8 @@ export async function quickAssignPicketAction(userId: string, dateStr: string) {
     throw err;
   }
 
-  revalidatePath("/admin");
-  revalidatePath("/piket");
+  revalidateAdminDashboard();
+  revalidatePickets();
   return { success: true, message: "Petugas piket berhasil ditambahkan." };
 }
 
@@ -134,7 +134,7 @@ export async function quickRemovePicketAction(picketId: string) {
     where: { id: picketId },
   });
 
-  revalidatePath("/admin");
-  revalidatePath("/piket");
+  revalidateAdminDashboard();
+  revalidatePickets();
   return { success: true, message: "Petugas piket berhasil dihapus." };
 }

@@ -29,7 +29,7 @@ export function optionalString(
 export function enumOf<T extends string>(
   value: unknown,
   allowed: readonly T[],
-  label = "Nilai"
+  _label = "Nilai"
 ): T | null {
   if (typeof value !== "string" || !allowed.includes(value as T)) {
     return null;

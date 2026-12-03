@@ -2,10 +2,10 @@
 
 // Action create user + placement + intern profile (F4 §4 split dari actions.ts).
 
-import { revalidatePath } from "next/cache";
 import { requireAnyRole, hashPassword, hashPin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { dateOnly } from "@/lib/calendar";
+import { revalidateRoles, revalidateSuperAdmin } from "@/lib/revalidate";
 import { parseDateInput, readInternData, validateMentor, validateStudioAssignment } from "./_helpers";
 
 export async function createUserAction(formData: FormData) {
@@ -146,8 +146,8 @@ export async function createUserAction(formData: FormData) {
       });
     });
 
-    revalidatePath("/roles");
-    revalidatePath("/super-admin");
+    revalidateRoles();
+    revalidateSuperAdmin();
     return { success: true };
   } catch (err: unknown) {
     return { success: false, error: err instanceof Error ? err.message : "Failed to create user." };

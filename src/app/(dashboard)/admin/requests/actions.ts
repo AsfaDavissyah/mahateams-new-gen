@@ -1,10 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { MemberStatus, RequestType } from "@/generated/prisma/client";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateAdminDashboard, revalidateAttendanceRiwayat, revalidateRequests } from "@/lib/revalidate";
 import { getRequestBalanceImpact } from "@/lib/workday-balance";
 
 type Reviewer = {
@@ -282,11 +282,9 @@ async function reviewRequestCore(requestId: string, approve: boolean, reviewer: 
 }
 
 function revalidateRequestViews() {
-  revalidatePath("/admin");
-  revalidatePath("/admin/requests");
-  revalidatePath("/member");
-  revalidatePath("/member/requests");
-  revalidatePath("/laporan-presensi");
+  revalidateAdminDashboard();
+  revalidateRequests();
+  revalidateAttendanceRiwayat();
 }
 
 export async function reviewRequestAction(formData: FormData) {

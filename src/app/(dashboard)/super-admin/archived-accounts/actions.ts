@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateArchivedAccounts, revalidateRoles } from "@/lib/revalidate";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 
 export type RestoreAccountOptions =
@@ -117,7 +117,7 @@ export async function restoreAccountAction(userId: string, options: RestoreAccou
     return user;
   });
 
-  revalidatePath("/super-admin/archived-accounts");
-  revalidatePath("/roles");
+  revalidateArchivedAccounts();
+  revalidateRoles();
   return { success: true, user: updatedUser };
 }
