@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Building2, Edit, UserCog, UserPlus, Loader2, ArrowUpDown, RefreshCw, KeyRound } from "lucide-react";
+import { Building2, Edit, UserCog, UserPlus, ArrowUpDown, RefreshCw, KeyRound } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,7 @@ import {
 import { createUserAction, updateUserAction, resetUserPinAction } from "./actions";
 import { getMood } from "@/lib/moods";
 import { Textarea } from "@/components/ui/textarea";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { AttendanceDetailDialog, type DetailRecord } from "@/app/(dashboard)/laporan-presensi/attendance-detail-dialog";
@@ -913,7 +914,7 @@ export function RolesClient({
                 Cancel
               </Button>
               <Button type="submit" disabled={isPending} className="flex items-center gap-1.5">
-                {isPending && <Loader2 className="size-4 animate-spin" />}
+                {isPending && <LoadingSpinner size={16} />}
                 {isPending ? "Saving..." : "Save Member"}
               </Button>
             </DialogFooter>
@@ -1223,7 +1224,7 @@ export function RolesClient({
                   disabled={resetPinLoading || isPending || selectedUser.role === "SUPER_ADMIN"}
                   className="text-xs shrink-0 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/50"
                 >
-                  {resetPinLoading ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5 mr-1" />}
+                  {resetPinLoading ? <LoadingSpinner size={14} /> : <RefreshCw className="size-3.5 mr-1" />}
                   Reset PIN (000000)
                 </Button>
               </div>
@@ -1237,7 +1238,7 @@ export function RolesClient({
                   Cancel
                 </Button>
                 <Button type="submit" disabled={isPending} className="flex items-center gap-1.5">
-                  {isPending && <Loader2 className="size-4 animate-spin" />}
+                  {isPending && <LoadingSpinner size={16} />}
                   {isPending
                     ? "Saving..."
                     : editAccountStatus !== selectedUser.accountStatus
