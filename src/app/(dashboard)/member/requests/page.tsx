@@ -33,31 +33,15 @@ import {
 import { cancelRequestAction } from "./actions";
 import { RequestFormClient } from "./request-form-client";
 import { PageHeader } from "@/components/shared/page-header";
+import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL, REQUEST_TYPE_STYLE } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
 
-const requestTypeLabel: Record<string, string> = {
-  PERMISSION: "Personal Leave",
-  SICK: "Official Sick Leave",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Annual Leave",
-  WFH: "WFH",
-};
+const requestTypeLabel = REQUEST_TYPE_LABEL;
 
-const requestTypeColor: Record<string, string> = {
-  PERMISSION: "bg-amber-100 text-amber-800",
-  SICK: "bg-violet-100 text-violet-800",
-  DISPENSATION: "bg-emerald-100 text-emerald-800",
-  LEAVE: "bg-blue-100 text-blue-800",
-  WFH: "bg-indigo-100 text-indigo-800",
-};
+const requestTypeColor = REQUEST_TYPE_STYLE;
 
-const requestStatusLabel: Record<string, string> = {
-  PENDING: "Pending",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-  CANCELLED: "Cancelled",
-};
+const requestStatusLabel = REQUEST_STATUS_LABEL;
 
 const requestStatusColor: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800 border-amber-300",
