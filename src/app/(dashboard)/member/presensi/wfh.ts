@@ -11,8 +11,9 @@ import {
   timeToMinutes,
 } from "@/lib/attendance-time";
 import { prisma } from "@/lib/prisma";
+import { claimAlphaAsWfhCheckIn } from "@/lib/wfh-check-in";
 import { isExtraWorkday } from "@/lib/workday-balance";
-import { getActivePlacementStudioId, isUniqueConstraintError, revalidatePersonalAttendance } from "./_shared";
+import { getActivePlacementStudioId, revalidatePersonalAttendance } from "./_shared";
 
 export async function submitWfhAttendanceAction(formData: FormData) {
   const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
@@ -89,55 +90,17 @@ export async function submitWfhAttendanceAction(formData: FormData) {
       throw new Error("WFH work plan is required.");
     }
 
-    if (existingRecord) {
-      await prisma.$transaction(async (tx) => {
-        await tx.attendanceRecord.update({
-          where: { id: existingRecord.id },
-          data: {
-            workMode: "WFH",
-            status: "WFH",
-            checkInAt: now,
-            wfhPlan,
-            locationValidationStatus: "NOT_REQUIRED",
-            absenceBalanceApplied: false,
-            updatedAt: now,
-          },
-        });
-
-        if (existingRecord.absenceBalanceApplied) {
-          await tx.user.update({
-            where: { id: currentUser.id },
-            data: {
-              workDayBalance: {
-                increment: 1,
-              },
-            },
-          });
-        }
+    // Check-in WFH via claimAlphaAsWfhCheckIn — finalisasi WIP (keputusan terkunci #3):
+    // record ALPHA hari ini diklaim jadi WFH + refund saldo alpha. Idempotent.
+    await prisma.$transaction(async (tx) => {
+      await claimAlphaAsWfhCheckIn(tx, {
+        userId: currentUser.id,
+        ownerStudioId: currentUser.defaultStudioId ?? currentStudioId,
+        locationStudioId: currentStudioId,
+        wfhPlan,
+        now,
       });
-    } else {
-      try {
-        await prisma.attendanceRecord.create({
-          data: {
-            userId: currentUser.id,
-            attendanceDate,
-            ownerStudioId: currentUser.defaultStudioId ?? currentStudioId,
-            locationStudioId: currentStudioId,
-            workMode: "WFH",
-            status: "WFH",
-            checkInAt: now,
-            wfhPlan,
-            locationValidationStatus: "NOT_REQUIRED",
-            createdById: currentUser.id,
-          },
-        });
-      } catch (error) {
-        if (isUniqueConstraintError(error)) {
-          redirect(`${dashboardPath}?success=checkin`);
-        }
-        throw error;
-      }
-    }
+    });
 
     revalidatePersonalAttendance(currentUser.role);
     redirect("/member/mood");
