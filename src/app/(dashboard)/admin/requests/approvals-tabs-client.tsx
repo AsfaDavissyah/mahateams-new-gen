@@ -2,6 +2,14 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  ATTENDANCE_STATUS_LABEL,
+  ATTENDANCE_STATUS_STYLE,
+  REQUEST_STATUS_LABEL,
+  REQUEST_STATUS_STYLE,
+  REQUEST_TYPE_LABEL,
+  REQUEST_TYPE_STYLE,
+} from "@/lib/labels";
+import {
   CheckCircle2,
   XCircle,
   ArrowUpDown,
@@ -100,63 +108,16 @@ type Props = {
   defaultTab: string;
 };
 
-const requestTypeLabel: Record<string, string> = {
-  PERMISSION: "Permission",
-  SICK: "Sick",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Annual Leave",
-  WFH: "WFH",
-};
+const statusLabel = ATTENDANCE_STATUS_LABEL;
+const statusColor = ATTENDANCE_STATUS_STYLE;
 
-const requestTypeColor: Record<string, string> = {
-  PERMISSION: "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
-  SICK: "bg-violet-100 text-violet-800 dark:bg-violet-950/40 dark:text-violet-300",
-  DISPENSATION: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-  LEAVE: "bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300",
-  WFH: "bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300",
-};
+const requestTypeLabel = REQUEST_TYPE_LABEL;
 
-const requestStatusLabel: Record<string, string> = {
-  PENDING: "Pending",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-  CANCELLED: "Cancelled",
-};
+const requestTypeColor = REQUEST_TYPE_STYLE;
 
-const requestStatusColor: Record<string, string> = {
-  PENDING: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900",
-  APPROVED: "bg-emerald-100 text-emerald-800 border-emerald-250 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900",
-  REJECTED: "bg-red-100 text-red-800 border-red-250 dark:bg-red-950/50 dark:text-red-300 dark:border-red-900",
-  CANCELLED: "bg-zinc-100 text-zinc-800 border-zinc-250 dark:bg-zinc-900/50 dark:text-zinc-300 dark:border-zinc-800",
-};
+const requestStatusLabel = REQUEST_STATUS_LABEL;
 
-const statusLabel: Record<string, string> = {
-  PRESENT: "Present",
-  ON_TIME: "On Time",
-  LATE: "Late",
-  WFH: "WFH",
-  PERMISSION: "Permission",
-  SICK: "Sick",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Annual Leave",
-  ALPHA: "Alpha",
-  HOLIDAY: "Holiday",
-  OFF_DAY: "Off Day",
-};
-
-const statusColor: Record<string, string> = {
-  PRESENT: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-  ON_TIME: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-  LATE: "bg-orange-100 text-orange-800 dark:bg-orange-950/40 dark:text-orange-300",
-  WFH: "bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300",
-  PERMISSION: "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
-  SICK: "bg-violet-100 text-violet-800 dark:bg-violet-950/40 dark:text-violet-300",
-  DISPENSATION: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-  LEAVE: "bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300",
-  ALPHA: "bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300",
-  HOLIDAY: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-  OFF_DAY: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-};
+const requestStatusColor = REQUEST_STATUS_STYLE;
 
 function formatDate(date: Date | string | null | undefined) {
   if (!date) return "-";
