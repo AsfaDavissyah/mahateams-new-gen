@@ -23,10 +23,15 @@ import {
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { AttachmentViewer } from "@/components/attachment-viewer";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getHelpRules } from "@/lib/default-help-rules";
+import {
+  getAnnualLeaveBalance,
+  getMemberRequests,
+  getActivePlacementStudioId,
+  getStudioCalendarDates,
+} from "@/data/requests";
 import { cancelRequestAction } from "./actions";
 import { RequestFormClient } from "./request-form-client";
-import { getHelpRules } from "@/lib/default-help-rules";
 import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
@@ -99,96 +104,20 @@ const errorMessages: Record<string, string> = {
 
 export default async function MemberRequestsPage() {
   const currentUser = await requireUser();
-  const [userWithBalance, helpRules] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: currentUser.id },
-      select: { annualLeaveBalance: true },
-    }),
-    getHelpRules()
+  const [leaveBalance, helpRules] = await Promise.all([
+    getAnnualLeaveBalance(currentUser.id),
+    getHelpRules(),
   ]);
   const canRequestReplacementDay = currentUser.memberStatus === "TEAM";
 
-  const leaveBalance = userWithBalance?.annualLeaveBalance ?? 12;
+  const requests = await getMemberRequests(currentUser.id);
 
-  const requests = await prisma.request.findMany({
-    where: {
-      userId: currentUser.id,
-      type: { in: ["PERMISSION", "SICK", "DISPENSATION", "LEAVE", "WFH"] },
-    },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      type: true,
-      status: true,
-      startDate: true,
-      endDate: true,
-      reason: true,
-      attachmentUrl: true,
-      createdAt: true,
-      updatedAt: true,
-      reviewer: {
-        select: { name: true },
-      },
-    },
-  });
-
-  const activePlacement = await prisma.placement.findFirst({
-    where: { userId: currentUser.id, status: "ACTIVE" },
-    select: { studioId: true },
-  });
-  const targetStudioId = activePlacement?.studioId || currentUser.defaultStudioId;
-
-  let offDaysOfWeek = [0, 1]; // Default fallback: Sunday (0) and Monday (1)
-  if (targetStudioId) {
-    const weeklyRules = await prisma.weeklyWorkRule.findMany({
-      where: { studioId: targetStudioId },
-      select: { dayOfWeek: true, isWorkday: true, isOptional: true },
-    });
-    if (weeklyRules.length > 0) {
-      offDaysOfWeek = weeklyRules
-        .filter((r) => !r.isWorkday || r.isOptional)
-        .map((r) => (r.dayOfWeek === 7 ? 0 : r.dayOfWeek));
-    }
-  }
-
-  const calendarEvents = await prisma.calendarEvent.findMany({
-    where: {
-      OR: [
-        { studioId: null },
-        ...(targetStudioId ? [{ studioId: targetStudioId }] : []),
-      ],
-      type: {
-        in: [
-          "NATIONAL_HOLIDAY",
-          "COMPANY_LEAVE",
-          "REGULAR_OFF_DAY",
-          "REPLACEMENT_WORKDAY",
-        ],
-      },
-    },
-    select: { startDate: true, endDate: true, type: true },
-  });
-
-  const holidayDates: string[] = [];
-  const replacementDates: string[] = [];
-
-  for (const evt of calendarEvents) {
-    const cur = new Date(evt.startDate);
-    const endE = new Date(evt.endDate);
-    while (cur <= endE) {
-      const year = cur.getUTCFullYear();
-      const month = String(cur.getUTCMonth() + 1).padStart(2, "0");
-      const day = String(cur.getUTCDate()).padStart(2, "0");
-      const dateStr = `${year}-${month}-${day}`;
-
-      if (evt.type === "REPLACEMENT_WORKDAY") {
-        replacementDates.push(dateStr);
-      } else {
-        holidayDates.push(dateStr);
-      }
-      cur.setUTCDate(cur.getUTCDate() + 1);
-    }
-  }
+  const targetStudioId = await getActivePlacementStudioId(
+    currentUser.id,
+    currentUser.defaultStudioId
+  );
+  const { offDaysOfWeek, holidayDates, replacementDates } =
+    await getStudioCalendarDates(targetStudioId);
 
   return (
     <>
