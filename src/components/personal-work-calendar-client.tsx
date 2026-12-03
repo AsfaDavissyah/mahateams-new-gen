@@ -18,6 +18,7 @@ import {
   PersonalCalendarMonthData,
   fetchPersonalWorkCalendarMonthAction,
 } from "@/app/(dashboard)/member/calendar-actions";
+import { ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -26,19 +27,7 @@ const MONTH_NAMES = [
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-const STATUS_COLOR_MAP: Record<string, string> = {
-  PRESENT: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  ON_TIME: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  LATE: "bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-900",
-  WFH: "bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-900",
-  PERMISSION: "bg-amber-100 dark:bg-amber-950/50 text-amber-850 dark:text-amber-300 border-amber-200 dark:border-amber-900",
-  SICK: "bg-purple-100 dark:bg-purple-950/50 text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-900",
-  DISPENSATION: "bg-teal-100 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 border-teal-200 dark:border-teal-900",
-  LEAVE: "bg-indigo-100 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-900",
-  ALPHA: "bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300 border-red-200 dark:border-red-900",
-  HOLIDAY: "bg-rose-100 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-900",
-  OFF_DAY: "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700",
-};
+const STATUS_COLOR_MAP = ATTENDANCE_STATUS_STYLE;
 
 type Props = {
   initialData: PersonalCalendarMonthData;
