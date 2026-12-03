@@ -27,6 +27,7 @@ import { createPayslip, deletePayslip, bulkGeneratePayslipsAction, updatePayslip
 import { Plus, Trash2, Printer, FileText, Pencil, RefreshCw, ArrowUpDown } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 
 type Member = {
   id: string;
@@ -569,9 +570,9 @@ export function PayslipClient({
           <TableBody>
             {sortedStudioPayslips.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={3} className="text-center py-8 text-zinc-500">
-                  No payslips have been published yet.
-                </TableCell>
+                <TableCell colSpan={3} className="p-0">
+                    <EmptyState title="No payslips have been published yet." />
+                  </TableCell>
               </TableRow>
             ) : (
               sortedStudioPayslips.map((p) => (
