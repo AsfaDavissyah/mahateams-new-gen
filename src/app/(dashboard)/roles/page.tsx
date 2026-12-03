@@ -1,7 +1,11 @@
-import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { ensureAnnualLeaveForActiveTeams } from "@/lib/annual-leave";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
+import {
+  getUsersDirectory,
+  getStudiosForScope,
+  getMentorCandidates,
+} from "@/data/users-directory";
 import { RolesClient } from "./roles-client";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -31,110 +35,9 @@ async function getRoleData(actor: Awaited<ReturnType<typeof requireUser>>) {
       };
 
   const [users, studios, mentors] = await Promise.all([
-    prisma.user.findMany({
-      where: scopedWhere,
-      orderBy: [{ role: "asc" }, { name: "asc" }],
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        username: true,
-        birthDate: true,
-        role: true,
-        memberStatus: true,
-        accountStatus: true,
-        annualLeaveBalance: true,
-        workDayBalance: true,
-        defaultStudioId: true,
-        picketDay: true,
-        notes: true,
-        currentMood: true,
-        defaultStudio: {
-          select: {
-            name: true,
-          },
-        },
-        placements: {
-          where: {
-            status: "ACTIVE",
-          },
-          orderBy: {
-            createdAt: "desc",
-          },
-          take: 1,
-          select: {
-            id: true,
-            studioId: true,
-            startDate: true,
-            studio: {
-              select: {
-                name: true,
-              },
-            },
-          },
-        },
-        internProfile: {
-          select: {
-            program: true,
-            institution: true,
-            startDate: true,
-            endDate: true,
-            mentorId: true,
-          },
-        },
-        attendanceRecords: {
-          orderBy: [{ attendanceDate: "desc" }, { createdAt: "desc" }],
-          select: {
-            id: true,
-            attendanceDate: true,
-            workMode: true,
-            status: true,
-            checkInAt: true,
-            checkOutAt: true,
-            lateMinutes: true,
-            mood: true,
-          },
-        },
-      },
-    }),
-    isSuperAdmin
-      ? prisma.studio.findMany({
-          where: { isActive: true },
-          orderBy: { name: "asc" },
-          select: { id: true, name: true },
-        })
-      : actor.defaultStudioId
-        ? prisma.studio.findMany({
-            where: { id: actor.defaultStudioId, isActive: true },
-            select: { id: true, name: true },
-          })
-        : Promise.resolve([]),
-    isSuperAdmin
-      ? prisma.user.findMany({
-          where: {
-            accountStatus: "ACTIVE",
-            OR: [
-              { role: "ADMIN" },
-              { role: "MEMBER", memberStatus: "TEAM" },
-            ],
-          },
-          select: { id: true, name: true },
-          orderBy: { name: "asc" },
-        })
-      : actor.defaultStudioId
-        ? prisma.user.findMany({
-            where: {
-              accountStatus: "ACTIVE",
-              defaultStudioId: actor.defaultStudioId,
-              OR: [
-                { role: "ADMIN" },
-                { role: "MEMBER", memberStatus: "TEAM" },
-              ],
-            },
-            select: { id: true, name: true },
-            orderBy: { name: "asc" },
-          })
-        : Promise.resolve([]),
+    getUsersDirectory(scopedWhere),
+    getStudiosForScope(isSuperAdmin, actor.defaultStudioId),
+    getMentorCandidates(isSuperAdmin, actor.defaultStudioId),
   ]);
 
   const mappedUsers = users.map((u) => {
