@@ -2,9 +2,9 @@
 import { getIndonesianHolidays } from "@/lib/calendar";
 
 
-import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateCalendar, revalidateSchedules, revalidateSettings } from "@/lib/revalidate";
 
 // ─── Type ───────────────────────────────────────────────────────────────────
 
@@ -129,9 +129,9 @@ export async function createCalendarEventAction(input: CalendarEventInput) {
     },
   });
 
-  revalidatePath("/calendar");
-  revalidatePath("/schedules");
-  revalidatePath("/settings");
+  revalidateCalendar();
+  revalidateSchedules();
+  revalidateSettings();
 }
 
 // ─── Update ─────────────────────────────────────────────────────────────────
@@ -168,9 +168,9 @@ export async function updateCalendarEventAction(id: string, input: CalendarEvent
     data,
   });
 
-  revalidatePath("/calendar");
-  revalidatePath("/schedules");
-  revalidatePath("/settings");
+  revalidateCalendar();
+  revalidateSchedules();
+  revalidateSettings();
 }
 
 // ─── Delete ─────────────────────────────────────────────────────────────────
@@ -194,9 +194,9 @@ export async function deleteCalendarEventAction(id: string) {
 
   await prisma.calendarEvent.delete({ where: { id } });
 
-  revalidatePath("/calendar");
-  revalidatePath("/schedules");
-  revalidatePath("/settings");
+  revalidateCalendar();
+  revalidateSchedules();
+  revalidateSettings();
 }
 
 // ─── Swap Holiday ────────────────────────────────────────────────────────────
@@ -252,9 +252,9 @@ export async function swapHolidayAction(input: {
     }),
   ]);
 
-  revalidatePath("/calendar");
-  revalidatePath("/schedules");
-  revalidatePath("/settings");
+  revalidateCalendar();
+  revalidateSchedules();
+  revalidateSettings();
 }
 
 export async function deleteSwappedHolidayAction(eventId: string) {
@@ -298,9 +298,9 @@ export async function deleteSwappedHolidayAction(eventId: string) {
     });
   }
 
-  revalidatePath("/calendar");
-  revalidatePath("/schedules");
-  revalidatePath("/settings");
+  revalidateCalendar();
+  revalidateSchedules();
+  revalidateSettings();
 
   return { success: true, deletedCount: idsToDelete.length };
 }
@@ -348,9 +348,9 @@ export async function syncHolidaysAction(year: number) {
     }
   }
 
-  revalidatePath("/calendar");
-  revalidatePath("/schedules");
-  revalidatePath("/settings");
+  revalidateCalendar();
+  revalidateSchedules();
+  revalidateSettings();
 
   return { success: true, createdCount };
 }
