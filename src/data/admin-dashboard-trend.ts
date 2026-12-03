@@ -3,6 +3,18 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { DailyTrendPoint } from "@/data/admin-dashboard-helpers";
 
+/** Trend harian 90 hari (semua studio, super admin). */
+export async function getRawDailyTrendAllStudios(trendStart: Date) {
+  return prisma.attendanceRecord.groupBy({
+    by: ["attendanceDate", "status"],
+    where: {
+      attendanceDate: { gte: trendStart },
+    },
+    _count: { _all: true },
+    orderBy: { attendanceDate: "asc" },
+  });
+}
+
 /** Build 90-hari trend points dari raw groupBy rows. */
 export async function buildDailyTrend(
   rawDailyTrend: Array<{
