@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth";
+import { attendanceSuccessMessages, attendanceErrorMessages } from "@/lib/attendance-messages";
 import { getAdminDashboardData, parseMonthKey } from "@/data/admin-dashboard";
 import { AdminDashboardClient } from "./admin-dashboard-client";
 import { ConfettiTrigger } from "@/components/confetti-trigger";
@@ -14,18 +15,6 @@ import { getHelpRules } from "@/lib/default-help-rules";
 import { fetchPersonalWorkCalendarMonthAction } from "@/app/(dashboard)/member/calendar-actions";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 
-const successMessages: Record<string, string> = {
-  checkin: "Successfully checked in WFH!",
-  checkout: "Successfully checked out WFH!",
-  done: "Today's attendance has been completed.",
-  "qr-created": "Personal QR card generated successfully.",
-};
-
-const errorMessages: Record<string, string> = {
-  studio: "Placement studio not found.",
-  mode: "Today's schedule is not configured for WFH.",
-  "missing-checkout": "You have not checked out on the previous day. Please submit an attendance correction.",
-};
 
 import { PageHeader } from "@/components/shared/page-header";
 

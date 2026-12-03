@@ -24,6 +24,7 @@ import { WfhForm } from "@/app/(dashboard)/member/presensi/wfh-form";
 import { WfoJournalForm } from "@/app/(dashboard)/member/presensi/wfo-journal-form";
 import { FileText } from "lucide-react";
 import { getHelpRules } from "@/lib/default-help-rules";
+import { attendanceSuccessMessages, attendanceErrorMessages } from "@/lib/attendance-messages";
 import {
   Dialog,
   DialogContent,
@@ -39,18 +40,6 @@ import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-
 import { fetchPersonalWorkCalendarMonthAction } from "@/app/(dashboard)/member/calendar-actions";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 
-const successMessages: Record<string, string> = {
-  checkin: "Successfully checked in WFH!",
-  checkout: "Successfully checked out WFH!",
-  done: "Today's attendance has been completed.",
-  "qr-created": "Personal QR card generated successfully.",
-};
-
-const errorMessages: Record<string, string> = {
-  studio: "Placement studio not found.",
-  mode: "Today's schedule is not configured for WFH.",
-  "missing-checkout": "You have not checked out on the previous day. Please submit an attendance correction.",
-};
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { requireUser } from "@/lib/auth";
