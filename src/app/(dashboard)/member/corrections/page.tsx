@@ -42,6 +42,8 @@ import { getHelpRules, getMaxCorrectionDays } from "@/lib/default-help-rules";
 export const dynamic = "force-dynamic";
 
 import { AttachmentViewer } from "@/components/attachment-viewer";
+import { SectionCard } from "@/components/shared/card/section-card";
+import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -175,16 +177,7 @@ export default async function MemberCorrectionsPage({
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-              <PlusCircle className="size-5 text-zinc-700 dark:text-zinc-300" />
-              Submit Correction
-            </CardTitle>
-            <CardDescription>
-              Select the attendance date you want to correct.
-            </CardDescription>
-          </CardHeader>
+        <SectionCard className="h-fit" icon={PlusCircle} title="Submit Correction" description="Select the attendance date you want to correct.">
           <CardContent>
             <CorrectionFormClient
               recentRecords={recentRecords}
@@ -199,18 +192,8 @@ export default async function MemberCorrectionsPage({
               policyCheckOutTime={policyCheckOutTime}
             />
           </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Archive className="size-5 text-zinc-700" />
-              Correction History
-            </CardTitle>
-            <CardDescription>
-              List of submitted attendance correction requests.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        </SectionCard>
+        <TableCard icon={Archive} title="Correction History" description="List of submitted attendance correction requests.">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -292,8 +275,7 @@ export default async function MemberCorrectionsPage({
                 )}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
+          </TableCard>
       </div>
     </>
   );
