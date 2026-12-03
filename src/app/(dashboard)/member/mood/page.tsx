@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getDashboardPath, requireUser } from "@/lib/auth";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
-import { prisma } from "@/lib/prisma";
+import { getTodayMoodRecord } from "@/data/attendance";
 import { MoodClient } from "./mood-client";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -17,22 +17,7 @@ export default async function MemberMoodPage() {
   const todayKey = getJakartaDateKey(new Date());
   const todayDate = dateOnlyFromKey(todayKey);
 
-  const todayRecord = await prisma.attendanceRecord.findUnique({
-    where: {
-      userId_attendanceDate: {
-        userId: currentUser.id,
-        attendanceDate: todayDate,
-      },
-    },
-    select: {
-      id: true,
-      mood: true,
-      moodNote: true,
-      checkInAt: true,
-      workMode: true,
-      wfhPlan: true,
-    },
-  });
+  const todayRecord = await getTodayMoodRecord(currentUser.id, todayDate);
 
   const dashboardPath = getDashboardPath(currentUser.role);
 
@@ -43,16 +28,14 @@ export default async function MemberMoodPage() {
 
   return (
     <>
-      <>
       <PageHeader badge="Daily Mood" title="Set Daily Mood" description="Update your mood and focus area for today after attendance." />
-        <div className="py-4">
-          <MoodClient
-            initialMood={todayRecord.mood}
-            initialMoodNote={todayRecord.moodNote}
-            dashboardPath={dashboardPath}
-          />
-        </div>
-      </>
+      <div className="py-4">
+        <MoodClient
+          initialMood={todayRecord.mood}
+          initialMoodNote={todayRecord.moodNote}
+          dashboardPath={dashboardPath}
+        />
+      </div>
     </>
   );
 }

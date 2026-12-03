@@ -40,6 +40,26 @@ export async function getStudioPolicyForCheckout(
   });
 }
 
+/** Record attendance hari ini fokus mood (halaman Daily Mood). */
+export async function getTodayMoodRecord(
+  userId: string,
+  todayDate: Date
+) {
+  return prisma.attendanceRecord.findUnique({
+    where: {
+      userId_attendanceDate: { userId, attendanceDate: todayDate },
+    },
+    select: {
+      id: true,
+      mood: true,
+      moodNote: true,
+      checkInAt: true,
+      workMode: true,
+      wfhPlan: true,
+    },
+  });
+}
+
 /** Jadwal kerja personal hari ini. */
 export async function getTodayPersonalSchedule(
   userId: string,

@@ -3,8 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { redirect } from "next/navigation";
+import { getNotificationInbox } from "@/data/notifications";
 import { PageHeader } from "@/components/shared/page-header";
 import {
   markNotificationReadFormAction,
@@ -17,11 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function NotificationsPage() {
   const user = await requireUser();
 
-  const notifications = await prisma.notification.findMany({
-    where: { userId: user.id },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  });
+  const notifications = await getNotificationInbox(user.id);
 
   const unreadCount = notifications.filter((n) => !n.readAt).length;
 

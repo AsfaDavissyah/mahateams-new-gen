@@ -1,6 +1,9 @@
 import { Terminal } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import {
+  getTodayAttendanceSummary,
+  getStudioPolicyForCheckout,
+} from "@/data/attendance";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { QrLoginScanner } from "@/app/(auth)/login/qr-login-scanner";
@@ -17,27 +20,7 @@ export default async function CheckoutPage() {
 
   if (currentUser) {
     const todayDate = dateOnlyFromKey(getJakartaDateKey());
-    const [attendance, activePlacement] = await Promise.all([
-      prisma.attendanceRecord.findUnique({
-        where: {
-          userId_attendanceDate: {
-            userId: currentUser.id,
-            attendanceDate: todayDate,
-          },
-        },
-        select: {
-          checkInAt: true,
-          checkOutAt: true,
-        },
-      }),
-      prisma.placement.findFirst({
-        where: {
-          userId: currentUser.id,
-          status: "ACTIVE",
-        },
-        select: { studioId: true },
-      }),
-    ]);
+    const attendance = await getTodayAttendanceSummary(currentUser.id, todayDate);
 
     if (attendance?.checkOutAt) {
       statusText = "Already checked out today";
@@ -45,14 +28,10 @@ export default async function CheckoutPage() {
       checkoutDisabled = true;
       disabledMessage = "You have already checked out today.";
     } else if (attendance?.checkInAt) {
-      const currentStudioId = activePlacement?.studioId ?? currentUser.defaultStudioId;
-      const policy = currentStudioId
-        ? await prisma.attendancePolicy.findFirst({
-            where: { studioId: currentStudioId, isActive: true },
-            orderBy: { createdAt: "desc" },
-            select: { checkInTime: true, checkOutTime: true },
-          })
-        : null;
+      const policy = await getStudioPolicyForCheckout(
+        currentUser.id,
+        currentUser.defaultStudioId
+      );
       const eligibility = getCheckoutEligibility({
         checkInAt: attendance.checkInAt,
         policy,
