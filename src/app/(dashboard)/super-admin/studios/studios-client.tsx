@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import {
   Card,
   CardContent,
@@ -521,9 +522,9 @@ export function StudiosClient({ initialStudios }: Props) {
               <TableBody>
                 {sortedAndFilteredStudios.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-zinc-500 text-sm">
-                      No studio data found.
-                    </TableCell>
+                    <TableCell colSpan={8} className="p-0">
+                    <EmptyState title="No studio data found." />
+                  </TableCell>
                   </TableRow>
                 ) : (
                   sortedAndFilteredStudios.map((s) => (

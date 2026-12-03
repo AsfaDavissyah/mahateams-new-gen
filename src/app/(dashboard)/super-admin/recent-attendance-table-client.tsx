@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { ChevronDown, ChevronUp, BookOpen, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -54,9 +55,9 @@ export function RecentAttendanceTableClient({ records, statusColor, statusLabel 
     return (
       <TableBody>
         <TableRow>
-          <TableCell colSpan={7} className="h-24 text-center text-sm text-zinc-500">
-            No team attendance data for today yet.
-          </TableCell>
+          <TableCell colSpan={7} className="p-0">
+                    <EmptyState title="No team attendance data for today yet." />
+                  </TableCell>
         </TableRow>
       </TableBody>
     );

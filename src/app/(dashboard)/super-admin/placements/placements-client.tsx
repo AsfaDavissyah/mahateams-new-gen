@@ -32,6 +32,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { cn } from "@/lib/utils";
 import { createPlacementAction, updatePlacementAction, updatePlacementStatusAction } from "./actions";
 
@@ -378,9 +379,9 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
               <TableBody>
                 {sortedAndFilteredPlacements.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8 text-zinc-500 text-sm">
-                      No placement data found.
-                    </TableCell>
+                    <TableCell colSpan={7} className="p-0">
+                    <EmptyState title="No placement data found." />
+                  </TableCell>
                   </TableRow>
                 ) : (
                   sortedAndFilteredPlacements.map((p) => (
