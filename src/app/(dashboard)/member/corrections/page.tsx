@@ -22,7 +22,12 @@ import {
 } from "@/components/ui/table";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { requireUser } from "@/lib/auth";
-import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
+import {
+  ATTENDANCE_STATUS_LABEL,
+  ATTENDANCE_STATUS_STYLE,
+  REQUEST_STATUS_LABEL,
+  REQUEST_STATUS_STYLE,
+} from "@/lib/labels";
 import {
   getActiveAttendancePolicy,
   getCorrectableRecords,
@@ -42,16 +47,8 @@ import { PageHeader } from "@/components/shared/page-header";
 const statusLabel = ATTENDANCE_STATUS_LABEL;
 const statusColor = ATTENDANCE_STATUS_STYLE;
 
-const requestStatusLabel: Record<string, string> = {
-  PENDING: "Pending",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-};
-const requestStatusColor: Record<string, string> = {
-  PENDING: "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-900/50",
-  APPROVED: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-900/50",
-  REJECTED: "bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300 border-red-300 dark:border-red-900/50",
-};
+const requestStatusLabel = REQUEST_STATUS_LABEL;
+const requestStatusColor = REQUEST_STATUS_STYLE;
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-US", {
