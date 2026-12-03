@@ -1,5 +1,6 @@
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getStudiosForScope } from "@/data/studios";
+import { getCalendarEvents } from "@/data/calendar";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { CalendarGridClient } from "./calendar-grid-client";
@@ -83,18 +84,7 @@ export default async function CalendarPage({
   const startDate = dateOnly(new Date(Date.UTC(year, month - 1, 1)));
   const endDate = dateOnly(new Date(Date.UTC(year, month, 0)));
 
-  const studios = await (isGlobalSuperAdmin
-    ? prisma.studio.findMany({
-        where: { isActive: true },
-        select: { id: true, name: true },
-        orderBy: { name: "asc" },
-      })
-    : user.defaultStudioId
-      ? prisma.studio.findMany({
-          where: { id: user.defaultStudioId, isActive: true },
-          select: { id: true, name: true },
-        })
-      : Promise.resolve([]));
+  const studios = await getStudiosForScope(isGlobalSuperAdmin, user.defaultStudioId);
 
   const defaultStudio = studios.find((s) => s.name.toLowerCase().includes("kipa")) || studios[0];
   const filterStudioId = isGlobalSuperAdmin
@@ -102,31 +92,12 @@ export default async function CalendarPage({
     : user.defaultStudioId ?? "__none__";
 
   const [events, apiHolidays] = await Promise.all([
-    prisma.calendarEvent.findMany({
-      where: {
-        AND: [
-          { startDate: { lte: endDate }, endDate: { gte: startDate } },
-          ...(isGlobalSuperAdmin
-            ? filterStudioId && filterStudioId !== "all"
-              ? [{
-                  OR: [
-                    { studioId: null },
-                    { studioId: filterStudioId },
-                  ]
-                }]
-              : []
-            : [{
-              OR: [
-                { studioId: null },
-                { studioId: user.defaultStudioId ?? "__none__" },
-              ],
-            }]),
-        ],
-      },
-      include: {
-        studio: { select: { name: true } },
-      },
-      orderBy: { startDate: "asc" },
+    getCalendarEvents({
+      startDate,
+      endDate,
+      isSuperAdmin: isGlobalSuperAdmin,
+      filterStudioId,
+      defaultStudioId: user.defaultStudioId,
     }),
     getIndonesianHolidays(year),
   ]);

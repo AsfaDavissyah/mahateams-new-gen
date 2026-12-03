@@ -1,6 +1,6 @@
 import { CalendarRange } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getActiveStudios, getPicketMembers } from "@/data/studios";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
@@ -28,49 +28,14 @@ export default async function PicketPage({
   const todayDate = dateOnlyFromKey(todayKey);
 
   // Ambil daftar studio aktif
-  const studios = await prisma.studio.findMany({
-    where: { isActive: true },
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-  });
+  const studios = await getActiveStudios();
 
   // Filter studio default untuk Admin/Owner
   const filterStudioId = isSuperAdmin
     ? params.studioId || (studios[0]?.id ?? "")
     : user.defaultStudioId ?? "__none__";
 
-  const members = await prisma.user.findMany({
-    where: {
-      accountStatus: "ACTIVE",
-      role: { not: "SUPER_ADMIN" },
-      ...(filterStudioId ? { defaultStudioId: filterStudioId } : {}),
-    },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      memberStatus: true,
-      picketDay: true,
-      defaultStudioId: true,
-      defaultStudio: {
-        select: {
-          id: true,
-          name: true,
-        },
-      },
-      attendanceRecords: {
-        where: {
-          attendanceDate: todayDate,
-        },
-        select: {
-          mood: true,
-        },
-        take: 1,
-      },
-    },
-    orderBy: { name: "asc" },
-  });
+  const members = await getPicketMembers(filterStudioId, todayDate);
 
   const mappedMembers = members.map((m) => ({
     ...m,
