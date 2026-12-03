@@ -6,7 +6,6 @@ import {
   History,
   Camera,
   Brush,
-  ChevronLeft,
   ChevronRight,
   AlertTriangle,
   CheckCircle2,
@@ -36,10 +35,8 @@ import {
 import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
 import { ConfettiTrigger } from "@/components/confetti-trigger";
 import { DailySignalsBanner } from "@/components/daily-signals-banner";
-import { getDailySignals } from "@/lib/daily-signals";
 import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
 import { fetchPersonalWorkCalendarMonthAction } from "@/app/(dashboard)/member/calendar-actions";
-import { parseMonthKey } from "@/lib/calendar";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 
 const successMessages: Record<string, string> = {
@@ -54,23 +51,12 @@ const errorMessages: Record<string, string> = {
   mode: "Today's schedule is not configured for WFH.",
   "missing-checkout": "You have not checked out on the previous day. Please submit an attendance correction.",
 };
-import {
-  formatMonthLabel,
-  getMonthRange,
-  normalizeReportMonth,
-  summarizeAttendanceStatuses,
-} from "@/lib/attendance-report";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getMemberDashboardData, parseMonthKey } from "@/data/member-dashboard";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/shared/page-header";
-import {
-  dateOnly,
-  formatDateKey,
-  getIndonesianHolidays,
-} from "@/lib/calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -109,267 +95,6 @@ function formatDate(date: Date) {
   }).format(date);
 }
 
-async function getMemberDashboardData(userId: string, selectedMonthKey?: string) {
-  const reportMonth = normalizeReportMonth(selectedMonthKey);
-  const { start, endExclusive } = getMonthRange(reportMonth);
-
-  const month = parseMonthKey(selectedMonthKey);
-  const monthStart = dateOnly(new Date(month.year, month.monthIndex, 1));
-  const monthEnd = dateOnly(new Date(month.year, month.monthIndex + 1, 0));
-
-  const todayKey = getJakartaDateKey();
-  const todayDate = dateOnlyFromKey(todayKey);
-
-  const userObj = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      role: true,
-      defaultStudioId: true,
-      workDayBalance: true,
-      picketDay: true,
-      annualLeaveBalance: true,
-      memberStatus: true,
-      notes: true,
-      placements: {
-        where: { status: "ACTIVE" as const },
-        select: { studioId: true },
-      },
-    },
-  });
-
-  const activePlacement = userObj?.placements?.[0];
-  const activeStudioId = activePlacement?.studioId ?? userObj?.defaultStudioId;
-
-  const dailySignals = userObj
-    ? await getDailySignals({ id: userId, role: userObj.role, defaultStudioId: userObj.defaultStudioId, activeStudioId })
-    : { birthdays: [], moodSummary: { totalCheckedIn: 0, sharedMoodCount: 0, mostCommonMood: null }, events: [], internExpirations: [] };
-
-  const [
-    groups,
-    recentAttendance,
-    personalSchedules,
-    qrCredential,
-    todayRecord,
-    todaySchedule,
-    internProfile,
-    lateMinutesSum,
-    announcements,
-    monthlyAttendance,
-    picketCalendar,
-    calendarEvents,
-    apiHolidays,
-    attendancePolicy,
-  ] = await Promise.all([
-    prisma.attendanceRecord.groupBy({
-      by: ["status"],
-      where: {
-        userId,
-        attendanceDate: { gte: start, lt: endExclusive },
-      },
-      _count: { _all: true },
-    }),
-    prisma.attendanceRecord.findMany({
-      take: 8,
-      where: { userId },
-      orderBy: [{ attendanceDate: "desc" }, { createdAt: "desc" }],
-      include: {
-        ownerStudio: {
-          select: {
-            name: true,
-          },
-        },
-        locationStudio: {
-          select: {
-            name: true,
-          },
-        },
-      },
-    }),
-    prisma.personalWorkSchedule.findMany({
-      where: {
-        userId,
-        workDate: {
-          gte: monthStart,
-          lte: monthEnd,
-        },
-      },
-      select: {
-        workDate: true,
-        workMode: true,
-        note: true,
-      },
-    }),
-    prisma.qrCredential.findFirst({
-      where: {
-        userId,
-        status: "ACTIVE",
-      },
-      orderBy: {
-        issuedAt: "desc",
-      },
-      select: {
-        qrUid: true,
-        issuedAt: true,
-      },
-    }),
-    prisma.attendanceRecord.findUnique({
-      where: {
-        userId_attendanceDate: {
-          userId,
-          attendanceDate: todayDate,
-        },
-      },
-      select: {
-        checkInAt: true,
-        checkOutAt: true,
-        status: true,
-        workMode: true,
-        wfhPlan: true,
-        wfhReport: true,
-      },
-    }),
-    prisma.personalWorkSchedule.findUnique({
-      where: {
-        userId_workDate: {
-          userId,
-          workDate: todayDate,
-        },
-      },
-      select: {
-        workMode: true,
-      },
-    }),
-    prisma.internProfile.findUnique({
-      where: { userId },
-      include: {
-        mentor: {
-          select: {
-            name: true,
-            email: true,
-          },
-        },
-      },
-    }),
-    prisma.attendanceRecord.aggregate({
-      where: {
-        userId,
-        attendanceDate: { gte: start, lt: endExclusive },
-      },
-      _sum: {
-        lateMinutes: true,
-      },
-    }),
-    prisma.announcement.findMany({
-      where: {
-        isActive: true,
-        publishAt: { lte: new Date() },
-        AND: [
-          {
-            OR: [
-              { allStudios: true },
-              { targetStudioId: userObj?.defaultStudioId ?? "__none__" },
-            ],
-          },
-          {
-            OR: [
-              { expiresAt: null },
-              { expiresAt: { gte: new Date() } },
-            ],
-          },
-        ],
-      },
-      orderBy: [
-        { priority: "desc" },
-        { eventDate: "asc" },
-        { createdAt: "desc" },
-      ],
-    }),
-    prisma.attendanceRecord.findMany({
-      where: {
-        userId,
-        attendanceDate: {
-          gte: monthStart,
-          lte: monthEnd,
-        },
-      },
-      select: {
-        attendanceDate: true,
-        status: true,
-        isManualCorrection: true,
-        workMode: true,
-      },
-    }),
-    prisma.picketSchedule.findMany({
-      where: {
-        userId,
-        picketDate: { gte: monthStart, lte: monthEnd },
-      },
-      select: {
-        picketDate: true,
-        note: true,
-      },
-    }),
-    prisma.calendarEvent.findMany({
-      where: {
-        startDate: { lte: monthEnd },
-        endDate: { gte: monthStart },
-        OR: [
-          { studioId: null },
-          { studioId: userObj?.defaultStudioId ?? "__none__" },
-        ],
-      },
-      select: {
-        id: true,
-        title: true,
-        type: true,
-        startDate: true,
-        endDate: true,
-      },
-    }),
-    getIndonesianHolidays(month.year),
-    userObj?.defaultStudioId
-      ? prisma.attendancePolicy.findFirst({
-          where: {
-            studioId: userObj.defaultStudioId,
-            isActive: true,
-          },
-          orderBy: {
-            createdAt: "desc",
-          },
-          select: {
-            checkInTime: true,
-            checkOutTime: true,
-          },
-        })
-      : Promise.resolve(null),
-  ]);
-
-  return {
-    summary: summarizeAttendanceStatuses(groups),
-    recentAttendance,
-    personalSchedules,
-    qrCredential,
-    todayRecord,
-    todaySchedule,
-    internProfile,
-    lateMakeupMinutes: lateMinutesSum._sum.lateMinutes ?? 0,
-    workDayBalance: userObj?.workDayBalance ?? 0,
-    annualLeaveBalance: userObj?.annualLeaveBalance ?? 12,
-    memberStatus: userObj?.memberStatus ?? "TEAM",
-    picketDay: userObj?.picketDay ?? null,
-    notes: userObj?.notes ?? null,
-    announcements,
-    monthlyAttendance,
-    picketCalendar,
-    calendarEvents,
-    apiHolidays,
-    attendancePolicy,
-    monthLabel: formatMonthLabel(reportMonth),
-    selectedMonth: month,
-    dailySignals,
-  };
-}
 
 export default async function MemberDashboardPage({
   searchParams,
