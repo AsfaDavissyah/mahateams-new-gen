@@ -13,15 +13,13 @@ import {
   CheckCircle2,
   XCircle,
   ArrowUpDown,
-  Search,
   ClipboardList,
   FileText,
   Eye,
-  X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/shared/filters/search-input";
 import {
   Card,
   CardContent,
@@ -361,24 +359,13 @@ export function ApprovalsTabsClient({
 
       {/* ────────────────── TAB 1: REQUESTS ────────────────── */}
       <TabsContent value="requests" className="space-y-6 min-w-0 w-full max-w-full">
-        <div className="flex max-w-sm mb-4 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
-          <Input
-            value={searchReq}
-            onChange={(e) => setSearchReq(e.target.value)}
-            placeholder="Search full name..."
-            className="pl-9 pr-8"
-          />
-          {searchReq && (
-            <button
-              type="button"
-              onClick={() => setSearchReq("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          className="max-w-sm mb-4"
+          value={searchReq}
+          onChange={setSearchReq}
+          onClear={() => setSearchReq("")}
+          placeholder="Search full name..."
+        />
 
         <Card className="shadow-none rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900/90">
           <CardHeader className="border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 pb-4">
@@ -756,24 +743,13 @@ export function ApprovalsTabsClient({
 
       {/* ────────────────── TAB 2: CORRECTIONS ────────────────── */}
       <TabsContent value="corrections" className="space-y-6 min-w-0 w-full max-w-full">
-        <div className="flex max-w-sm mb-4 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
-          <Input
-            value={searchCorr}
-            onChange={(e) => setSearchCorr(e.target.value)}
-            placeholder="Search full name..."
-            className="pl-9 pr-8"
-          />
-          {searchCorr && (
-            <button
-              type="button"
-              onClick={() => setSearchCorr("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          className="max-w-sm mb-4"
+          value={searchCorr}
+          onChange={setSearchCorr}
+          onClear={() => setSearchCorr("")}
+          placeholder="Search full name..."
+        />
 
         <Card className="shadow-none rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900/90">
           <CardHeader className="border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 pb-4">
