@@ -7,8 +7,8 @@ import { getCurrentUser } from "@/lib/auth";
 import {
   getTodayAttendanceSummary,
   getStudioPolicyForCheckout,
-  getTodayPersonalSchedule,
 } from "@/data/attendance";
+import { getTodayPersonalSchedule } from "@/data/schedules";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { loginAction } from "./actions";

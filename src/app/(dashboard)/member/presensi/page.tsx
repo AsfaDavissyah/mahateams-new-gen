@@ -4,7 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import {
+  getTodayScannerRecord,
+  hasActiveQrCredential,
+} from "@/data/attendance";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { cn } from "@/lib/utils";
 import { QrScannerForm } from "./qr-scanner-form";
@@ -72,29 +75,8 @@ export default async function MemberPresensiPage() {
   const todayDate = dateOnlyFromKey(todayKey);
 
   const [existingRecord, hasQr] = await Promise.all([
-    prisma.attendanceRecord.findUnique({
-      where: {
-        userId_attendanceDate: {
-          userId: currentUser.id,
-          attendanceDate: todayDate,
-        },
-      },
-      select: {
-        id: true,
-        checkInAt: true,
-        checkOutAt: true,
-        status: true,
-        workMode: true,
-        lateMinutes: true,
-      },
-    }),
-    prisma.qrCredential.findFirst({
-      where: {
-        userId: currentUser.id,
-        status: "ACTIVE",
-      },
-      select: { id: true },
-    }).then(Boolean),
+    getTodayScannerRecord(currentUser.id, todayDate),
+    hasActiveQrCredential(currentUser.id),
   ]);
 
   const hasCheckedIn = Boolean(existingRecord?.checkInAt);

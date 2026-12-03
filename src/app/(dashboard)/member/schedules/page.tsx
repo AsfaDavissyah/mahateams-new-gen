@@ -3,7 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import {
+  getMonthlyPersonalSchedules,
+  getTodayPersonalSchedule,
+} from "@/data/schedules";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -33,26 +36,8 @@ export default async function MemberSchedulesPage() {
   const { start, end, today } = getMonthRange();
 
   const [personalSchedules, todaySchedule] = await Promise.all([
-    prisma.personalWorkSchedule.findMany({
-      where: {
-        userId: currentUser.id,
-        workDate: { gte: start, lte: end },
-      },
-      orderBy: { workDate: "asc" },
-      include: {
-        studio: {
-          select: { name: true },
-        },
-      },
-    }),
-    prisma.personalWorkSchedule.findUnique({
-      where: {
-        userId_workDate: {
-          userId: currentUser.id,
-          workDate: today,
-        },
-      },
-    }),
+    getMonthlyPersonalSchedules(currentUser.id, start, end),
+    getTodayPersonalSchedule(currentUser.id, today),
   ]);
 
   return (

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getMonthlyWorkJournal } from "@/data/schedules";
 import { parseMonthKey, formatMonthLabel } from "@/lib/calendar";
 import { LaporanWfhClient } from "./laporan-wfh-client";
 import { PageHeader } from "@/components/shared/page-header";
@@ -44,24 +44,7 @@ export default async function MemberLaporanWfhPage({
   const monthEnd = new Date(Date.UTC(monthInfo.year, monthInfo.monthIndex + 1, 0, 23, 59, 59, 999));
 
   // Query WFH and WFO attendance records
-  const records = await prisma.attendanceRecord.findMany({
-    where: {
-      userId: user.id,
-      workMode: { in: ["WFH", "WFO"] },
-      attendanceDate: {
-        gte: monthStart,
-        lte: monthEnd,
-      },
-    },
-    orderBy: {
-      attendanceDate: "desc",
-    },
-    include: {
-      ownerStudio: {
-        select: { name: true },
-      },
-    },
-  });
+  const records = await getMonthlyWorkJournal(user.id, monthStart, monthEnd);
 
   // Serialize records to match client expected format (convert Date to ISO String)
   const serializedRecords = records.map((record) => ({

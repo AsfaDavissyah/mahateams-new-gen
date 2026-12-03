@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/auth";
 import { getMaxCorrectionDays } from "@/lib/default-help-rules";
-import { getPersonalAttendanceHistory } from "@/data/attendance";
+import { getPersonalAttendanceHistory } from "@/data/attendance-history";
 import { RiwayatPresensiClient } from "./riwayat-presensi-table-client";
 import { PageHeader } from "@/components/shared/page-header";
 
