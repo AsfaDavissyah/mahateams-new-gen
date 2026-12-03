@@ -22,7 +22,12 @@ import {
 } from "@/components/ui/table";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import {
+  getActiveAttendancePolicy,
+  getCorrectableRecords,
+  getOwnedAttendanceRecord,
+  getMemberCorrectionHistory,
+} from "@/data/corrections";
 import { createCorrectionAction, cancelCorrectionAction } from "./actions";
 import { getJakartaDateKey } from "@/lib/attendance-time";
 import { CorrectionFormClient } from "./correction-form-client";
@@ -108,13 +113,7 @@ export default async function MemberCorrectionsPage({
   const recordIdParam = params.recordId ?? "";
   const loadErrors: string[] = [];
 
-  const activePolicy = currentUser.defaultStudioId
-    ? await prisma.attendancePolicy.findFirst({
-        where: { studioId: currentUser.defaultStudioId, isActive: true },
-        orderBy: { createdAt: "desc" },
-        select: { checkInTime: true, checkOutTime: true },
-      })
-    : null;
+  const activePolicy = await getActiveAttendancePolicy(currentUser.defaultStudioId);
 
   const policyCheckInTime = activePolicy?.checkInTime ?? "08:00";
   const policyCheckOutTime = activePolicy?.checkOutTime ?? "16:00";
@@ -131,21 +130,7 @@ export default async function MemberCorrectionsPage({
   }> = [];
 
   try {
-    recentRecords = await prisma.attendanceRecord.findMany({
-      where: {
-        userId: currentUser.id,
-        attendanceDate: {
-          gte: minDate,
-          lte: maxDate,
-        },
-      },
-      orderBy: { attendanceDate: "desc" },
-      select: {
-        id: true,
-        attendanceDate: true,
-        status: true,
-      },
-    });
+    recentRecords = await getCorrectableRecords(currentUser.id, minDate, maxDate);
   } catch (error) {
     console.error("Failed to load correction attendance records", error);
     loadErrors.push("Latest attendance records could not be loaded.");
@@ -169,10 +154,7 @@ export default async function MemberCorrectionsPage({
     if (!preselectedRecord) {
       // Fallback: try fetching from DB directly in case it's older than 30 records
       try {
-        preselectedRecord = await prisma.attendanceRecord.findFirst({
-          where: { id: recordIdParam, userId: currentUser.id },
-          select: { id: true, attendanceDate: true, status: true },
-        });
+        preselectedRecord = await getOwnedAttendanceRecord(currentUser.id, recordIdParam);
       } catch (error) {
         console.error("Failed to load preselected correction record", error);
         loadErrors.push("The selected attendance record could not be loaded.");
@@ -195,42 +177,7 @@ export default async function MemberCorrectionsPage({
   }> = [];
 
   try {
-    const correctionRows = await prisma.attendanceCorrection.findMany({
-      where: { requestedById: currentUser.id },
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        attendanceRecordId: true,
-        previousStatus: true,
-        newStatus: true,
-        reason: true,
-        attachmentUrl: true,
-        status: true,
-        approvedBy: {
-          select: { name: true },
-        },
-      },
-    });
-    const correctionRecordIds = [...new Set(correctionRows.map((corr) => corr.attendanceRecordId))];
-    const correctionRecords = correctionRecordIds.length
-      ? await prisma.attendanceRecord.findMany({
-          where: {
-            id: { in: correctionRecordIds },
-            userId: currentUser.id,
-          },
-          select: {
-            id: true,
-            attendanceDate: true,
-          },
-        })
-      : [];
-    const correctionRecordMap = new Map(
-      correctionRecords.map((record) => [record.id, record])
-    );
-    corrections = correctionRows.map((corr) => ({
-      ...corr,
-      attendanceRecord: correctionRecordMap.get(corr.attendanceRecordId) ?? null,
-    }));
+    corrections = await getMemberCorrectionHistory(currentUser.id);
   } catch (error) {
     console.error("Failed to load correction history", error);
     loadErrors.push("Failed to load correction history.");

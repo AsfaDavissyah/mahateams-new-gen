@@ -99,3 +99,87 @@ export async function getHistoryCorrections(
     include: CORRECTION_INCLUDE,
   });
 }
+
+/** Attendance record minimal untuk form koreksi (dropdown tanggal). */
+export type CorrectionCandidateRecord = {
+  id: string;
+  attendanceDate: Date;
+  status: string;
+};
+
+/** Policy jam kerja studio (check-in/check-out). */
+export async function getActiveAttendancePolicy(studioId: string | null) {
+  if (!studioId) return null;
+  return prisma.attendancePolicy.findFirst({
+    where: { studioId, isActive: true },
+    orderBy: { createdAt: "desc" },
+    select: { checkInTime: true, checkOutTime: true },
+  });
+}
+
+/** Record attendance dalam rentang waktu, untuk dropdown koreksi. */
+export async function getCorrectableRecords(
+  userId: string,
+  minDate: Date,
+  maxDate: Date
+): Promise<CorrectionCandidateRecord[]> {
+  return prisma.attendanceRecord.findMany({
+    where: {
+      userId,
+      attendanceDate: { gte: minDate, lte: maxDate },
+    },
+    orderBy: { attendanceDate: "desc" },
+    select: { id: true, attendanceDate: true, status: true },
+  });
+}
+
+/** Satu record milik user (fallback preselect koreksi). */
+export async function getOwnedAttendanceRecord(
+  userId: string,
+  recordId: string
+): Promise<CorrectionCandidateRecord | null> {
+  return prisma.attendanceRecord.findFirst({
+    where: { id: recordId, userId },
+    select: { id: true, attendanceDate: true, status: true },
+  });
+}
+
+/** Riwayat koreksi milik satu user + record terkait (toleran record hilang). */
+export async function getMemberCorrectionHistory(userId: string) {
+  const correctionRows = await prisma.attendanceCorrection.findMany({
+    where: { requestedById: userId },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      attendanceRecordId: true,
+      previousStatus: true,
+      newStatus: true,
+      reason: true,
+      attachmentUrl: true,
+      status: true,
+      approvedBy: { select: { name: true } },
+    },
+  });
+
+  const correctionRecordIds = [
+    ...new Set(correctionRows.map((corr) => corr.attendanceRecordId)),
+  ];
+  const correctionRecords = correctionRecordIds.length
+    ? await prisma.attendanceRecord.findMany({
+        where: {
+          id: { in: correctionRecordIds },
+          userId,
+        },
+        select: { id: true, attendanceDate: true },
+      })
+    : [];
+
+  const correctionRecordMap = new Map(
+    correctionRecords.map((record) => [record.id, record])
+  );
+
+  return correctionRows.map((corr) => ({
+    ...corr,
+    attendanceRecord: correctionRecordMap.get(corr.attendanceRecordId) ?? null,
+  }));
+}
