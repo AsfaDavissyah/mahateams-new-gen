@@ -28,8 +28,7 @@ export function optionalString(
 /** Nilai harus salah satu dari kumpulan yang diizinkan. */
 export function enumOf<T extends string>(
   value: unknown,
-  allowed: readonly T[],
-  _label = "Nilai"
+  allowed: readonly T[]
 ): T | null {
   if (typeof value !== "string" || !allowed.includes(value as T)) {
     return null;
