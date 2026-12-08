@@ -53,6 +53,7 @@ import { quickReviewRequestAction } from "./requests/actions";
 import { quickReviewCorrectionAction } from "./corrections/actions";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
+import { InfoBanner } from "@/components/shared/card/info-banner";
 import { SectionCard } from "@/components/shared/card/section-card";
 import { StatCard } from "@/components/shared/card/stat-card";
 import { TableCard } from "@/components/shared/card/table-card";
@@ -749,32 +750,24 @@ export function AdminDashboardClient({
           {/* High-Contrast Pending Action Alert Banner */}
           {((data.pendingRequestList && data.pendingRequestList.length > 0) ||
             (data.pendingCorrectionList && data.pendingCorrectionList.length > 0)) && (
-            <div className="rounded-xl border border-amber-500/50 dark:border-amber-400/50 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 dark:from-amber-950/40 dark:via-orange-950/30 dark:to-amber-950/40 p-4 shadow-lg backdrop-blur-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 min-w-0 w-full text-zinc-950 dark:text-zinc-50">
-              <div className="flex items-start gap-3 min-w-0 flex-1">
-                <div className="size-10 rounded-lg bg-amber-500 text-zinc-950 flex items-center justify-center shrink-0 font-bold shadow-md mt-0.5">
-                  <ShieldCheck className="size-6 text-zinc-950" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-50 tracking-tight">
-                    Attention Required: Approvals Pending Review
-                  </h3>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1 font-medium leading-normal">
-                    {data.pendingRequestList && data.pendingRequestList.length > 0
-                      ? `${data.pendingRequestList.length} leave/sick request(s)`
-                      : ""}
-                    {data.pendingRequestList && data.pendingRequestList.length > 0 && data.pendingCorrectionList && data.pendingCorrectionList.length > 0
-                      ? " and "
-                      : ""}
-                    {data.pendingCorrectionList && data.pendingCorrectionList.length > 0
-                      ? `${data.pendingCorrectionList.length} attendance correction(s)`
-                      : ""} await your review for studio approval.
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-col items-start lg:items-end justify-center gap-2 shrink-0 w-full lg:w-auto pt-3 lg:pt-0 border-t lg:border-0 border-amber-500/20">
-                <Badge className="bg-amber-500 text-zinc-950 font-extrabold text-[10px] uppercase tracking-wider hover:bg-amber-400 shrink-0">
-                  {((data.pendingRequestList?.length || 0) + (data.pendingCorrectionList?.length || 0))} Pending Item(s)
-                </Badge>
+            <InfoBanner
+              tone="warning"
+              icon={ShieldCheck}
+              title="Attention Required: Approvals Pending Review"
+              description={
+                <>
+                  {data.pendingRequestList && data.pendingRequestList.length > 0
+                    ? `${data.pendingRequestList.length} leave/sick request(s)`
+                    : ""}
+                  {data.pendingRequestList && data.pendingRequestList.length > 0 && data.pendingCorrectionList && data.pendingCorrectionList.length > 0
+                    ? " and "
+                    : ""}
+                  {data.pendingCorrectionList && data.pendingCorrectionList.length > 0
+                    ? `${data.pendingCorrectionList.length} attendance correction(s)`
+                    : ""} await your review for studio approval.
+                </>
+              }
+              action={
                 <div className="flex flex-wrap items-center gap-2">
                   {data.pendingRequestList && data.pendingRequestList.length > 0 && (
                     <Button size="sm" render={<Link href="/admin/requests" />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer">
@@ -787,8 +780,8 @@ export function AdminDashboardClient({
                     </Button>
                   )}
                 </div>
-              </div>
-            </div>
+              }
+            />
           )}
 
           {/* Studio Metrics */}
