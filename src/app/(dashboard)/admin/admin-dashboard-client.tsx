@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useTransition, useMemo } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { Textarea } from "@/components/ui/textarea";
 import {
   AlertTriangle,
@@ -23,7 +23,6 @@ import {
   Megaphone,
   Check,
   X,
-  ChevronLeft,
   ChevronRight,
   FileText,
   CheckCircle2,
@@ -57,7 +56,6 @@ import { InfoBanner } from "@/components/shared/card/info-banner";
 import { SectionCard } from "@/components/shared/card/section-card";
 import { StatCard } from "@/components/shared/card/stat-card";
 import { TableCard } from "@/components/shared/card/table-card";
-import { formatMonthLabel } from "@/lib/calendar";
 import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import type { PersonalCalendarMonthData } from "@/app/(dashboard)/member/calendar-actions";
@@ -1010,49 +1008,45 @@ export function AdminDashboardClient({
             description={`Attendance list for studio staff ${data.studio?.name ?? ""} today.`}
             icon={Users}
           >
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Attendance Location</TableHead>
-                    <TableHead>Mode</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Check-in</TableHead>
-                    <TableHead>Check-out</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.recentAttendance.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="h-24 text-center text-sm text-zinc-500">
-                        No staff attendance data for today.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    data.recentAttendance.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell className="font-medium">
-                          <div>{item.user.name}</div>
-                          <div className="text-xs font-normal text-zinc-500">{item.user.email}</div>
-                        </TableCell>
-                        <TableCell>{item.locationStudio?.name ?? "No location required"}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-300">
-                            {item.workMode}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className={statusColor[item.status]}>
-                            {statusLabel[item.status] ?? item.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{formatTime(item.checkInAt)}</TableCell>
-                        <TableCell>{formatTime(item.checkOutAt)}</TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+              <DataTable
+                data={data.recentAttendance}
+                rowKey={(item) => item.id}
+                emptyTitle="No staff attendance data for today."
+                columns={[
+                  {
+                    header: "Name",
+                    className: "font-medium",
+                    cell: (item) => (
+                      <>
+                        <div>{item.user.name}</div>
+                        <div className="text-xs font-normal text-zinc-500">{item.user.email}</div>
+                      </>
+                    ),
+                  },
+                  {
+                    header: "Attendance Location",
+                    cell: (item) => item.locationStudio?.name ?? "No location required",
+                  },
+                  {
+                    header: "Mode",
+                    cell: (item) => (
+                      <Badge variant="outline" className="dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-300">
+                        {item.workMode}
+                      </Badge>
+                    ),
+                  },
+                  {
+                    header: "Status",
+                    cell: (item) => (
+                      <Badge variant="secondary" className={statusColor[item.status]}>
+                        {statusLabel[item.status] ?? item.status}
+                      </Badge>
+                    ),
+                  },
+                  { header: "Check-in", cell: (item) => formatTime(item.checkInAt) },
+                  { header: "Check-out", cell: (item) => formatTime(item.checkOutAt) },
+                ] satisfies DataTableColumn<(typeof data.recentAttendance)[number]>[]}
+              />
           </TableCard>
         </div>
       )}
