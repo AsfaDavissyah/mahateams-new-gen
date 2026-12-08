@@ -53,6 +53,9 @@ import { quickReviewRequestAction } from "./requests/actions";
 import { quickReviewCorrectionAction } from "./corrections/actions";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
+import { SectionCard } from "@/components/shared/card/section-card";
+import { StatCard } from "@/components/shared/card/stat-card";
+import { TableCard } from "@/components/shared/card/table-card";
 import { formatMonthLabel } from "@/lib/calendar";
 import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
@@ -536,24 +539,17 @@ export function AdminDashboardClient({
 
           <section className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-8 my-6 animate-in fade-in-50 duration-200">
             {personalMetrics.map((metric) => {
-              const Icon = metric.icon;
               return (
                 <HoverCard key={metric.label}>
                   <HoverCardTrigger
                     render={
-                      <Card className="shadow-none h-full flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
-                        <CardHeader className="pb-2">
-                          <CardDescription className="flex items-center gap-2">
-                            <Icon className={cn("size-4", metric.color)} />
-                            {metric.label}
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                          <p className={cn("text-3xl font-semibold", metric.color)}>
-                            {metric.value.toLocaleString("id-ID")}
-                          </p>
-                        </CardContent>
-                      </Card>
+                      <StatCard
+                        className="h-full cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
+                        label={metric.label}
+                        value={metric.value.toLocaleString("id-ID")}
+                        icon={metric.icon}
+                        color={metric.color}
+                      />
                     }
                   />
                   <HoverCardContent side="top" align="center" className="w-auto px-3 py-1.5 text-xs">
@@ -798,7 +794,6 @@ export function AdminDashboardClient({
           {/* Studio Metrics */}
           <section className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 my-6 animate-in fade-in-50 duration-200">
             {studioMetrics.map((metric) => {
-              const Icon = metric.icon;
               const monthKey = `${data.selectedMonth.year}-${String(data.selectedMonth.monthIndex + 1).padStart(2, "0")}`;
               const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&month=${monthKey}&studio=${currentUser.defaultStudioId || "all"}`;
 
@@ -807,19 +802,13 @@ export function AdminDashboardClient({
                   <HoverCardTrigger
                     render={
                       <Link href={targetUrl} className="block h-full">
-                        <Card className="shadow-none h-full flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-800">
-                          <CardHeader className="pb-2">
-                            <CardDescription className="flex items-center gap-2">
-                              <Icon className={cn("size-4", metric.color)} />
-                              {metric.label}
-                            </CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <p className={cn("text-3xl font-semibold", metric.color)}>
-                              {metric.value.toLocaleString("id-ID")}
-                            </p>
-                          </CardContent>
-                        </Card>
+                        <StatCard
+                          className="h-full cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-800"
+                          label={metric.label}
+                          value={metric.value.toLocaleString("id-ID")}
+                          icon={metric.icon}
+                          color={metric.color}
+                        />
                       </Link>
                     }
                   />
@@ -839,17 +828,12 @@ export function AdminDashboardClient({
           {/* Category 4: Quick Approvals (Pending Request & Corrections) */}
           {((data.pendingRequestList && data.pendingRequestList.length > 0) ||
             (data.pendingCorrectionList && data.pendingCorrectionList.length > 0)) ? (
-            <Card className="shadow-none">
-              <CardHeader className="pb-3 border-b border-zinc-100 dark:border-zinc-800">
-                <CardTitle className="text-base text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-                  <ShieldCheck className="size-5 text-blue-700 dark:text-blue-400" />
-                  Quick Approvals
-                </CardTitle>
-                <CardDescription className="text-xs text-zinc-500">
-                  Quickly review member requests and attendance corrections for your studio.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-4 space-y-4">
+            <SectionCard
+              title="Quick Approvals"
+              description="Quickly review member requests and attendance corrections for your studio."
+              icon={ShieldCheck}
+            >
+              <div className="space-y-4">
                 {/* 1. Requests (Sakit, Cuti, Izin) */}
                 {data.pendingRequestList && data.pendingRequestList.length > 0 && (
                   <div className="space-y-2.5">
@@ -942,8 +926,8 @@ export function AdminDashboardClient({
                     </div>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </SectionCard>
           ) : (
             <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex flex-col items-center justify-center text-center">
               <div className="rounded-full bg-emerald-50 dark:bg-emerald-950/20 p-2.5 text-emerald-600 mb-3">
@@ -957,17 +941,12 @@ export function AdminDashboardClient({
           {/* Picket Duty Info & Broadcast Announcement */}
           <div className="grid gap-6 md:grid-cols-3">
             {/* Picket Duty Info */}
-            <Card className="md:col-span-2 shadow-none">
-              <CardHeader className="pb-3 border-b border-zinc-100 dark:border-zinc-800">
-                <CardTitle className="text-sm font-bold flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-                  <Brush className="size-4 text-blue-700 dark:text-blue-400" />
-                  Today&apos;s Picket Duty
-                </CardTitle>
-                <CardDescription className="text-zinc-500 dark:text-zinc-400">
-                  Daily studio clean-up and order responsibility.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-4">
+            <SectionCard
+              className="md:col-span-2"
+              title="Today's Picket Duty"
+              description="Daily studio clean-up and order responsibility."
+              icon={Brush}
+            >
                 {data.picketToday.length === 0 ? (
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     There are no picket duty officers assigned for today.
@@ -993,8 +972,7 @@ export function AdminDashboardClient({
                     ))}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+            </SectionCard>
 
             {/* Broadcast Announcement Card */}
             <Card className="shadow-none flex flex-col justify-between">
@@ -1034,17 +1012,11 @@ export function AdminDashboardClient({
           </div>
 
           {/* Recent Attendance (Tabel Presensi Tim) */}
-          <Card className="shadow-none">
-            <CardHeader>
-              <CardTitle className="text-base text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-                <Users className="size-5 text-blue-700 dark:text-blue-400" />
-                Today&apos;s Team Attendance
-              </CardTitle>
-              <CardDescription className="text-zinc-500 dark:text-zinc-400">
-                Attendance list for studio staff {data.studio?.name ?? ""} today.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
+          <TableCard
+            title="Today's Team Attendance"
+            description={`Attendance list for studio staff ${data.studio?.name ?? ""} today.`}
+            icon={Users}
+          >
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -1088,8 +1060,7 @@ export function AdminDashboardClient({
                   )}
                 </TableBody>
               </Table>
-            </CardContent>
-          </Card>
+          </TableCard>
         </div>
       )}
     </div>
