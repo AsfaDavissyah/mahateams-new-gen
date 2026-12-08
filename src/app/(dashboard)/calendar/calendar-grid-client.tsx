@@ -9,7 +9,7 @@ import {
   Trash2,
   RefreshCw,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/card/section-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -231,17 +231,11 @@ export function CalendarGridClient({
 
   return (
     <>
-      <Card className="shadow-none w-full">
-        <CardHeader className="flex-row items-center justify-between gap-2 pb-3">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <CalendarDays className="size-5 text-blue-700 dark:text-blue-400" />
-              {monthLabel}
-            </CardTitle>
-            <CardDescription className="mt-0.5">
-              {totalEventsCount} events this month
-            </CardDescription>
-          </div>
+      <SectionCard
+        title={monthLabel}
+        description={`${totalEventsCount} events this month`}
+        icon={CalendarDays}
+        action={
           <div className="flex items-center gap-2">
             {isSuperAdmin && (
               <Button
@@ -323,8 +317,8 @@ export function CalendarGridClient({
               </a>
             </div>
           </div>
-        </CardHeader>
-        <CardContent>
+        }
+      >
           {/* Day labels */}
           <div className="grid grid-cols-7 mb-1">
             {dayLabels.map((d) => (
@@ -415,8 +409,7 @@ export function CalendarGridClient({
               </span>
             ))}
           </div>
-        </CardContent>
-      </Card>
+      </SectionCard>
 
       {/* dialog for Swap Holiday */}
       {isSuperAdmin && (
