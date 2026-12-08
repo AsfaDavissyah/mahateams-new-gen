@@ -17,14 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FormDialog } from "@/components/shared/form/form-dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { cn } from "@/lib/utils";
@@ -444,13 +437,23 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
       </TableCard>
 
       {/* Add Placement Dialog */}
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Add Member Placement</DialogTitle>
-            <DialogDescription>Assign a member to another branch studio for a specific period.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleAddSubmit} className="space-y-4">
+      <FormDialog
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        title="Add Member Placement"
+        description="Assign a member to another branch studio for a specific period."
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setAddOpen(false)} disabled={isPending}>
+              Cancel
+            </Button>
+            <Button type="submit" form="add-placement-form" disabled={isPending}>
+              {isPending ? "Saving..." : "Save Placement"}
+            </Button>
+          </>
+        }
+      >
+          <form id="add-placement-form" onSubmit={handleAddSubmit} className="space-y-4">
             <div className="grid gap-1.5">
               <Label htmlFor="filter-home-studio" className="text-xs font-medium text-zinc-500">Filter by Member's Home Studio</Label>
               <select
@@ -545,27 +548,27 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
                 {addError}
               </p>
             )}
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setAddOpen(false)} disabled={isPending}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save Placement"}
-              </Button>
-            </DialogFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
 
       {/* Edit Placement Dialog */}
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Edit Active Placement</DialogTitle>
-            <DialogDescription>Update target studio, dates, or placement reason for {editUserName}.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleEditSubmit} className="space-y-4">
+      <FormDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        title="Edit Active Placement"
+        description={`Update target studio, dates, or placement reason for ${editUserName}.`}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={isPending}>
+              Cancel
+            </Button>
+            <Button type="submit" form="edit-placement-form" disabled={isPending}>
+              {isPending ? "Updating..." : "Update Placement"}
+            </Button>
+          </>
+        }
+      >
+          <form id="edit-placement-form" onSubmit={handleEditSubmit} className="space-y-4">
             <div className="grid gap-1.5">
               <Label>Member</Label>
               <Input value={editUserName} disabled className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500" />
@@ -629,18 +632,8 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
                 {editError}
               </p>
             )}
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={isPending}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? "Updating..." : "Update Placement"}
-              </Button>
-            </DialogFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
     </div>
   );
 }
