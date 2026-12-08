@@ -2,10 +2,10 @@
 
 // Action jurnal WFO (F4 §4 split dari actions.ts).
 
-import { revalidatePath } from "next/cache";
-import { getDashboardPath, requireAnyRole } from "@/lib/auth";
+import { requireAnyRole } from "@/lib/auth";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { prisma } from "@/lib/prisma";
+import { revalidateDashboard } from "@/lib/revalidate";
 
 export async function saveWfoJournalAction(formData: FormData) {
   const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
@@ -38,5 +38,5 @@ export async function saveWfoJournalAction(formData: FormData) {
     },
   });
 
-  revalidatePath(getDashboardPath(currentUser.role));
+  revalidateDashboard(currentUser.role);
 }

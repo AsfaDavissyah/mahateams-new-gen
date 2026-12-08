@@ -2,10 +2,10 @@
 
 // Action QR credential personal (F4 §4 split dari actions.ts).
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDashboardPath, hashPassword, requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { revalidateDashboard } from "@/lib/revalidate";
 import { createQrUid } from "./_shared";
 
 export async function createPersonalQrCredentialAction() {
@@ -38,6 +38,6 @@ export async function createPersonalQrCredentialAction() {
     },
   });
 
-  revalidatePath(dashboardPath);
+  revalidateDashboard(currentUser.role);
   redirect(`${dashboardPath}?success=qr-created`);
 }

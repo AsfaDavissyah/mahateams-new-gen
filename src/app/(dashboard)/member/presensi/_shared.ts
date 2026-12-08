@@ -1,10 +1,8 @@
 // Helper bersama untuk action presensi (check-in/out WFO & WFH, QR).
 // Dipakai lintas file split — tidak dieksekusi langsung dari client.
 
-import { revalidatePath } from "next/cache";
-import { type AppRole, getDashboardPath } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { revalidateAttendanceRiwayat } from "@/lib/revalidate";
+export { revalidatePersonalAttendance } from "@/lib/revalidate";
 
 export function createQrUid() {
   return `MHT-${globalThis.crypto.randomUUID().slice(0, 8).toUpperCase()}`;
@@ -37,12 +35,6 @@ export function isUniqueConstraintError(error: unknown) {
     "code" in error &&
     error.code === "P2002"
   );
-}
-
-export function revalidatePersonalAttendance(role: AppRole) {
-  revalidatePath(getDashboardPath(role));
-  revalidatePath("/member/presensi");
-  revalidateAttendanceRiwayat();
 }
 
 /** Studio aktif user: placement ACTIVE terakhir, fallback ke default studio. */
