@@ -4,6 +4,7 @@ import {
   getDayOfWeek,
   getJakartaDateKey,
   getJakartaMinutes,
+  isBirthdayToday,
   timeToMinutes,
 } from "@/lib/attendance-time";
 
@@ -52,5 +53,19 @@ describe("getDayOfWeek", () => {
     expect(getDayOfWeek("2026-07-15")).toBe(3); // Wednesday
     expect(getDayOfWeek("2026-07-18")).toBe(6); // Saturday
     expect(getDayOfWeek("2026-07-19")).toBe(7); // Sunday
+  });
+});
+
+describe("isBirthdayToday", () => {
+  it("returns false for empty or invalid birth dates", () => {
+    expect(isBirthdayToday(null, new Date("2026-07-15T10:00:00.000Z"))).toBe(false);
+    expect(isBirthdayToday("invalid", new Date("2026-07-15T10:00:00.000Z"))).toBe(false);
+  });
+
+  it("matches UTC birth date month/day against Asia/Jakarta today", () => {
+    // 2026-07-15T17:00:00.000Z is July 16 in Jakarta (UTC+7).
+    const jakartaJuly16 = new Date("2026-07-15T17:00:00.000Z");
+    expect(isBirthdayToday(new Date("1998-07-16T00:00:00.000Z"), jakartaJuly16)).toBe(true);
+    expect(isBirthdayToday(new Date("1998-07-15T00:00:00.000Z"), jakartaJuly16)).toBe(false);
   });
 });
