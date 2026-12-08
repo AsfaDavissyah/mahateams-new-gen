@@ -18,7 +18,6 @@
     "app/(dashboard)/member/presensi/riwayat/page.tsx",
     "app/(dashboard)/member/requests/actions.ts",
     "app/(dashboard)/member/requests/page.tsx",
-    "app/(dashboard)/member/requests/request-form-client.tsx",
     "app/(dashboard)/member/schedules/page.tsx",
     "app/(dashboard)/payslip/[id]/page.tsx",
     "app/(dashboard)/piket/actions.ts",
