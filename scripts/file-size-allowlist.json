@@ -36,7 +36,6 @@
     "app/(dashboard)/piket/picket-board-client.tsx",
     "app/(dashboard)/roles/actions.ts",
     "app/(dashboard)/roles/page.tsx",
-    "app/(dashboard)/roles/roles-client.tsx",
     "app/(dashboard)/schedules/actions.ts",
     "app/(dashboard)/schedules/schedules-client.tsx",
     "app/(dashboard)/settings/actions.ts",
