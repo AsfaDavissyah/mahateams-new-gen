@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Smile, Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { FormCard } from "@/components/shared/card/form-card";
 import { SubmitButton } from "@/components/shared/form/submit-button";
 import { toast } from "sonner";
 import { MOODS, type MoodKey } from "@/lib/moods";
@@ -45,17 +44,12 @@ export function MoodClient({ initialMood, initialMoodNote, dashboardPath }: Prop
   }
 
   return (
-    <Card className="max-w-xl mx-auto border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-none">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-          <Smile className="size-6 text-blue-600 dark:text-blue-400" />
-          How Are You Feeling & Focusing Today?
-        </CardTitle>
-        <CardDescription className="text-zinc-500 dark:text-zinc-400">
-          Your attendance has been recorded. Select your mood and write a brief status message for your studio teammates.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="max-w-xl mx-auto">
+      <FormCard
+        title="How Are You Feeling & Focusing Today?"
+        description="Your attendance has been recorded. Select your mood and write a brief status message for your studio teammates."
+        icon={Smile}
+      >
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-3">
             <Label className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
@@ -112,7 +106,7 @@ export function MoodClient({ initialMood, initialMoodNote, dashboardPath }: Prop
             </SubmitButton>
           </div>
         </form>
-      </CardContent>
-    </Card>
+      </FormCard>
+    </div>
   );
 }
