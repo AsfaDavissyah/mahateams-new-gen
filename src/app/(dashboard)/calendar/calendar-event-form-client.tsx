@@ -4,46 +4,17 @@ import { useState, useTransition } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/shared/form/form-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { FormField } from "@/components/shared/form/form-field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Textarea } from "@/components/ui/textarea";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import {
   createCalendarEventAction,
-  updateCalendarEventAction,
   deleteCalendarEventAction,
+  updateCalendarEventAction,
 } from "./actions";
-
-type CalendarEventType =
-  | "NATIONAL_HOLIDAY"
-  | "COMPANY_LEAVE"
-  | "REGULAR_OFF_DAY"
-  | "REPLACEMENT_WORKDAY"
-  | "STUDIO_EVENT";
-
-type Studio = { id: string; name: string };
-
-type ExistingEvent = {
-  id: string;
-  type: CalendarEventType;
-  title: string;
-  startDate: string;
-  endDate: string;
-  studioId: string | null;
-  isReplacementRequired: boolean;
-  replacementDate: string | null;
-  isFinalHoliday: boolean;
-  note: string | null;
-};
+import type { ExistingEvent, Studio } from "./_components/calendar-types";
+import {
+  CalendarEventFields,
+  type CalendarEventFormState,
+} from "./_components/calendar-event-fields";
 
 type Props = {
   studios: Studio[];
@@ -52,64 +23,52 @@ type Props = {
   mode?: "add" | "edit";
 };
 
-const EVENT_TYPES = [
-  { value: "NATIONAL_HOLIDAY", label: "🔴 National Holiday" },
-  { value: "COMPANY_LEAVE", label: "🟠 Company Joint Leave" },
-  { value: "REGULAR_OFF_DAY", label: "⚫ Regular Off Day" },
-  { value: "REPLACEMENT_WORKDAY", label: "🟢 Replacement Workday" },
-  { value: "STUDIO_EVENT", label: "🔵 Studio Event" },
-];
+function createInitialState(monthKey: string, existingEvent?: ExistingEvent): CalendarEventFormState {
+  return {
+    type: existingEvent?.type ?? "NATIONAL_HOLIDAY",
+    title: existingEvent?.title ?? "",
+    startDate: existingEvent?.startDate ?? monthKey + "-01",
+    endDate: existingEvent?.endDate ?? monthKey + "-01",
+    studioId: existingEvent?.studioId ?? "",
+    isReplacementRequired: existingEvent?.isReplacementRequired ?? false,
+    replacementDate: existingEvent?.replacementDate ?? "",
+    isFinalHoliday: existingEvent?.isFinalHoliday ?? false,
+    note: existingEvent?.note ?? "",
+  };
+}
 
 export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode = "add" }: Props) {
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState(false);
-
-  // Form state
-  const [type, setType] = useState(existingEvent?.type ?? "NATIONAL_HOLIDAY");
-  const [title, setTitle] = useState(existingEvent?.title ?? "");
-  const [startDate, setStartDate] = useState(existingEvent?.startDate ?? monthKey + "-01");
-  const [endDate, setEndDate] = useState(existingEvent?.endDate ?? monthKey + "-01");
-  const [studioId, setStudioId] = useState(existingEvent?.studioId ?? "");
-  const [isReplacementRequired, setIsReplacementRequired] = useState(
-    existingEvent?.isReplacementRequired ?? false
+  const [form, setForm] = useState<CalendarEventFormState>(() =>
+    createInitialState(monthKey, existingEvent),
   );
-  const [replacementDate, setReplacementDate] = useState(existingEvent?.replacementDate ?? "");
-  const [isFinalHoliday, setIsFinalHoliday] = useState(existingEvent?.isFinalHoliday ?? false);
-  const [note, setNote] = useState(existingEvent?.note ?? "");
 
   function resetForm() {
     if (mode === "add") {
-      setType("NATIONAL_HOLIDAY");
-      setTitle("");
-      setStartDate(monthKey + "-01");
-      setEndDate(monthKey + "-01");
-      setStudioId("");
-      setIsReplacementRequired(false);
-      setReplacementDate("");
-      setIsFinalHoliday(false);
-      setNote("");
+      setForm(createInitialState(monthKey));
     }
     setError("");
     setDeleteConfirm(false);
   }
 
   function handleSubmit() {
-    if (!title.trim()) { setError("Judul event wajib diisi."); return; }
-    if (!startDate || !endDate) { setError("Tanggal mulai dan selesai wajib diisi."); return; }
-    if (startDate > endDate) { setError("Tanggal mulai tidak boleh setelah tanggal selesai."); return; }
+    if (!form.title.trim()) return void setError("Judul event wajib diisi.");
+    if (!form.startDate || !form.endDate) return void setError("Tanggal mulai dan selesai wajib diisi.");
+    if (form.startDate > form.endDate) return void setError("Tanggal mulai tidak boleh setelah tanggal selesai.");
 
     const input = {
-      type,
-      title,
-      startDate,
-      endDate,
-      studioId: type === "NATIONAL_HOLIDAY" ? null : (studioId || null),
-      isReplacementRequired,
-      replacementDate: isReplacementRequired ? replacementDate : null,
-      isFinalHoliday,
-      note: note || null,
+      type: form.type,
+      title: form.title,
+      startDate: form.startDate,
+      endDate: form.endDate,
+      studioId: form.type === "NATIONAL_HOLIDAY" ? null : form.studioId || null,
+      isReplacementRequired: form.isReplacementRequired,
+      replacementDate: form.isReplacementRequired ? form.replacementDate : null,
+      isFinalHoliday: form.isFinalHoliday,
+      note: form.note || null,
     };
 
     startTransition(async () => {
@@ -121,8 +80,8 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
         }
         setOpen(false);
         resetForm();
-      } catch (error: unknown) {
-        setError(error instanceof Error ? error.message : "Terjadi kesalahan.");
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
       }
     });
   }
@@ -133,8 +92,8 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
       try {
         await deleteCalendarEventAction(existingEvent.id);
         setOpen(false);
-      } catch (error: unknown) {
-        setError(error instanceof Error ? error.message : "Gagal menghapus event.");
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Gagal menghapus event.");
       }
     });
   }
@@ -158,7 +117,10 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
 
       <FormDialog
         open={open}
-        onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}
+        onOpenChange={(v) => {
+          setOpen(v);
+          if (!v) resetForm();
+        }}
         title={mode === "edit" ? "Edit Calendar Event" : "Add Calendar Event"}
         description={
           mode === "edit"
@@ -167,32 +129,29 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
         }
         footer={
           <div className="flex w-full flex-wrap items-center justify-end gap-2">
-            {mode === "edit" && (
-              <>
-                {!deleteConfirm ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-red-650 hover:text-red-700 hover:bg-red-50 mr-auto"
-                    onClick={() => setDeleteConfirm(true)}
-                    disabled={isPending}
-                  >
-                    <Trash2 className="size-3.5" />
-                    Delete
+            {mode === "edit" &&
+              (!deleteConfirm ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-red-650 hover:text-red-700 hover:bg-red-50 mr-auto"
+                  onClick={() => setDeleteConfirm(true)}
+                  disabled={isPending}
+                >
+                  <Trash2 className="size-3.5" />
+                  Delete
+                </Button>
+              ) : (
+                <div className="flex items-center gap-2 mr-auto">
+                  <span className="text-xs text-red-650 font-medium">Are you sure?</span>
+                  <Button variant="destructive" size="sm" onClick={handleDelete} disabled={isPending}>
+                    {isPending ? <LoadingSpinner size={14} /> : "Delete"}
                   </Button>
-                ) : (
-                  <div className="flex items-center gap-2 mr-auto">
-                    <span className="text-xs text-red-650 font-medium">Are you sure?</span>
-                    <Button variant="destructive" size="sm" onClick={handleDelete} disabled={isPending}>
-                      {isPending ? <LoadingSpinner size={14} /> : "Delete"}
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={() => setDeleteConfirm(false)}>
-                      Cancel
-                    </Button>
-                  </div>
-                )}
-              </>
-            )}
+                  <Button variant="ghost" size="sm" onClick={() => setDeleteConfirm(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              ))}
             <Button variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
               Cancel
             </Button>
@@ -202,127 +161,12 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
           </div>
         }
       >
-
-        <div className="grid gap-4 py-2">
-          {/* Type */}
-          <FormField label="Event Type">
-            <Select value={type} onValueChange={(val) => setType((val ?? "NATIONAL_HOLIDAY") as CalendarEventType)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {EVENT_TYPES.map((t) => (
-                  <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FormField>
-
-          {/* Title */}
-          <FormField label="Title" htmlFor="ev-title">
-            <Input
-              id="ev-title"
-              placeholder="Example: Eid al-Fitr Holiday"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </FormField>
-
-          {/* Dates */}
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="Start Date" htmlFor="ev-start">
-              <Input
-                id="ev-start"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
-            </FormField>
-            <FormField label="End Date" htmlFor="ev-end">
-              <Input
-                id="ev-end"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-              />
-            </FormField>
-          </div>
-
-          {/* Studio (hidden for national holiday) */}
-          {type !== "NATIONAL_HOLIDAY" && (
-            <FormField label="Studio">
-              <Select value={studioId || "__global__"} onValueChange={(v) => setStudioId(v === "__global__" || !v ? "" : v)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select studio or leave global">
-                    {(val) => val === "__global__" || !val ? "🌐 All Studios (Global)" : (studios.find((s) => s.id === val)?.name || val)}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__global__">🌐 All Studios (Global)</SelectItem>
-                  {studios.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </FormField>
-          )}
-
-          {/* Replacement */}
-          {(type === "COMPANY_LEAVE" || type === "REGULAR_OFF_DAY") && (
-            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 p-3 grid gap-3">
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="ev-replacement"
-                  checked={isReplacementRequired}
-                  onCheckedChange={(v) => {
-                    setIsReplacementRequired(!!v);
-                    if (v) setIsFinalHoliday(false);
-                  }}
-                />
-                <Label htmlFor="ev-replacement" className="cursor-pointer">Requires replacement workday</Label>
-              </div>
-              {isReplacementRequired && (
-                <FormField label="Replacement Date" htmlFor="ev-repdate">
-                  <Input
-                    id="ev-repdate"
-                    type="date"
-                    value={replacementDate}
-                    onChange={(e) => setReplacementDate(e.target.value)}
-                  />
-                </FormField>
-              )}
-            </div>
-          )}
-
-          {/* Final holiday */}
-          {type !== "REPLACEMENT_WORKDAY" && type !== "STUDIO_EVENT" && (
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="ev-final"
-                checked={isFinalHoliday}
-                onCheckedChange={(v) => {
-                  setIsFinalHoliday(!!v);
-                  if (v) setIsReplacementRequired(false);
-                }}
-              />
-              <Label htmlFor="ev-final" className="cursor-pointer">Final holiday (no replacement required)</Label>
-            </div>
-          )}
-
-          {/* Note */}
-          <FormField label="Notes (optional)" htmlFor="ev-note">
-            <Textarea
-              id="ev-note"
-              placeholder="Additional details..."
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              className="resize-none"
-              rows={2}
-            />
-          </FormField>
-
-          {error && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</p>}
-        </div>
+        <CalendarEventFields
+          form={form}
+          studios={studios}
+          error={error}
+          onPatch={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+        />
       </FormDialog>
     </>
   );
