@@ -15,10 +15,10 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-      <Icon className="size-8 text-zinc-300 dark:text-zinc-600" />
-      <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">{title}</p>
+      <Icon className="size-8 text-muted-foreground/50" />
+      <p className="text-sm font-medium text-foreground/80">{title}</p>
       {description && (
-        <p className="max-w-sm text-xs text-zinc-400 dark:text-zinc-500">
+        <p className="max-w-sm text-xs text-muted-foreground">
           {description}
         </p>
       )}

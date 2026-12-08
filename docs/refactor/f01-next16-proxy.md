@@ -26,6 +26,8 @@ Docs Next 16: *"Starting with Next.js 16, Middleware is now called Proxy to bett
 export const PROTECTED_PREFIXES = [
   "/member", "/admin", "/super-admin",
   "/roles", "/schedules", "/laporan-presensi",
+  "/settings", "/calendar", "/piket",
+  "/notifications", "/checkout", "/payslip",
 ];
 
 export function isProtectedPath(pathname: string): boolean;

@@ -31,7 +31,7 @@ Jadi F5 sekarang:
 
 Komponen shared **tidak boleh tahu domain**. `AttendanceStatusBadge` menerima `status` string; label & warna datang dari `lib/labels.ts`. Jadi kalau label berubah, satu file yang disentuh.
 
-Yang diabstraksi hanya **komposisi** (`shadow-none` + `p-0` + header layout), **bukan** mengganti primitif shadcn.
+Yang diabstraksi hanya **komposisi** (`shadow-none` + `p-0` + header layout), **bukan** mengganti primitif shadcn. Komponen `components/shared/` dan file yang disentuh F6–F7 wajib patuh aturan `shadcn` (`base-nova` `render` prop, token semantik `text-muted-foreground`/`text-destructive`, `data-icon` di `Button`, `flex gap-*`, `next/link` di `StatCard`), tanpa restyling visual halaman lain.
 
 ---
 

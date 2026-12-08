@@ -12,7 +12,8 @@ import {
 
 export const dynamic = "force-dynamic";
 import { getHelpRules } from "@/lib/default-help-rules";
-import { fetchPersonalWorkCalendarMonthAction } from "@/app/(dashboard)/member/calendar-actions";
+import { getPersonalWorkCalendarMonthData } from "@/data/calendar";
+import { isBirthdayToday } from "@/lib/attendance-time";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 
 
@@ -31,13 +32,13 @@ export default async function AdminDashboardPage({
   const [data, helpRules, initialCalendarData] = await Promise.all([
     getAdminDashboardData(currentUser.id, currentUser.defaultStudioId, params.month),
     getHelpRules(currentUser.defaultStudioId),
-    fetchPersonalWorkCalendarMonthAction({ monthKey: month.monthKey }),
+    getPersonalWorkCalendarMonthData(
+      currentUser.id,
+      currentUser.defaultStudioId,
+      month.monthKey
+    ),
   ]);
-  const currentDate = new Date();
-  const birthDate = currentUser.birthDate ? new Date(currentUser.birthDate) : null;
-  const isBirthday = birthDate &&
-    birthDate.getUTCDate() === currentDate.getDate() &&
-    birthDate.getUTCMonth() === currentDate.getMonth();
+  const isBirthday = isBirthdayToday(currentUser.birthDate);
 
   const { leadingBlankDays, days } = getCalendarDays(
     data.selectedMonth.year,

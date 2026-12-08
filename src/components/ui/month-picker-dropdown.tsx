@@ -66,17 +66,19 @@ export function MonthPickerDropdown({
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          type="button"
-          variant="outline"
-          disabled={disabled}
-          className="font-normal"
-        >
-          <CalendarIcon className="size-4 text-muted-foreground" />
-          {formatMonthLabel(value)}
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            id={id}
+            type="button"
+            variant="outline"
+            disabled={disabled}
+            className="font-normal"
+          />
+        }
+      >
+        <CalendarIcon className="size-4 text-muted-foreground" />
+        {formatMonthLabel(value)}
       </PopoverTrigger>
       <PopoverContent className="w-auto p-3" align="start">
         <div className="mb-2 flex items-center justify-between">

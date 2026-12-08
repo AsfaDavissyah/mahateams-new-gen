@@ -451,22 +451,25 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
                         }
                       }}
                     >
-                      <PopoverTrigger asChild>
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          className={cn(
-                            "flex h-9 w-full items-center justify-between rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-1 text-xs shadow-xs transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 dark:focus-visible:ring-zinc-300 cursor-pointer select-none",
-                            !newEndDate && "text-zinc-500 dark:text-zinc-400"
-                          )}
-                        >
-                          <span className="truncate font-medium text-zinc-900 dark:text-zinc-100">
-                            {newEndDate && isValid(parseISO(newEndDate))
-                              ? format(parseISO(newEndDate), "PPP")
-                              : "Pick a new end date"}
-                          </span>
-                          <CalendarIcon className="size-4 text-zinc-500 dark:text-zinc-400 shrink-0 ml-2" />
-                        </div>
+                      <PopoverTrigger
+                        nativeButton={false}
+                        render={
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            className={cn(
+                              "flex h-9 w-full items-center justify-between rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-1 text-xs shadow-xs transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 dark:focus-visible:ring-zinc-300 cursor-pointer select-none",
+                              !newEndDate && "text-zinc-500 dark:text-zinc-400"
+                            )}
+                          />
+                        }
+                      >
+                        <span className="truncate font-medium text-zinc-900 dark:text-zinc-100">
+                          {newEndDate && isValid(parseISO(newEndDate))
+                            ? format(parseISO(newEndDate), "PPP")
+                            : "Pick a new end date"}
+                        </span>
+                        <CalendarIcon className="size-4 text-zinc-500 dark:text-zinc-400 shrink-0 ml-2" />
                       </PopoverTrigger>
                       <PopoverContent align="start" className="w-auto p-0 z-50">
                         <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-1 shadow-md">

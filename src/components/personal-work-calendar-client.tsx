@@ -221,14 +221,16 @@ export function PersonalWorkCalendarClient({
 
           {/* Month Popover Grid */}
           <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="h-8 px-3 text-xs font-bold min-w-[130px] justify-between cursor-pointer text-zinc-850 dark:text-zinc-200"
-              >
-                <CalendarIcon className="size-3.5 text-zinc-500 mr-1.5" />
-                <span>{currentData.monthLabel}</span>
-              </Button>
+            <PopoverTrigger
+              render={
+                <Button
+                  variant="outline"
+                  className="h-8 px-3 text-xs font-bold min-w-[130px] justify-between cursor-pointer text-zinc-850 dark:text-zinc-200"
+                />
+              }
+            >
+              <CalendarIcon className="size-3.5 text-zinc-500 mr-1.5" />
+              <span>{currentData.monthLabel}</span>
             </PopoverTrigger>
             <PopoverContent align="center" className="w-64 p-3 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-lg rounded-xl">
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-100 dark:border-zinc-800">

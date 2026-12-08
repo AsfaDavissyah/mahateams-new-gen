@@ -38,10 +38,10 @@ import { ActiveAnnouncementsClient } from "@/components/active-announcements-cli
 import { ConfettiTrigger } from "@/components/confetti-trigger";
 import { DailySignalsBanner } from "@/components/daily-signals-banner";
 import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
-import { fetchPersonalWorkCalendarMonthAction } from "@/app/(dashboard)/member/calendar-actions";
+import { getPersonalWorkCalendarMonthData } from "@/data/calendar";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 
-import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
+import { getJakartaDateKey, dateOnlyFromKey, isBirthdayToday } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { requireUser } from "@/lib/auth";
 import { getMemberDashboardData, parseMonthKey } from "@/data/member-dashboard";
@@ -77,13 +77,13 @@ export default async function MemberDashboardPage({
   const [data, helpRules, initialCalendarData] = await Promise.all([
     getMemberDashboardData(currentUser.id, params.month),
     getHelpRules(currentUser.defaultStudioId),
-    fetchPersonalWorkCalendarMonthAction({ monthKey: month.monthKey }),
+    getPersonalWorkCalendarMonthData(
+      currentUser.id,
+      currentUser.defaultStudioId,
+      month.monthKey
+    ),
   ]);
-  const currentDate = new Date();
-  const birthDate = currentUser.birthDate ? new Date(currentUser.birthDate) : null;
-  const isBirthday = birthDate &&
-    birthDate.getUTCDate() === currentDate.getDate() &&
-    birthDate.getUTCMonth() === currentDate.getMonth();
+  const isBirthday = isBirthdayToday(currentUser.birthDate);
   const isWfhMode = data.todayRecord
     ? data.todayRecord.workMode === "WFH"
     : data.todaySchedule?.workMode === "WFH";

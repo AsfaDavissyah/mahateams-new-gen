@@ -462,19 +462,21 @@ export function SchedulesClient({
 
           {/* Member Search Combobox */}
           <Popover open={userComboboxOpen} onOpenChange={setUserComboboxOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className="flex items-center justify-between gap-2 h-9 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-bold text-zinc-900 dark:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors shadow-2xs cursor-pointer min-w-[200px]"
-              >
-                <div className="flex items-center gap-2 truncate">
-                  <div className="size-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold flex items-center justify-center text-[10px] shrink-0">
-                    {currentData.selectedUser?.name.charAt(0).toUpperCase() ?? "U"}
-                  </div>
-                  <span className="truncate">{currentData.selectedUser?.name ?? "Select Member..."}</span>
+            <PopoverTrigger
+              render={
+                <button
+                  type="button"
+                  className="flex items-center justify-between gap-2 h-9 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-bold text-zinc-900 dark:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors shadow-2xs cursor-pointer min-w-[200px]"
+                />
+              }
+            >
+              <div className="flex items-center gap-2 truncate">
+                <div className="size-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold flex items-center justify-center text-[10px] shrink-0">
+                  {currentData.selectedUser?.name.charAt(0).toUpperCase() ?? "U"}
                 </div>
-                <ChevronsUpDown className="size-3.5 text-zinc-400 shrink-0 ml-1" />
-              </button>
+                <span className="truncate">{currentData.selectedUser?.name ?? "Select Member..."}</span>
+              </div>
+              <ChevronsUpDown className="size-3.5 text-zinc-400 shrink-0 ml-1" />
             </PopoverTrigger>
             <PopoverContent align="start" sideOffset={6} className="w-72 p-2 z-50">
               <div className="space-y-2">
@@ -539,15 +541,17 @@ export function SchedulesClient({
 
             {/* Month Popover Grid */}
             <Popover open={monthPickerOpen} onOpenChange={setMonthPickerOpen}>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  className="flex items-center justify-center gap-1.5 px-3 py-1 text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 min-w-[140px] rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer"
-                >
-                  <CalendarIcon className="size-3.5 text-zinc-400" />
-                  <span>{currentData.monthLabel}</span>
-                  {isPending && <LoadingSpinner size={12} className="text-zinc-400 ml-0.5" />}
-                </button>
+              <PopoverTrigger
+                render={
+                  <button
+                    type="button"
+                    className="flex items-center justify-center gap-1.5 px-3 py-1 text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 min-w-[140px] rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer"
+                  />
+                }
+              >
+                <CalendarIcon className="size-3.5 text-zinc-400" />
+                <span>{currentData.monthLabel}</span>
+                {isPending && <LoadingSpinner size={12} className="text-zinc-400 ml-0.5" />}
               </PopoverTrigger>
               <PopoverContent align="center" sideOffset={6} className="w-64 p-3 z-50">
                 <div className="flex flex-col gap-3">
@@ -616,16 +620,18 @@ export function SchedulesClient({
           {/* Quick Batch Actions Toolbar (Super Admin only) */}
           {isSuperAdmin && (
             <Popover open={batchActionOpen} onOpenChange={setBatchActionOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={isPending || !currentData.selectedUser}
-                  className="h-9 px-3 text-xs font-bold gap-1.5 cursor-pointer border-zinc-200 dark:border-zinc-800 shadow-2xs hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  <Sparkles className="size-3.5 text-amber-500" />
-                  <span className="hidden sm:inline">Quick Fill</span>
-                </Button>
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isPending || !currentData.selectedUser}
+                    className="h-9 px-3 text-xs font-bold gap-1.5 cursor-pointer border-zinc-200 dark:border-zinc-800 shadow-2xs hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  />
+                }
+              >
+                <Sparkles className="size-3.5 text-amber-500" />
+                <span className="hidden sm:inline">Quick Fill</span>
               </PopoverTrigger>
               <PopoverContent align="end" sideOffset={6} className="w-56 p-2 z-50">
                 <div className="space-y-1">

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -114,7 +115,7 @@ export async function clearSession() {
   });
 }
 
-export async function getCurrentUser() {
+export const getCurrentUser = cache(async function getCurrentUser() {
   const cookieStore = await cookies();
   const session = readSessionToken(cookieStore.get(SESSION_COOKIE)?.value);
 
@@ -180,7 +181,7 @@ export async function getCurrentUser() {
   }
 
   return ensureAnnualLeaveForUser(user);
-}
+});
 
 export async function requireUser() {
   const user = await getCurrentUser();

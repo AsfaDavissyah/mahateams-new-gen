@@ -8,9 +8,5 @@ export default async function DashboardLayout({
 }) {
   const user = await requireUser();
 
-  return (
-    <DashboardShell user={user} badge="" title="" description="">
-      {children}
-    </DashboardShell>
-  );
+  return <DashboardShell user={user}>{children}</DashboardShell>;
 }
