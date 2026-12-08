@@ -1,5 +1,4 @@
 import React from "react";
-import { Badge } from "@/components/ui/badge";
 import { ROLE_LABEL } from "@/lib/roles";
 import { getUnreadNotifications } from "@/data/notifications";
 import { NotificationBellClient } from "@/app/(dashboard)/notifications/notification-bell-client";
@@ -30,15 +29,9 @@ type DashboardUser = {
 
 export async function DashboardShell({
   user,
-  badge,
-  title,
-  description,
   children,
 }: {
   user: DashboardUser;
-  badge: string;
-  title: string;
-  description: string;
   children: React.ReactNode;
 }) {
   // Fetch unread notifications for bell
@@ -54,7 +47,7 @@ export async function DashboardShell({
         <DashboardHeader>
           <div className="flex items-center gap-2">
             <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4 self-center bg-zinc-200 dark:bg-zinc-800" />
+            <Separator orientation="vertical" className="mr-2 h-4 self-center" />
 
             <DashboardBreadcrumbs />
           </div>
@@ -72,18 +65,6 @@ export async function DashboardShell({
         {/* Main Content Area */}
         <div className="flex-1 min-w-0 w-full max-w-full p-4 sm:p-6 lg:p-8">
           <div className="mx-auto w-full max-w-[1440px] min-w-0">
-            {/* Page Header */}
-            <div className="mb-6">
-              <Badge variant="outline" className="mb-2 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800">
-                {badge}
-              </Badge>
-              <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-              <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
-                {description}
-              </p>
-            </div>
-
-            {/* Child content page */}
             {children}
           </div>
         </div>

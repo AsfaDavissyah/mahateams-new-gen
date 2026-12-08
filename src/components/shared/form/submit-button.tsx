@@ -14,7 +14,7 @@ export function SubmitButton({
 } & React.ComponentProps<typeof Button>) {
   return (
     <Button type="submit" disabled={pending} {...props}>
-      {pending && <Loader2 className="size-4 animate-spin" />}
+      {pending && <Loader2 data-icon="inline-start" className="animate-spin" />}
       {children}
     </Button>
   );
