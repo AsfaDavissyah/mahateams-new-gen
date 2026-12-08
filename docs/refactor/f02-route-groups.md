@@ -25,7 +25,7 @@ Kondisi sekarang: 0 route group, 1 layout (root saja), tiap page bungkus shell s
 3. `(dashboard)/layout.tsx`:
    - `requireUser()` sekali
    - `<DashboardShell user={user}>`
-   - Hapus prop `currentPath`; breadcrumb ambil dari `usePathname()` di client component
+   - Hapus prop `currentPath`, `badge`, `title`, `description`; breadcrumb ambil dari `usePathname()` di client component dan tiap page merender `<PageHeader>` sendiri
 
 4. Sub-layout role:
 
