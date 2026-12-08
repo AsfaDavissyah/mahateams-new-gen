@@ -27,7 +27,6 @@
     "app/(dashboard)/roles/page.tsx",
     "app/(dashboard)/schedules/actions.ts",
     "app/(dashboard)/settings/actions.ts",
-    "app/(dashboard)/settings/help-dialogs-settings-client.tsx",
     "app/(dashboard)/super-admin/page.tsx",
     "app/(dashboard)/super-admin/payslips/actions.ts",
     "app/(dashboard)/super-admin/placements/actions.ts",
