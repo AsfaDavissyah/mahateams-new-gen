@@ -23,14 +23,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { TableCard } from "@/components/shared/card/table-card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FormDialog } from "@/components/shared/form/form-dialog";
 import {
   Table,
   TableBody,
@@ -335,17 +328,40 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
       </TableCard>
 
       {/* Smart Reactivate Intern Modal Dialog */}
-      <Dialog open={internModalOpen} onOpenChange={setInternModalOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base text-zinc-900 dark:text-zinc-50">
-              <GraduationCap className="size-5 text-indigo-600 dark:text-indigo-400" />
-              <span>Reactivate Intern Account</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-zinc-500 dark:text-zinc-400">
-              This intern account was previously inactivated because their internship period completed. Select how to reactivate this account to prevent automated deactivation tomorrow.
-            </DialogDescription>
-          </DialogHeader>
+      <FormDialog
+        open={internModalOpen}
+        onOpenChange={setInternModalOpen}
+        title="Reactivate Intern Account"
+        description="This intern account was previously inactivated because their internship period completed. Select how to reactivate this account to prevent automated deactivation tomorrow."
+        footer={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isPending}
+              onClick={() => {
+                setInternModalOpen(false);
+                setSelectedIntern(null);
+              }}
+              className="text-xs"
+            >
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              disabled={isPending}
+              onClick={handleConfirmInternRestore}
+              className={`text-xs font-semibold ${
+                reactivateMode === "PROMOTE"
+                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                  : "bg-indigo-600 hover:bg-indigo-700 text-white"
+              }`}
+            >
+              {isPending ? "Reactivating..." : reactivateMode === "PROMOTE" ? "Promote & Reactivate" : "Extend & Reactivate"}
+            </Button>
+          </>
+        }
+      >
 
           {selectedIntern && (
             <div className="space-y-4 py-2">
@@ -542,35 +558,7 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
               )}
             </div>
           )}
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isPending}
-              onClick={() => {
-                setInternModalOpen(false);
-                setSelectedIntern(null);
-              }}
-              className="text-xs"
-            >
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              disabled={isPending}
-              onClick={handleConfirmInternRestore}
-              className={`text-xs font-semibold ${
-                reactivateMode === "PROMOTE"
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  : "bg-indigo-600 hover:bg-indigo-700 text-white"
-              }`}
-            >
-              {isPending ? "Reactivating..." : reactivateMode === "PROMOTE" ? "Promote & Reactivate" : "Extend & Reactivate"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
     </div>
   );
 }
