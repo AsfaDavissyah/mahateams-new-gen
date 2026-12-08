@@ -4,7 +4,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -247,10 +247,15 @@ export default async function MemberCorrectionsPage({
                         {corr.status === "PENDING" ? (
                           <form action={cancelCorrectionAction} method="POST">
                             <input type="hidden" name="correctionId" value={corr.id} />
-                            <Button type="submit" size="sm" variant="ghost" className="text-red-650 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-8 px-2">
-                              <Trash2 className="size-4 mr-1" />
+                            <SubmitButton
+                              size="sm"
+                              variant="ghost"
+                              icon={<Trash2 className="size-4" />}
+                              loadingText="Cancelling..."
+                              className="text-red-650 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-8 px-2"
+                            >
                               Cancel
-                            </Button>
+                            </SubmitButton>
                           </form>
                         ) : (
                           <span className="text-xs text-zinc-400">-</span>

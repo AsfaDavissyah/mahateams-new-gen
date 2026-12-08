@@ -4,7 +4,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -179,15 +179,14 @@ export default async function MemberRequestsPage() {
                         {request.status === "PENDING" ? (
                           <form action={cancelRequestAction}>
                             <input type="hidden" name="requestId" value={request.id} />
-                            <Button
-                              type="submit"
+                            <SubmitButton
                               variant="ghost"
                               size="icon"
+                              icon={<Trash2 className="size-4" />}
                               className="size-8 text-zinc-500 hover:text-red-600"
                               title="Cancel Request"
-                            >
-                              <Trash2 className="size-4" />
-                            </Button>
+                              aria-label="Cancel Request"
+                            />
                           </form>
                         ) : (
                           <span className="text-xs text-zinc-400">-</span>

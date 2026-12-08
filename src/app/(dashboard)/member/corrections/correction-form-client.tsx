@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PlusCircle, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -394,10 +394,13 @@ export function CorrectionFormClient({
         />
       </div>
 
-      <Button type="submit" className="w-full mt-2">
-        <PlusCircle className="size-4 mr-2" />
+      <SubmitButton
+        icon={<PlusCircle className="size-4" />}
+        loadingText="Submitting..."
+        className="w-full mt-2"
+      >
         Submit Correction
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

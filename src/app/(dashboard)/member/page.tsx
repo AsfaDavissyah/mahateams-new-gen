@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
@@ -535,10 +536,14 @@ export default async function MemberDashboardPage({
       </CardHeader>
       <CardContent className="pt-0">
         <form action={createPersonalQrCredentialAction}>
-          <Button type="submit" size="sm" className="w-full sm:w-auto bg-zinc-950 text-white hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 font-semibold cursor-pointer">
-            <ShieldCheck className="mr-1.5 size-4" />
+          <SubmitButton
+            size="sm"
+            icon={<ShieldCheck className="size-4" />}
+            loadingText="Activating..."
+            className="w-full sm:w-auto bg-zinc-950 text-white hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 font-semibold cursor-pointer"
+          >
             Activate QR Card
-          </Button>
+          </SubmitButton>
         </form>
       </CardContent>
     </Card>

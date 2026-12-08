@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/shared/card/stat-card";
 import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/shared/form/form-dialog";
@@ -464,6 +465,7 @@ export function LaporanWfhClient({ initialRecords, monthKey, monthOptions, month
               Cancel
             </Button>
             <Button onClick={handleSave} disabled={isSubmitting} className="bg-blue-700 hover:bg-blue-800 text-white dark:bg-blue-600 dark:hover:bg-blue-700">
+              {isSubmitting && <LoadingSpinner size={14} />}
               {isSubmitting ? "Saving..." : "Save Changes"}
             </Button>
           </>
