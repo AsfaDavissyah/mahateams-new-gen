@@ -8,13 +8,7 @@ import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
 import { Combobox } from "@/components/ui/combobox";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { TableCard } from "@/components/shared/card/table-card";
 import {
   Table,
   TableBody,
@@ -332,17 +326,11 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
         </div>
       </Tabs>
 
-      <Card className="shadow-none rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 min-w-0 w-full max-w-full">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2 text-base font-bold">
-            <Milestone className="size-5 text-blue-600 dark:text-blue-400" />
-            Staff/Intern Placement List ({sortedAndFilteredPlacements.length})
-          </CardTitle>
-          <CardDescription className="text-xs text-zinc-500 dark:text-zinc-400">
-            Temporary physical studio assignment history for member WFO GPS presence validation.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
+      <TableCard
+        title={`Staff/Intern Placement List (${sortedAndFilteredPlacements.length})`}
+        description="Temporary physical studio assignment history for member WFO GPS presence validation."
+        icon={Milestone}
+      >
           <div className="overflow-x-auto min-w-0 w-full max-w-full">
             <Table>
               <TableHeader>
@@ -453,8 +441,7 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
               </TableBody>
             </Table>
           </div>
-        </CardContent>
-      </Card>
+      </TableCard>
 
       {/* Add Placement Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
