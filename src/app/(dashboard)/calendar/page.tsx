@@ -5,65 +5,26 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { CalendarGridClient } from "./calendar-grid-client";
 import { getJakartaDateKey } from "@/lib/attendance-time";
-import { getIndonesianHolidays } from "@/lib/calendar";
+import {
+  formatMonthLabel,
+  getCalendarDays,
+  getIndonesianHolidays,
+  parseMonthKey,
+} from "@/lib/calendar";
 import { dedupeCalendarEvents, isApiHolidayCoveredByDbEvent } from "@/lib/calendar-events";
 import { PageHeader } from "@/components/shared/page-header";
 
 export const dynamic = "force-dynamic";
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-const TZ = "Asia/Jakarta";
-
-function getMonthKey(date = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: TZ,
-    year: "numeric",
-    month: "2-digit",
-  }).formatToParts(date);
-  const y = parts.find((p) => p.type === "year")?.value;
-  const m = parts.find((p) => p.type === "month")?.value;
-  return `${y}-${m}`;
+function prevMonthKey(year: number, monthIndex: number) {
+  const d = new Date(Date.UTC(year, monthIndex - 1, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-function parseMonthKey(key?: string) {
-  const raw = key && key.trim() !== "" ? key : getMonthKey();
-  const [y, m] = raw.split("-").map(Number);
-  const year = Number.isFinite(y) && y > 0 ? y : new Date().getFullYear();
-  const month = Number.isFinite(m) && m >= 1 && m <= 12 ? m : new Date().getMonth() + 1;
-  return { year, month };
+function nextMonthKey(year: number, monthIndex: number) {
+  const d = new Date(Date.UTC(year, monthIndex + 1, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
-
-function dateOnly(d: Date) {
-  return new Date(`${d.toISOString().slice(0, 10)}T00:00:00.000Z`);
-}
-
-function daysInMonth(year: number, month: number) {
-  return new Date(year, month, 0).getDate();
-}
-
-function firstDayOfMonth(year: number, month: number) {
-  // Returns 0=Mon … 6=Sun (ISO week style)
-  const d = new Date(Date.UTC(year, month - 1, 1));
-  return (d.getUTCDay() + 6) % 7; // shift so Mon=0
-}
-
-function formatMonthLabel(year: number, month: number) {
-  return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(
-    new Date(year, month - 1, 1)
-  );
-}
-
-function prevMonthKey(year: number, month: number) {
-  const d = new Date(year, month - 2, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-function nextMonthKey(year: number, month: number) {
-  const d = new Date(year, month, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function CalendarPage({
   searchParams,
@@ -73,16 +34,15 @@ export default async function CalendarPage({
   const user = await requireUser();
   const params = await searchParams;
 
-
-  if (!user) redirect("/login");
   if (user.role !== "SUPER_ADMIN" && user.role !== "ADMIN") redirect("/member");
 
   const isSuperAdmin = user.role === "SUPER_ADMIN";
   const isGlobalSuperAdmin = user.role === "SUPER_ADMIN";
 
-  const { year, month } = parseMonthKey(params.month);
-  const startDate = dateOnly(new Date(Date.UTC(year, month - 1, 1)));
-  const endDate = dateOnly(new Date(Date.UTC(year, month, 0)));
+  const { year, monthIndex } = parseMonthKey(params.month);
+  const month = monthIndex + 1;
+  const startDate = new Date(Date.UTC(year, monthIndex, 1));
+  const endDate = new Date(Date.UTC(year, monthIndex + 1, 0));
 
   const studios = await getStudiosForScope(isGlobalSuperAdmin, user.defaultStudioId);
 
@@ -127,12 +87,15 @@ export default async function CalendarPage({
   const allEvents = dedupeCalendarEvents([...events, ...filteredApiHolidays]);
 
   // Build day→events map
+  const { leadingBlankDays: firstDay, days: monthDays } = getCalendarDays(year, monthIndex);
+  const totalDays = monthDays.length;
+
   const dayEvents: Record<number, typeof allEvents> = {};
   for (const ev of allEvents) {
     const evStart = ev.startDate.getTime();
     const evEnd = ev.endDate.getTime();
-    for (let day = 1; day <= daysInMonth(year, month); day++) {
-      const dayDate = Date.UTC(year, month - 1, day);
+    for (let day = 1; day <= totalDays; day++) {
+      const dayDate = Date.UTC(year, monthIndex, day);
       if (dayDate >= evStart && dayDate <= evEnd) {
         if (!dayEvents[day]) dayEvents[day] = [];
         dayEvents[day].push(ev);
@@ -140,16 +103,12 @@ export default async function CalendarPage({
     }
   }
 
-  const totalDays = daysInMonth(year, month);
-  const firstDay = firstDayOfMonth(year, month);
-
   const todayDateKey = getJakartaDateKey();
   const todayMonthKey = todayDateKey.slice(0, 7);
   const todayDay = Number(todayDateKey.slice(8, 10));
 
   return (
     <>
-      <>
       <PageHeader badge="Calendar" title="Studio Calendar" description="View and manage national holidays, joint leaves, replacement workdays, and studio events." />
       <div className="w-full space-y-6">
         {isSuperAdmin && studios.length > 0 && (
@@ -191,13 +150,11 @@ export default async function CalendarPage({
           studios={studios}
           isSuperAdmin={isSuperAdmin}
           activeStudioId={filterStudioId}
-          prevMonthKey={prevMonthKey(year, month)}
-          nextMonthKey={nextMonthKey(year, month)}
-          monthLabel={formatMonthLabel(year, month)}
+          prevMonthKey={prevMonthKey(year, monthIndex)}
+          nextMonthKey={nextMonthKey(year, monthIndex)}
+          monthLabel={formatMonthLabel(year, monthIndex)}
         />
       </div>
-
-          </>
     </>
   );
 }
