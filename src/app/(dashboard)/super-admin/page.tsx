@@ -32,6 +32,7 @@ import { normalizeReportMonth } from "@/lib/attendance-report";
 import { cn } from "@/lib/utils";
 import { DashboardCharts } from "@/components/dashboard-charts";
 import { PageHeader } from "@/components/shared/page-header";
+import { InfoBanner } from "@/components/shared/card/info-banner";
 import { SectionCard } from "@/components/shared/card/section-card";
 import { StatCard } from "@/components/shared/card/stat-card";
 import { TableCard } from "@/components/shared/card/table-card";
@@ -134,28 +135,18 @@ export default async function SuperAdminDashboardPage({
 
       {/* High-Contrast Super Admin Action Alert Banner */}
       {data.pendingRequests > 0 && (
-        <div className="rounded-xl border border-amber-500/50 dark:border-amber-400/50 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 dark:from-amber-950/40 dark:via-orange-950/30 dark:to-amber-950/40 p-4 shadow-lg backdrop-blur-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 min-w-0 w-full text-zinc-950 dark:text-zinc-50 my-6">
-          <div className="flex items-start gap-3 min-w-0 flex-1">
-            <div className="size-10 rounded-lg bg-amber-500 text-zinc-950 flex items-center justify-center shrink-0 font-bold shadow-md mt-0.5">
-              <ClipboardList className="size-6 text-zinc-950" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-50 tracking-tight">
-                Super Admin Action Required: Pending Requests Awaiting Approval
-              </h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1 font-medium leading-normal">
-                There are {data.pendingRequests} global leave, sick, or WFH request(s) waiting for Super Admin review and approval.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-col items-start lg:items-end justify-center gap-2 shrink-0 w-full lg:w-auto pt-3 lg:pt-0 border-t lg:border-0 border-amber-500/20">
-            <Badge className="bg-amber-500 text-zinc-950 font-extrabold text-[10px] uppercase tracking-wider hover:bg-amber-400 shrink-0">
-              {data.pendingRequests} Pending Request(s)
-            </Badge>
-            <Button size="sm" render={<Link href="/admin/requests" />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer w-full sm:w-auto">
-              Review Pending Requests ({data.pendingRequests})
-            </Button>
-          </div>
+        <div className="my-6">
+          <InfoBanner
+            tone="warning"
+            icon={ClipboardList}
+            title="Super Admin Action Required: Pending Requests Awaiting Approval"
+            description={`There are ${data.pendingRequests} global leave, sick, or WFH request(s) waiting for Super Admin review and approval.`}
+            action={
+              <Button size="sm" render={<Link href="/admin/requests" />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer w-full sm:w-auto">
+                Review Pending Requests ({data.pendingRequests})
+              </Button>
+            }
+          />
         </div>
       )}
 
