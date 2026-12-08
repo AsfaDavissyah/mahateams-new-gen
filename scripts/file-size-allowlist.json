@@ -11,7 +11,6 @@
     "app/(dashboard)/laporan-presensi/detail/page.tsx",
     "app/(dashboard)/laporan-presensi/page.tsx",
     "app/(dashboard)/member/corrections/actions.ts",
-    "app/(dashboard)/member/corrections/correction-form-client.tsx",
     "app/(dashboard)/member/corrections/page.tsx",
     "app/(dashboard)/member/laporan-wfh/actions.ts",
     "app/(dashboard)/member/presensi/actions.ts",
