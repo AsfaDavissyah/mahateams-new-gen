@@ -49,3 +49,16 @@ export function getDayOfWeek(dateKey: string) {
 
   return utcDay === 0 ? 7 : utcDay;
 }
+
+/** Cek apakah birthDate (@db.Date UTC) jatuh pada hari ini di zona Asia/Jakarta. */
+export function isBirthdayToday(
+  birthDate: Date | string | null | undefined,
+  now = new Date()
+): boolean {
+  if (!birthDate) return false;
+  const parsed = birthDate instanceof Date ? birthDate : new Date(birthDate);
+  if (Number.isNaN(parsed.getTime())) return false;
+
+  const [, jakartaMonth, jakartaDay] = getJakartaDateKey(now).split("-").map(Number);
+  return parsed.getUTCMonth() + 1 === jakartaMonth && parsed.getUTCDate() === jakartaDay;
+}

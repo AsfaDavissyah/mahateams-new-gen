@@ -33,5 +33,11 @@ export const config = {
     "/roles/:path*",
     "/schedules/:path*",
     "/laporan-presensi/:path*",
+    "/settings/:path*",
+    "/calendar/:path*",
+    "/piket/:path*",
+    "/notifications/:path*",
+    "/checkout/:path*",
+    "/payslip/:path*",
   ],
 };

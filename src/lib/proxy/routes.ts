@@ -5,6 +5,12 @@ export const PROTECTED_PREFIXES = [
   "/roles",
   "/schedules",
   "/laporan-presensi",
+  "/settings",
+  "/calendar",
+  "/piket",
+  "/notifications",
+  "/checkout",
+  "/payslip",
 ] as const;
 
 /** Exact-match atau prefix-match (`/admin` juga cocok untuk `/admin/x`). */

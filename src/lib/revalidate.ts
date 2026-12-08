@@ -2,6 +2,17 @@
 // Path di sini SATU-SATUNYA tempat string route untuk revalidation.
 
 import { revalidatePath } from "next/cache";
+import { type AppRole, getDashboardPath } from "@/lib/auth";
+
+export function revalidateDashboard(role: AppRole) {
+  revalidatePath(getDashboardPath(role));
+}
+
+export function revalidatePersonalAttendance(role: AppRole) {
+  revalidateDashboard(role);
+  revalidatePath("/member/presensi");
+  revalidateAttendanceRiwayat();
+}
 
 export function revalidateSettings() {
   revalidatePath("/settings");
