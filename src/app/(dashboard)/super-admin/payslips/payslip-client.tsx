@@ -12,14 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FormDialog } from "@/components/shared/form/form-dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -350,23 +343,31 @@ export function PayslipClient({
             )}
 
             {/* Dialog Bulk Generate */}
-            <Dialog open={isBulkOpen} onOpenChange={setIsBulkOpen}>
-              <Button
-                variant="outline"
-                onClick={() => setIsBulkOpen(true)}
-                className="flex items-center gap-2 border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
-              >
-                <RefreshCw className="size-4" />
-                Bulk Generate
-              </Button>
-              <DialogContent className="max-w-md bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 font-sans">
-                <DialogHeader>
-                  <DialogTitle>Bulk Generate Payslips</DialogTitle>
-                  <DialogDescription>
-                    Create bulk empty payslips for a specific period for all active TEAM staff in this studio.
-                  </DialogDescription>
-                </DialogHeader>
-                <form onSubmit={handleBulkGenerate} className="space-y-4 py-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsBulkOpen(true)}
+              className="flex items-center gap-2 border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+            >
+              <RefreshCw className="size-4" />
+              Bulk Generate
+            </Button>
+            <FormDialog
+              open={isBulkOpen}
+              onOpenChange={setIsBulkOpen}
+              title="Bulk Generate Payslips"
+              description="Create bulk empty payslips for a specific period for all active TEAM staff in this studio."
+              footer={
+                <>
+                  <Button type="button" variant="outline" onClick={() => setIsBulkOpen(false)} disabled={isBulkPending}>
+                    Batal
+                  </Button>
+                  <Button type="submit" form="bulk-payslip-form" disabled={isBulkPending} className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950">
+                    {isBulkPending ? <LoadingSpinner size={16} label="Memproses..." /> : "Generate"}
+                  </Button>
+                </>
+              }
+            >
+                <form id="bulk-payslip-form" onSubmit={handleBulkGenerate} className="space-y-4 py-2">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="bulkMonth">Month</Label>
@@ -399,39 +400,44 @@ export function PayslipClient({
                       </select>
                     </div>
                   </div>
-                  <DialogFooter className="pt-2">
-                    <Button type="button" variant="outline" onClick={() => setIsBulkOpen(false)} disabled={isBulkPending}>
-                      Batal
-                    </Button>
-                    <Button type="submit" disabled={isBulkPending} className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950">
-                      {isBulkPending ? (
-                        <LoadingSpinner size={16} label="Memproses..." />
-                      ) : (
-                        "Generate"
-                      )}
-                    </Button>
-                  </DialogFooter>
                 </form>
-              </DialogContent>
-            </Dialog>
+            </FormDialog>
 
             {/* Dialog Buat Slip Gaji */}
-            <Dialog open={isOpen} onOpenChange={setIsOpen}>
-              <Button
-                className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 flex items-center gap-2"
-                onClick={() => setIsOpen(true)}
-              >
-                <Plus className="size-4" />
-                Create Payslip
-              </Button>
-              <DialogContent className="max-w-md bg-white dark:bg-zinc-950 font-sans border border-zinc-200 dark:border-zinc-800">
-                <DialogHeader>
-                  <DialogTitle>Create New Payslip</DialogTitle>
-                  <DialogDescription>
-                    Enter payslip details for the team member in this studio. The member will receive an automatic notification.
-                  </DialogDescription>
-                </DialogHeader>
-                <form onSubmit={handleCreate} className="space-y-4 py-2">
+            <Button
+              className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 flex items-center gap-2"
+              onClick={() => setIsOpen(true)}
+            >
+              <Plus className="size-4" />
+              Create Payslip
+            </Button>
+            <FormDialog
+              open={isOpen}
+              onOpenChange={setIsOpen}
+              title="Create New Payslip"
+              description="Enter payslip details for the team member in this studio. The member will receive an automatic notification."
+              footer={
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsOpen(false)}
+                    disabled={isPending}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    form="create-payslip-form"
+                    disabled={isPending}
+                    className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
+                  >
+                    {isPending ? <LoadingSpinner size={16} label="Sending..." /> : "Send Payslip"}
+                  </Button>
+                </>
+              }
+            >
+                <form id="create-payslip-form" onSubmit={handleCreate} className="space-y-4 py-2">
                   <div className="space-y-2">
                     <Label>Select Member</Label>
                     <Combobox
@@ -497,31 +503,8 @@ export function PayslipClient({
                     />
                     <p className="text-xs text-zinc-500">PDF max 2MB. File will appear on My Payslip page.</p>
                   </div>
-
-                  <DialogFooter className="pt-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setIsOpen(false)}
-                      disabled={isPending}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      type="submit"
-                      disabled={isPending}
-                      className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
-                    >
-                      {isPending ? (
-                        <LoadingSpinner size={16} label="Sending..." />
-                      ) : (
-                        "Send Payslip"
-                      )}
-                    </Button>
-                  </DialogFooter>
                 </form>
-              </DialogContent>
-            </Dialog>
+            </FormDialog>
           </div>
         </div>
         {studios.map((studio) => {
@@ -634,16 +617,26 @@ export function PayslipClient({
       </Tabs>
 
       {/* Dialog Edit Slip Gaji */}
-      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="max-w-md bg-white dark:bg-zinc-950 font-sans border border-zinc-200 dark:border-zinc-800">
-          <DialogHeader>
-            <DialogTitle>Edit Payslip</DialogTitle>
-            <DialogDescription>
-              Modify salary details, notes, or payslip PDF attachment for the team member.
-            </DialogDescription>
-          </DialogHeader>
+      <FormDialog
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        title="Edit Payslip"
+        description="Modify salary details, notes, or payslip PDF attachment for the team member."
+        footer={
+          editingPayslip ? (
+            <>
+              <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)} disabled={isEditPending}>
+                Cancel
+              </Button>
+              <Button type="submit" form="edit-payslip-form" disabled={isEditPending} className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950">
+                {isEditPending ? <LoadingSpinner size={16} label="Saving..." /> : "Save"}
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
           {editingPayslip && (
-            <form onSubmit={handleEdit} className="space-y-4 py-2">
+            <form id="edit-payslip-form" onSubmit={handleEdit} className="space-y-4 py-2">
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-zinc-500">Member Name</p>
                 <p className="text-sm font-bold text-zinc-900 dark:text-zinc-50">{editingPayslip.user.name}</p>
@@ -684,23 +677,9 @@ export function PayslipClient({
                   </p>
                 )}
               </div>
-
-              <DialogFooter className="pt-2">
-                <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)} disabled={isEditPending}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={isEditPending} className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950">
-                  {isEditPending ? (
-                    <LoadingSpinner size={16} label="Saving..." />
-                  ) : (
-                    "Save"
-                  )}
-                </Button>
-              </DialogFooter>
             </form>
           )}
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
     </div>
   );
 }
