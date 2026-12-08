@@ -18,7 +18,7 @@ export function ErrorState({
           onClick={retry}
           className="text-sm font-medium text-primary hover:underline"
         >
-          Coba lagi
+          Try again
         </button>
       )}
     </div>
