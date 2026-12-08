@@ -1,20 +1,12 @@
-import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
+import { Suspense } from "react";
 import { ConfettiTrigger } from "@/components/confetti-trigger";
-import { DailySignalsBanner } from "@/components/daily-signals-banner";
-import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
-import { PageHeader } from "@/components/shared/page-header";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
-import { getMemberDashboardData, parseMonthKey } from "@/data/member-dashboard";
-import { getPersonalWorkCalendarMonthData } from "@/data/calendar";
+import { PageHeader } from "@/components/shared/page-header";
+import { PageSkeleton } from "@/components/shared/feedback/page-skeleton";
 import { attendanceErrorMessages, attendanceSuccessMessages } from "@/lib/attendance-messages";
 import { isBirthdayToday } from "@/lib/attendance-time";
 import { requireUser } from "@/lib/auth";
-import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
-import { getHelpRules } from "@/lib/default-help-rules";
-import { MemberMonthlySummary } from "./_components/monthly-summary";
-import { MemberCheckinCard } from "./_components/checkin-card";
-import { MemberAdminNotesCard, MemberSidebarExtras } from "./_components/qr-card-panel";
-import { InternAndHistory } from "./_components/intern-and-history";
+import { MemberDashboardContent } from "./_components/member-dashboard-content";
 
 export const dynamic = "force-dynamic";
 
@@ -23,28 +15,8 @@ export default async function MemberDashboardPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const currentUser = await requireUser();
-  const params = await searchParams;
-  const month = parseMonthKey(params.month);
-
-  const [data, helpRules, initialCalendarData] = await Promise.all([
-    getMemberDashboardData(currentUser.id, params.month),
-    getHelpRules(currentUser.defaultStudioId),
-    getPersonalWorkCalendarMonthData(currentUser.id, currentUser.defaultStudioId, month.monthKey),
-  ]);
-
+  const [currentUser, params] = await Promise.all([requireUser(), searchParams]);
   const isBirthday = isBirthdayToday(currentUser.birthDate);
-  const isWfhMode = data.todayRecord
-    ? data.todayRecord.workMode === "WFH"
-    : data.todaySchedule?.workMode === "WFH";
-  const checkoutEligibility =
-    data.todayRecord?.checkInAt && !data.todayRecord.checkOutAt
-      ? getCheckoutEligibility({ checkInAt: data.todayRecord.checkInAt, policy: data.attendancePolicy })
-      : null;
-  const isCheckoutLocked = Boolean(checkoutEligibility && !checkoutEligibility.isAllowed);
-  const checkoutAvailableTime = checkoutEligibility
-    ? formatMinutesAsClock(checkoutEligibility.allowedCheckoutMinutes)
-    : null;
 
   return (
     <>
@@ -69,37 +41,21 @@ export default async function MemberDashboardPage({
         </>
       )}
 
-      <DailySignalsBanner signals={data.dailySignals} currentUserId={currentUser.id} userRole={currentUser.role} />
-      <ActiveAnnouncementsClient announcements={data.announcements} />
-
-      <MemberMonthlySummary
-        memberStatus={data.memberStatus}
-        monthLabel={data.monthLabel}
-        summary={data.summary}
-        lateMakeupMinutes={data.lateMakeupMinutes}
-        annualLeaveBalance={data.annualLeaveBalance}
-        workDayBalance={data.workDayBalance}
-      />
-
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_2fr] my-6">
-        <div className="space-y-6">
-          <MemberCheckinCard
-            todayRecord={data.todayRecord}
-            isWfhMode={isWfhMode}
-            isCheckoutLocked={isCheckoutLocked}
-            checkoutAvailableTime={checkoutAvailableTime}
-            rulesWfoContent={helpRules.rules_wfo}
-            rulesPlanContent={helpRules.rules_wfh_plan}
-            rulesReportContent={helpRules.rules_wfh_report}
-          />
-          <MemberAdminNotesCard notes={data.notes} />
-        </div>
-        <PersonalWorkCalendarClient initialData={initialCalendarData} initialMonthKey={month.monthKey} />
-      </div>
-
-      <MemberSidebarExtras picketDay={data.picketDay} hasQrCredential={Boolean(data.qrCredential)} />
-
-      <InternAndHistory internProfile={data.internProfile} recentAttendance={data.recentAttendance} />
+      <Suspense
+        fallback={
+          <div className="space-y-6">
+            <PageSkeleton variant="cards" rows={4} />
+            <PageSkeleton variant="table" rows={5} />
+          </div>
+        }
+      >
+        <MemberDashboardContent
+          userId={currentUser.id}
+          userRole={currentUser.role}
+          defaultStudioId={currentUser.defaultStudioId}
+          monthParam={params.month}
+        />
+      </Suspense>
     </>
   );
 }

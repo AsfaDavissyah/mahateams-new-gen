@@ -1,49 +1,10 @@
-import Link from "next/link";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ClipboardCheck,
-  Clock3,
-  HeartPulse,
-  Home,
-} from "lucide-react";
-import type { Prisma } from "@/generated/prisma/client";
-import { AttendanceReportExportClient } from "./export-client";
-import { LaporanPresensiTabsClient } from "./laporan-presensi-tabs-client";
-import {
-  ATTENDANCE_STATUS_COLOR,
-  ATTENDANCE_STATUS_LABEL,
-  resolveReportRange,
-  summarizeAttendanceStatuses,
-} from "@/lib/attendance-report";
-import { requireUser } from "@/lib/auth";
-import {
-  buildReportWhere,
-  getAttendanceStatusGroups,
-  getReportDetailRecords,
-  getActiveStudios,
-} from "@/data/attendance-report";
-import { materializeDailyAlpha } from "@/lib/attendance-alpha";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
-import { StatCard } from "@/components/shared/card/stat-card";
+import { PageSkeleton } from "@/components/shared/feedback/page-skeleton";
+import { requireUser } from "@/lib/auth";
+import { LaporanPresensiContent } from "./_components/laporan-presensi-content";
 
 export const dynamic = "force-dynamic";
-
-const toKey = (date: Date) => date.toISOString().slice(0, 10);
-
-const FILTERABLE_STATUSES = [
-  "ON_TIME",
-  "LATE",
-  "WFH",
-  "SICK",
-  "DISPENSATION",
-  "LEAVE",
-  "ALPHA",
-] as const;
-
-function normalizeStatus(value?: string) {
-  return FILTERABLE_STATUSES.find((status) => status === value) ?? "ALL";
-}
 
 export default async function AttendanceReportPage({
   searchParams,
@@ -58,133 +19,14 @@ export default async function AttendanceReportPage({
     status?: string;
   }>;
 }) {
-  const [currentUser, params] = await Promise.all([
-    requireUser(),
-    searchParams,
-  ]);
-  const status = normalizeStatus(params.status);
-  const range = resolveReportRange(params);
-  const { start, endExclusive } = range;
-
-  const isSuperAdmin = currentUser.role === "SUPER_ADMIN";
-
-  // Automatically materialize Alpha records for today and yesterday
-  try {
-    await materializeDailyAlpha();
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    await materializeDailyAlpha(yesterday);
-  } catch (err) {
-    console.error("Auto Alpha materialization failed:", err);
-  }
-
-  const selectedStudioId =
-    !isSuperAdmin
-      ? (currentUser.defaultStudioId ?? "__unassigned__")
-      : undefined;
-
-  const baseWhere = buildReportWhere({ start, endExclusive, selectedStudioId });
-  const detailWhere: Prisma.AttendanceRecordWhereInput = {
-    ...baseWhere,
-    ...(status !== "ALL" ? { status } : {}),
-  };
-
-  const [groups, records, studios] = await Promise.all([
-    getAttendanceStatusGroups(baseWhere),
-    getReportDetailRecords(detailWhere),
-    getActiveStudios(),
-  ]);
-  const summary = summarizeAttendanceStatuses(groups);
-  const metrics = [
-    {
-      metricKey: "TOTAL",
-      label: "Total Attendance",
-      value: summary.total,
-      icon: ClipboardCheck,
-      color: "text-blue-700",
-    },
-    {
-      metricKey: "SICK",
-      label: "Sick",
-      value: summary.sick,
-      icon: HeartPulse,
-      color: "text-violet-700",
-    },
-    {
-      metricKey: "LATE",
-      label: "Late",
-      value: summary.late,
-      icon: Clock3,
-      color: "text-orange-700",
-    },
-    {
-      metricKey: "ON_TIME",
-      label: "On Time",
-      value: summary.onTime,
-      icon: CheckCircle2,
-      color: "text-emerald-700",
-    },
-    {
-      metricKey: "ALPHA",
-      label: "Alpha",
-      value: summary.alpha,
-      icon: AlertTriangle,
-      color: "text-red-700",
-    },
-    {
-      metricKey: "WFH",
-      label: "WFH",
-      value: summary.wfh,
-      icon: Home,
-      color: "text-sky-700",
-    },
-  ];
-
-  // Serialize records to match the export component and detail modal expectations
-  const serializedRecords = records.map(r => ({
-    id: r.id,
-    attendanceDate: r.attendanceDate.toISOString(),
-    workMode: r.workMode,
-    status: r.status,
-    checkInAt: r.checkInAt ? r.checkInAt.toISOString() : null,
-    checkOutAt: r.checkOutAt ? r.checkOutAt.toISOString() : null,
-    lateMinutes: r.lateMinutes,
-    earlyCheckoutMinutes: r.earlyCheckoutMinutes,
-    locationValidationStatus: r.locationValidationStatus,
-    distanceMeters: r.distanceMeters,
-    checkInLatitude: r.checkInLatitude,
-    checkInLongitude: r.checkInLongitude,
-    checkOutLatitude: r.checkOutLatitude,
-    checkOutLongitude: r.checkOutLongitude,
-    isManualCorrection: r.isManualCorrection,
-    mood: r.mood,
-    moodNote: r.moodNote,
-    user: {
-      ...r.user,
-      internProfile: r.user.internProfile
-        ? {
-            program: r.user.internProfile.program,
-            institution: r.user.internProfile.institution,
-            startDate: r.user.internProfile.startDate.toISOString(),
-            endDate: r.user.internProfile.endDate.toISOString(),
-            mentorName: r.user.internProfile.mentor?.name ?? null,
-          }
-        : null,
-    },
-    createdBy: r.createdBy,
-    ownerStudio: r.ownerStudio,
-    locationStudio: r.locationStudio,
-    wfhPlan: r.wfhPlan,
-    wfhReport: r.wfhReport,
-  }));
-
-  const studioScope = isSuperAdmin ? "all" : (currentUser.defaultStudioId ?? "all");
+  const [currentUser, params] = await Promise.all([requireUser(), searchParams]);
 
   return (
     <>
       <PageHeader badge="PostgreSQL Data" title="Attendance Report" description="" />
-      {/* CSS @media print helper to hide shell UI */}
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         @media print {
           aside, header, form, button, .no-print, [data-slot="dialog-portal"] {
             display: none !important;
@@ -202,40 +44,24 @@ export default async function AttendanceReportPage({
             max-width: 100% !important;
           }
         }
-      `}} />
-
-      <div className="flex flex-col gap-4">
-        <div className="flex justify-end">
-          <AttendanceReportExportClient
-            records={serializedRecords}
-            monthLabel={range.label}
-          />
-        </div>
-
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        {metrics.map((metric) => {
-          const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&from=${toKey(range.start)}&to=${toKey(range.endExclusive)}&studio=${studioScope}`;
-
-          return (
-            <Link key={metric.label} href={targetUrl} className="block group transition-opacity group-hover:opacity-90">
-              <StatCard label={metric.label} value={metric.value.toLocaleString("id-ID")} icon={metric.icon} color={metric.color} />
-            </Link>
-          );
-        })}
-      </section>
-
-      <LaporanPresensiTabsClient
-        records={serializedRecords}
-        statusColor={ATTENDANCE_STATUS_COLOR}
-        statusLabel={ATTENDANCE_STATUS_LABEL}
-        studios={studios}
-        isSuperAdmin={isSuperAdmin}
-        initialFrom={toKey(range.start)}
-        initialTo={toKey(new Date(range.endExclusive.getTime() - 24 * 60 * 60 * 1000))}
-        initialStatus={status}
-        filterableStatuses={FILTERABLE_STATUSES}
+      `,
+        }}
       />
-      </div>
+
+      <Suspense
+        fallback={
+          <div className="space-y-4">
+            <PageSkeleton variant="cards" rows={4} />
+            <PageSkeleton variant="table" rows={6} />
+          </div>
+        }
+      >
+        <LaporanPresensiContent
+          userRole={currentUser.role}
+          defaultStudioId={currentUser.defaultStudioId}
+          params={params}
+        />
+      </Suspense>
     </>
   );
 }

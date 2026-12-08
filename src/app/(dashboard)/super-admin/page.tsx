@@ -1,388 +1,60 @@
-import {
-  AlertTriangle,
-  ClipboardCheck,
-  Clock3,
-  HeartPulse,
-  Home,
-  ShieldAlert,
-  ClipboardList,
-  Brush,
-  ArrowRight,
-  Building2,
-  Users
-} from "lucide-react";
-import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { RecentAttendanceTableClient } from "./recent-attendance-table-client";
+import { Suspense } from "react";
 import { ConfettiTrigger } from "@/components/confetti-trigger";
-import { DailySignalsBanner } from "@/components/daily-signals-banner";
-import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
-import { requireUser } from "@/lib/auth";
-import { getSuperAdminDashboardData } from "@/data/super-admin-dashboard";
-import { normalizeReportMonth } from "@/lib/attendance-report";
-import { cn } from "@/lib/utils";
-import { DashboardCharts } from "@/components/dashboard-charts";
 import { PageHeader } from "@/components/shared/page-header";
-import { InfoBanner } from "@/components/shared/card/info-banner";
-import { SectionCard } from "@/components/shared/card/section-card";
-import { StatCard } from "@/components/shared/card/stat-card";
-import { TableCard } from "@/components/shared/card/table-card";
-import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
+import { PageSkeleton } from "@/components/shared/feedback/page-skeleton";
+import { requireUser } from "@/lib/auth";
+import { SuperAdminContent } from "./_components/super-admin-content";
 
 export const dynamic = "force-dynamic";
-
-const statusLabel = ATTENDANCE_STATUS_LABEL;
-const statusColor = ATTENDANCE_STATUS_STYLE;
 
 export default async function SuperAdminDashboardPage({
   searchParams,
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const currentUser = await requireUser();
-  const params = await searchParams;
-
-  const data = await getSuperAdminDashboardData(params.month);
+  const [currentUser, params] = await Promise.all([requireUser(), searchParams]);
   const currentDate = new Date();
   const birthDate = currentUser.birthDate ? new Date(currentUser.birthDate) : null;
-  const isBirthday = birthDate &&
+  const isBirthday =
+    birthDate &&
     birthDate.getUTCDate() === currentDate.getDate() &&
     birthDate.getUTCMonth() === currentDate.getMonth();
-  const currentMonthKey = normalizeReportMonth(params.month);  const metrics = [
-    {
-      metricKey: "TOTAL",
-      label: `Total Attendance ${data.monthLabel}`,
-      value: data.attendanceSummary.total,
-      icon: ClipboardCheck,
-      color: "text-blue-700 dark:text-blue-400",
-    },
-    {
-      metricKey: "SICK",
-      label: `Sick ${data.monthLabel}`,
-      value: data.attendanceSummary.sick,
-      icon: HeartPulse,
-      color: "text-violet-700 dark:text-violet-400",
-    },
-    {
-      metricKey: "LATE",
-      label: `Late ${data.monthLabel}`,
-      value: data.attendanceSummary.late,
-      icon: Clock3,
-      color: "text-orange-700 dark:text-orange-400",
-    },
-    {
-      metricKey: "ALPHA",
-      label: `Alpha ${data.monthLabel}`,
-      value: data.attendanceSummary.alpha,
-      icon: AlertTriangle,
-      color: "text-red-700 dark:text-red-400",
-    },
-    {
-      metricKey: "WFH",
-      label: `WFH ${data.monthLabel}`,
-      value: data.attendanceSummary.wfh,
-      icon: Home,
-      color: "text-sky-700 dark:text-sky-400",
-    },
-    {
-      metricKey: "MINUS_WORKDAYS",
-      label: "Minus Workdays",
-      value: data.workDayBalanceSummary.debt,
-      icon: ShieldAlert,
-      color: "text-red-700 dark:text-red-400",
-    },
-  ];
-
-  const serializedRecentAttendance = data.recentAttendance.map((item) => ({
-    id: item.id,
-    attendanceDate: item.attendanceDate.toISOString(),
-    workMode: item.workMode,
-    status: item.status,
-    wfhPlan: item.wfhPlan,
-    wfhReport: item.wfhReport,
-    checkInAt: item.checkInAt ? item.checkInAt.toISOString() : null,
-    checkOutAt: item.checkOutAt ? item.checkOutAt.toISOString() : null,
-    user: item.user,
-    ownerStudio: item.ownerStudio,
-    locationStudio: item.locationStudio,
-  }));
 
   return (
     <>
-      <PageHeader badge="Welcome, Super Admin" title="Super Admin Dashboard" description={`Hello ${currentUser.name}. This page is for Owners to view a summary of Mahative and Kipa in one place.`} />
+      <PageHeader
+        badge="Welcome, Super Admin"
+        title="Super Admin Dashboard"
+        description={`Hello ${currentUser.name}. This page is for Owners to view a summary of Mahative and Kipa in one place.`}
+      />
       {isBirthday && (
         <>
           <ConfettiTrigger preset="fireworks" storageKey="user_birthday_confetti" />
           <div className="rounded-xl border border-pink-200 dark:border-pink-900 bg-pink-50 dark:bg-pink-950/20 p-5 text-sm text-pink-850 dark:text-pink-300 mb-6 flex items-center gap-4 shadow-sm">
             <span className="text-3xl">🎂</span>
             <div>
-              <h3 className="font-bold text-base text-pink-900 dark:text-pink-400">Happy Birthday, {currentUser.name}! 🎉</h3>
+              <h3 className="font-bold text-base text-pink-900 dark:text-pink-400">
+                Happy Birthday, {currentUser.name}! 🎉
+              </h3>
             </div>
           </div>
         </>
       )}
 
-      <DailySignalsBanner signals={data.dailySignals} currentUserId={currentUser.id} userRole={currentUser.role} />
-
-      {/* High-Contrast Super Admin Action Alert Banner */}
-      {data.pendingRequests > 0 && (
-        <div className="my-6">
-          <InfoBanner
-            tone="warning"
-            icon={ClipboardList}
-            title="Super Admin Action Required: Pending Requests Awaiting Approval"
-            description={`There are ${data.pendingRequests} global leave, sick, or WFH request(s) waiting for Super Admin review and approval.`}
-            action={
-              <Button size="sm" render={<Link href="/admin/requests" />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer w-full sm:w-auto">
-                Review Pending Requests ({data.pendingRequests})
-              </Button>
-            }
-          />
-        </div>
-      )}
-
-      <div className="space-y-6">
-        {/* Metrics Grid */}
-        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 animate-in fade-in-50 duration-200">
-          {metrics.map((metric) => {
-            const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&month=${currentMonthKey}&studio=all`;
-
-            return (
-              <HoverCard key={metric.label}>
-                <HoverCardTrigger
-                  render={
-                    <Link href={targetUrl} className="block h-full">
-                      <StatCard
-                        className="h-full"
-                        label={metric.label}
-                        value={metric.value.toLocaleString("en-US")}
-                        icon={metric.icon}
-                        color={metric.color}
-                      />
-                    </Link>
-                  }
-                />
-                <HoverCardContent side="top" align="center" className="w-auto px-3 py-1.5 text-xs">
-                  <span className="font-semibold">Klik untuk detail {metric.label}</span>
-                </HoverCardContent>
-              </HoverCard>
-            );
-          })}
-        </section>
-
-        {/* Visual Charts */}
-        <section className="animate-in fade-in-50 duration-200 delay-75">
-    <DashboardCharts summary={data.attendanceSummary} dailyTrend={data.dailyTrend} />
-  </section>
-
-  {/* Studio Summary & Live Operations Panel */}
-  <section className="grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
-    {/* Studio Summary */}
-    <TableCard
-      title="Studio Summary"
-      description="Super Admin centrally monitors data across all active studios."
-      icon={Building2}
-    >
-      <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Studio</TableHead>
-              <TableHead>Radius</TableHead>
-              <TableHead>Admin</TableHead>
-              <TableHead>Member</TableHead>
-              <TableHead>Placement</TableHead>
-              <TableHead>Attendance This Month</TableHead>
-              <TableHead>Outside Radius</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.studioRows.map((studio) => (
-              <TableRow key={studio.id}>
-                <TableCell className="font-medium">
-                  <div className="text-zinc-900 dark:text-zinc-100">{studio.name}</div>
-                  {studio.address && (
-                    <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                      {studio.address}
-                    </div>
-                  )}
-                </TableCell>
-                <TableCell>{studio.radiusMeters} m</TableCell>
-                <TableCell>{studio.studioAdmins}</TableCell>
-                <TableCell>{studio.studioMembers}</TableCell>
-                <TableCell>{studio.activePlacements}</TableCell>
-                <TableCell>{studio.attendanceThisMonth}</TableCell>
-                <TableCell>
-                  <Badge
-                    variant="secondary"
-                    className={cn(
-                      "shadow-none px-2 py-0.5 border",
-                      studio.outsideRadius > 0
-                        ? "bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-900"
-                        : "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900"
-                    )}
-                  >
-                    {studio.outsideRadius}
-                  </Badge>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-    </TableCard>
-
-    {/* Live Action/Alert Center */}
-    <div className="space-y-4">
-      <SectionCard
-        title="Live Operations & Monitoring"
-        description="Latest verification statistics and geofence warnings."
-        icon={ShieldAlert}
+      <Suspense
+        fallback={
+          <div className="space-y-6">
+            <PageSkeleton variant="cards" rows={4} />
+            <PageSkeleton variant="table" rows={5} />
+          </div>
+        }
       >
-        <div className="space-y-3 text-sm">
-          {/* Pending Request Badge Button */}
-          <div className="flex items-center justify-between p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10">
-            <div className="space-y-0.5">
-              <p className="font-bold text-zinc-700 dark:text-zinc-300 text-xs flex items-center gap-1">
-                <ClipboardList className="size-3 text-zinc-400" />
-                PENDING REQUESTS
-              </p>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Awaiting Owner approval</p>
-            </div>
-            <Link
-              href="/admin/requests"
-              className="rounded-full bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/30 dark:hover:bg-blue-950/50 text-blue-700 dark:text-blue-400 font-bold px-3 py-1 text-xs transition-colors flex items-center gap-0.5"
-            >
-              {data.pendingRequests} Requests
-              <ArrowRight className="size-3" />
-            </Link>
-          </div>
-
-          {/* Outside Radius Geofence Warning */}
-          <div className="flex items-center justify-between p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10">
-            <div className="space-y-0.5">
-              <p className="font-bold text-zinc-700 dark:text-zinc-300 text-xs flex items-center gap-1">
-                <ShieldAlert className="size-3 text-zinc-400" />
-                SOFT WARNING GEOFENCE
-              </p>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Out-of-radius attendance this month</p>
-            </div>
-            <Badge
-              variant="outline"
-              className={cn(
-                "px-2.5 py-0.5 font-semibold text-xs shadow-none border",
-                data.outsideRadiusThisMonth > 0
-                  ? "bg-orange-50 dark:bg-orange-950/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-900"
-                  : "bg-zinc-50 dark:bg-zinc-900/50 text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800"
-              )}
-            >
-              {data.outsideRadiusThisMonth} Times
-            </Badge>
-          </div>
-
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-3">
-            <p className="font-bold text-zinc-700 dark:text-zinc-300 text-xs flex items-center gap-1">
-              <Clock3 className="size-3 text-zinc-400" />
-              WORKDAY BALANCE
-            </p>
-            <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-              Replacement debt, surplus, and cleared members.
-            </p>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <div className="rounded-md border border-red-200 bg-red-50 p-2 text-center dark:border-red-900 dark:bg-red-950/20">
-                <div className="text-lg font-bold text-red-700 dark:text-red-300">{data.workDayBalanceSummary.debt}</div>
-                <div className="text-[10px] font-semibold text-red-700 dark:text-red-300">Minus</div>
-              </div>
-              <div className="rounded-md border border-emerald-200 bg-emerald-50 p-2 text-center dark:border-emerald-900 dark:bg-emerald-950/20">
-                <div className="text-lg font-bold text-emerald-700 dark:text-emerald-300">{data.workDayBalanceSummary.surplus}</div>
-                <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Surplus</div>
-              </div>
-              <div className="rounded-md border border-zinc-200 bg-white p-2 text-center dark:border-zinc-800 dark:bg-zinc-950">
-                <div className="text-lg font-bold text-zinc-700 dark:text-zinc-300">{data.workDayBalanceSummary.settled}</div>
-                <div className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">Cleared</div>
-              </div>
-            </div>
-            <div className="mt-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-              Total active debt: <span className="font-semibold text-red-700 dark:text-red-300">{data.workDayBalanceSummary.totalDebtDays} days</span>
-            </div>
-          </div>
-        </div>
-      </SectionCard>
-
-      {/* Picket Duty Info */}
-      <SectionCard
-        title="Today's Picket Duty"
-        description="Active picket schedules for Kipa & Mahative today."
-        icon={Brush}
-      >
-          {data.picketToday.length === 0 ? (
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              There are no picket duty officers assigned for today.
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {/* Group by studio */}
-              {Array.from(new Set(data.picketToday.map((p) => p.studio.name))).map((studioName) => {
-                const studioPickets = data.picketToday.filter((p) => p.studio.name === studioName);
-                return (
-                  <div key={studioName} className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 space-y-2">
-                    <p className="text-xs font-bold text-zinc-900 dark:text-zinc-150 uppercase tracking-wider">
-                      Studio: {studioName}
-                    </p>
-                    <div className="space-y-1.5 pl-2 text-xs">
-                      {studioPickets.map((p) => (
-                        <div key={p.id} className="text-zinc-750 dark:text-zinc-350">
-                          • <span className="font-medium text-zinc-850 dark:text-zinc-205">{p.user.name}</span>
-                          {p.note && (
-                            <span className="text-[10px] text-zinc-500 italic block pl-3">
-                              Note: &ldquo;{p.note}&rdquo;
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-      </SectionCard>
-    </div>
-  </section>
-
-  {/* Recent Attendance across all studios */}
-  <TableCard
-    title="Cross-Studio Team Attendance Today"
-    description="Today's attendance list of staff across Mahative and Kipa studios."
-    icon={Users}
-  >
-    <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Default Studio</TableHead>
-            <TableHead>Attendance Location</TableHead>
-            <TableHead>Mode</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Check-in</TableHead>
-            <TableHead>Check-out</TableHead>
-          </TableRow>
-        </TableHeader>
-        <RecentAttendanceTableClient
-          records={serializedRecentAttendance}
-          statusColor={statusColor}
-          statusLabel={statusLabel}
+        <SuperAdminContent
+          monthParam={params.month}
+          userId={currentUser.id}
+          userRole={currentUser.role}
         />
-      </Table>
-  </TableCard>
-      </div>
+      </Suspense>
     </>
   );
 }
