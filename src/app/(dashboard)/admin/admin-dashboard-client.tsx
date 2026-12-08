@@ -61,19 +61,11 @@ import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import type { PersonalCalendarMonthData } from "@/app/(dashboard)/member/calendar-actions";
 
 type Props = {
-  currentUser: {
-    id: string;
-    name: string;
-    email: string;
-    role: string;
-    defaultStudioId: string | null;
-  };
+  defaultStudioId: string | null;
   defaultTab?: "personal" | "studio";
   data: {
     studio: { name: string; address: string | null } | null;
-    activeMembers: number;
     summary: AttendanceSummary;
-    pendingRequests: number;
     recentAttendance: Array<{
       id: string;
       workMode: string;
@@ -94,12 +86,7 @@ type Props = {
     personalAnnualLeaveBalance?: number;
     selectedMonth: { year: number; monthIndex: number; monthKey?: string };
     personalSummary: AttendanceSummary;
-    personalSchedules: Array<{
-      workDate: Date;
-      workMode: string;
-      note: string | null;
-    }>;
-    qrCredential: { qrUid: string; issuedAt: Date } | null;
+    hasQrCredential: boolean;
     todayRecord: {
       checkInAt: Date | null;
       checkOutAt: Date | null;
@@ -132,22 +119,6 @@ type Props = {
       reason: string;
       requestedBy: { name: string; email: string };
     }>;
-    studioMembers?: Array<{
-      id: string;
-      name: string;
-    }>;
-    calendarEvents?: Array<{
-      id: string;
-      title: string;
-      type: string;
-      startDate: Date;
-      endDate: Date;
-    }>;
-    apiHolidays?: Array<{
-      dateKey: string;
-      label: string;
-      isCutiBersama: boolean;
-    }>;
     activeAnnouncements: Array<{
       id: string;
       title: string;
@@ -157,11 +128,6 @@ type Props = {
       priority: number;
     }>;
   };
-  days: { date: Date; dateKey: string; dayNumber: number }[];
-  leadingBlankDays: number;
-  todayKey: string;
-  scheduleByDateMap: Record<string, { workMode: string; note: string | null }>;
-  attendanceByDateMap: Record<string, { status: string; isManualCorrection: boolean; workMode: string }>;
   rulesWfoContent?: string;
   rulesPlanContent?: string;
   rulesReportContent?: string;
@@ -192,14 +158,9 @@ function getErrorMessage(error: unknown, fallback: string) {
 }
 
 export function AdminDashboardClient({
-  currentUser,
+  defaultStudioId,
   defaultTab = "personal",
   data,
-  days,
-  leadingBlankDays,
-  todayKey,
-  scheduleByDateMap,
-  attendanceByDateMap,
   rulesWfoContent,
   rulesPlanContent,
   rulesReportContent,
@@ -401,7 +362,7 @@ export function AdminDashboardClient({
         <div className="space-y-6 animate-in fade-in-50 duration-200">
           <ActiveAnnouncementsClient announcements={data.activeAnnouncements} />
 
-          {data.qrCredential ? (
+          {data.hasQrCredential ? (
             <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-white p-4 shadow-sm animate-in fade-in duration-200 dark:border-zinc-800 dark:bg-zinc-950">
               <div className="flex items-center gap-3 text-sm text-zinc-650 dark:text-zinc-400">
                 <div className="flex size-9 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/50">
@@ -786,7 +747,7 @@ export function AdminDashboardClient({
           <section className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 my-6 animate-in fade-in-50 duration-200">
             {studioMetrics.map((metric) => {
               const monthKey = `${data.selectedMonth.year}-${String(data.selectedMonth.monthIndex + 1).padStart(2, "0")}`;
-              const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&month=${monthKey}&studio=${currentUser.defaultStudioId || "all"}`;
+              const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&month=${monthKey}&studio=${defaultStudioId || "all"}`;
 
               return (
                 <HoverCard key={metric.label}>
