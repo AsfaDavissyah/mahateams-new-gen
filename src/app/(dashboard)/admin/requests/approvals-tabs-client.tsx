@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { SearchInput } from "@/components/shared/filters/search-input";
 import { TableCard } from "@/components/shared/card/table-card";
@@ -499,27 +500,27 @@ export function ApprovalsTabsClient({
                                   <form action={reviewRequestAction} method="POST">
                                     <input type="hidden" name="requestId" value={req.id} />
                                     <input type="hidden" name="action" value="APPROVE" />
-                                    <Button
-                                      type="submit"
+                                    <SubmitButton
                                       size="sm"
+                                      icon={<CheckCircle2 className="size-3" />}
+                                      loadingText="Approving..."
                                       className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] h-8 cursor-pointer"
                                     >
-                                      <CheckCircle2 className="size-3 mr-1" />
                                       Approve
-                                    </Button>
+                                    </SubmitButton>
                                   </form>
                                   <form action={reviewRequestAction} method="POST">
                                     <input type="hidden" name="requestId" value={req.id} />
                                     <input type="hidden" name="action" value="REJECT" />
-                                    <Button
-                                      type="submit"
+                                    <SubmitButton
                                       size="sm"
                                       variant="destructive"
+                                      icon={<XCircle className="size-3" />}
+                                      loadingText="Rejecting..."
                                       className="text-[11px] h-8 cursor-pointer"
                                     >
-                                      <XCircle className="size-3 mr-1" />
                                       Reject
-                                    </Button>
+                                    </SubmitButton>
                                   </form>
                                 </>
                               ) : (
@@ -688,14 +689,14 @@ export function ApprovalsTabsClient({
                                 }
                               }}>
                                 <input type="hidden" name="requestId" value={req.id} />
-                                <Button
-                                  type="submit"
+                                <SubmitButton
                                   size="sm"
                                   variant="ghost"
+                                  loadingText="Deleting..."
                                   className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-7 px-2 cursor-pointer"
                                 >
                                   Delete
-                                </Button>
+                                </SubmitButton>
                               </form>
                             )}
                           </div>
@@ -909,27 +910,27 @@ export function ApprovalsTabsClient({
                                   <form action={reviewCorrectionAction} method="POST">
                                     <input type="hidden" name="correctionId" value={corr.id} />
                                     <input type="hidden" name="action" value="APPROVE" />
-                                    <Button
-                                      type="submit"
+                                    <SubmitButton
                                       size="sm"
+                                      icon={<CheckCircle2 className="size-3" />}
+                                      loadingText="Approving..."
                                       className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] h-8 cursor-pointer"
                                     >
-                                      <CheckCircle2 className="size-3 mr-1" />
                                       Approve
-                                    </Button>
+                                    </SubmitButton>
                                   </form>
                                   <form action={reviewCorrectionAction} method="POST">
                                     <input type="hidden" name="correctionId" value={corr.id} />
                                     <input type="hidden" name="action" value="REJECT" />
-                                    <Button
-                                      type="submit"
+                                    <SubmitButton
                                       size="sm"
                                       variant="destructive"
+                                      icon={<XCircle className="size-3" />}
+                                      loadingText="Rejecting..."
                                       className="text-[11px] h-8 cursor-pointer"
                                     >
-                                      <XCircle className="size-3 mr-1" />
                                       Reject
-                                    </Button>
+                                    </SubmitButton>
                                   </form>
                                 </>
                               ) : (
@@ -1141,14 +1142,14 @@ export function ApprovalsTabsClient({
                                 }
                               }}>
                                 <input type="hidden" name="correctionId" value={corr.id} />
-                                <Button
-                                  type="submit"
+                                <SubmitButton
                                   size="sm"
                                   variant="ghost"
+                                  loadingText="Deleting..."
                                   className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-7 px-2 cursor-pointer"
                                 >
                                   Delete
-                                </Button>
+                                </SubmitButton>
                               </form>
                             )}
                           </div>

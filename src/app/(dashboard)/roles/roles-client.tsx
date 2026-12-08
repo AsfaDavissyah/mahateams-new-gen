@@ -35,6 +35,7 @@ import { createUserAction, updateUserAction, resetUserPinAction } from "./action
 import { getMood } from "@/lib/moods";
 import { Textarea } from "@/components/ui/textarea";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { AttendanceDetailDialog, type DetailRecord } from "@/app/(dashboard)/laporan-presensi/attendance-detail-dialog";
@@ -906,10 +907,9 @@ export function RolesClient({
               <Button type="button" variant="outline" onClick={() => setAddOpen(false)} disabled={isPending}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isPending} className="flex items-center gap-1.5">
-                {isPending && <LoadingSpinner size={16} />}
-                {isPending ? "Saving..." : "Save Member"}
-              </Button>
+              <SubmitButton pending={isPending} loadingText="Saving...">
+                Save Member
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -1230,14 +1230,11 @@ export function RolesClient({
                 <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={isPending}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isPending} className="flex items-center gap-1.5">
-                  {isPending && <LoadingSpinner size={16} />}
-                  {isPending
-                    ? "Saving..."
-                    : editAccountStatus !== selectedUser.accountStatus
-                      ? "Approve & Save"
-                      : "Save Changes"}
-                </Button>
+                <SubmitButton pending={isPending} loadingText="Saving...">
+                  {editAccountStatus !== selectedUser.accountStatus
+                    ? "Approve & Save"
+                    : "Save Changes"}
+                </SubmitButton>
               </DialogFooter>
             </form>
           )}

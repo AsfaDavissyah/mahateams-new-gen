@@ -7,6 +7,7 @@ import { SectionCard } from "@/components/shared/card/section-card";
 import { Badge } from "@/components/ui/badge";
 import { FormDialog } from "@/components/shared/form/form-dialog";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { toast } from "sonner";
 import { updateUserPicketDayAction } from "./actions";
 import { getMood } from "@/lib/moods";
@@ -215,7 +216,8 @@ export function PicketBoardClient({ members, isManager }: Props) {
               disabled={isPending}
               className="bg-blue-700 hover:bg-blue-800 text-white"
             >
-              Save Schedule
+              {isPending && <LoadingSpinner size={14} />}
+              {isPending ? "Saving..." : "Save Schedule"}
             </Button>
           </>
         }
