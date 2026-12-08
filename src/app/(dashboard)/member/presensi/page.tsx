@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Clock3, ArrowLeft, ShieldAlert, QrCode } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import {
   getTodayScannerRecord,
@@ -80,8 +79,8 @@ export default async function MemberPresensiPage() {
         </Link>
 
         {/* Status Card */}
-        <SectionCard icon={Clock3} title="Today&apos;s Attendance Status">
-          <CardContent className="grid gap-3 sm:grid-cols-3 text-xs">
+        <SectionCard icon={Clock3} title="Today's Attendance Status">
+          <div className="grid gap-3 sm:grid-cols-3 text-xs">
             <div className="rounded-md border border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5">
               <p className="text-zinc-500 font-medium">Check-in</p>
               <p className="mt-0.5 text-base font-semibold text-zinc-900 dark:text-zinc-100">
@@ -108,25 +107,23 @@ export default async function MemberPresensiPage() {
                 )}
               </div>
             </div>
-          </CardContent>
+          </div>
           {existingRecord?.lateMinutes ? (
-            <CardContent className="pt-0">
-              <p className="flex items-center gap-1.5 text-xs text-orange-700 dark:text-orange-400 font-medium">
-                <ShieldAlert className="size-4" />
-                Late by {existingRecord.lateMinutes} minutes.
-              </p>
-            </CardContent>
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-orange-700 dark:text-orange-400 font-medium">
+              <ShieldAlert className="size-4" />
+              Late by {existingRecord.lateMinutes} minutes.
+            </p>
           ) : null}
         </SectionCard>
 
         {/* Scanner Card */}
         <SectionCard icon={QrCode} title="QR Scanner Camera" description="Scan your active QR Card to check-in or check-out.">
-          <CardContent className="flex flex-col items-center justify-center">
+          <div className="flex flex-col items-center justify-center">
             <QrScannerForm
               disabled={!hasQr || hasCheckedOut}
               submitLabel={hasCheckedOut ? "Attendance Completed" : (hasCheckedIn ? "Check-out WFO" : "Check-in WFO")}
             />
-          </CardContent>
+          </div>
         </SectionCard>
       </div>
     </>
