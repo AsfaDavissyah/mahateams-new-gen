@@ -2,24 +2,20 @@
 
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
-import { Table, TableHeader, TableRow, TableHead } from "@/components/ui/table";
-import { AttendanceTableBodyClient } from "./attendance-table-body-client";
-import { FileText, Home, ArrowUpDown, Search, X } from "lucide-react";
-import { getMood } from "@/lib/moods";
-import { TableCard } from "@/components/shared/card/table-card";
-import { Badge } from "@/components/ui/badge";
+import { FileText, Home, Search, X } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AttendanceDetailDialog, type DetailRecord } from "./attendance-detail-dialog";
-import { RangePicker } from "@/components/shared/filters/range-picker";
-import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance-report";
-import { formatDate } from "@/lib/dates";
-
-
-type SerializedRecord = DetailRecord;
+import {
+  buildEnrichedDetailRecord,
+  defaultFromKey,
+  defaultToKey,
+  filterAndSortAttendanceRecords,
+} from "./_components/laporan-tabs-helpers";
+import { LaporanAttendanceTab } from "./_components/laporan-attendance-tab";
+import { LaporanJournalsTab } from "./_components/laporan-journals-tab";
 
 type Props = {
-  records: SerializedRecord[];
+  records: DetailRecord[];
   statusColor: Record<string, string>;
   statusLabel: Record<string, string>;
   studios?: { id: string; name: string }[];
@@ -30,18 +26,7 @@ type Props = {
   filterableStatuses: readonly string[];
 };
 
-function defaultFromKey() {
-  const now = new Date();
-  const y = now.getUTCFullYear();
-  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
-  return `${y}-${m}-01`;
-}
-
-function defaultToKey() {
-  const now = new Date();
-  const last = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0));
-  return last.toISOString().slice(0, 10);
-}
+const PAGE_SIZE = 25;
 
 export function LaporanPresensiTabsClient({
   records,
@@ -56,6 +41,15 @@ export function LaporanPresensiTabsClient({
 }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const [sortField, setSortField] = useState<string>("date");
+  const [sortAsc, setSortAsc] = useState<boolean>(false);
+  const [studioFilter, setStudioFilter] = useState("ALL");
+  const [attendancePage, setAttendancePage] = useState(1);
+  const [journalPage, setJournalPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedRecordForDetail, setSelectedRecordForDetail] = useState<DetailRecord | null>(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   const updateRangeFilter = ({ from, to }: { from?: string; to?: string }) => {
     if (!from || !to) return;
@@ -82,67 +76,7 @@ export function LaporanPresensiTabsClient({
   };
 
   const hasActiveFilters =
-    initialFrom !== defaultFromKey() ||
-    initialTo !== defaultToKey() ||
-    initialStatus !== "ALL";
-
-  const [sortField, setSortField] = useState<string>("date");
-  const [sortAsc, setSortAsc] = useState<boolean>(false);
-  const [studioFilter, setStudioFilter] = useState("ALL");
-  const [attendancePage, setAttendancePage] = useState(1);
-  const attendancePageSize = 25;
-
-  const [journalPage, setJournalPage] = useState(1);
-  const journalPageSize = 25;
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const [selectedRecordForDetail, setSelectedRecordForDetail] = useState<DetailRecord | null>(null);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
-
-  const enrichedDetailRecord = useMemo(() => {
-    if (!selectedRecordForDetail) return null;
-    type UserWithHistory = DetailRecord["user"] & {
-      attendanceRecords?: DetailRecord[];
-      internProfile?: (NonNullable<DetailRecord["user"]["internProfile"]> & {
-        mentor?: { name: string } | null;
-      }) | null;
-    };
-    const detailUser = selectedRecordForDetail.user as UserWithHistory;
-    const userAttendanceHistory = detailUser.attendanceRecords?.length
-      ? detailUser.attendanceRecords
-      : records.filter((r) => r.user.id === selectedRecordForDetail.user.id);
-
-    const recentHistory = userAttendanceHistory.map((r) => ({
-      id: r.id,
-      attendanceDate: typeof r.attendanceDate === "string" ? r.attendanceDate : new Date(r.attendanceDate).toISOString().split("T")[0],
-      workMode: r.workMode,
-      status: r.status,
-      checkInAt: r.checkInAt,
-      checkOutAt: r.checkOutAt,
-      lateMinutes: r.lateMinutes ?? 0,
-    }));
-
-    const user = {
-      ...selectedRecordForDetail.user,
-      internProfile: selectedRecordForDetail.user.internProfile
-        ? {
-            ...selectedRecordForDetail.user.internProfile,
-            mentorName: detailUser.internProfile?.mentor?.name ?? detailUser.internProfile?.mentorName,
-          }
-        : null,
-    };
-
-    return {
-      ...selectedRecordForDetail,
-      user,
-      recentHistory,
-    };
-  }, [selectedRecordForDetail, records]);
-
-  const openDetailModal = (record: DetailRecord) => {
-    setSelectedRecordForDetail(record);
-    setIsDetailOpen(true);
-  };
+    initialFrom !== defaultFromKey() || initialTo !== defaultToKey() || initialStatus !== "ALL";
 
   const handleSort = (field: string) => {
     if (sortField === field) {
@@ -153,83 +87,32 @@ export function LaporanPresensiTabsClient({
     }
   };
 
-  const studioTabs = useMemo(() => {
-    return [
-      { value: "ALL", label: "All" },
-      ...studios.map((s) => ({ value: s.name, label: s.name.replace(" Studio", "") })),
-    ];
-  }, [studios]);
+  const studioTabs = useMemo(
+    () => [{ value: "ALL", label: "All" }, ...studios.map((s) => ({ value: s.name, label: s.name.replace(" Studio", "") }))],
+    [studios],
+  );
 
-  const sortedRecords = useMemo(() => {
-    const scopedRecords =
-      studioFilter === "ALL"
-        ? records
-        : records.filter((record) => record.ownerStudio.name === studioFilter);
+  const sortedRecords = useMemo(
+    () => filterAndSortAttendanceRecords(records, { studioFilter, searchQuery, sortField, sortAsc }),
+    [records, studioFilter, searchQuery, sortField, sortAsc],
+  );
 
-    const searchedRecords = searchQuery.trim()
-      ? scopedRecords.filter(
-          (record) =>
-            record.user.name.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
-            record.user.email.toLowerCase().includes(searchQuery.toLowerCase().trim())
-        )
-      : scopedRecords;
-
-    return [...searchedRecords].sort((a, b) => {
-      let aVal: string | number = "";
-      let bVal: string | number = "";
-
-      if (sortField === "name") {
-        aVal = a.user.name.toLowerCase();
-        bVal = b.user.name.toLowerCase();
-      } else if (sortField === "date") {
-        aVal = new Date(a.attendanceDate).getTime();
-        bVal = new Date(b.attendanceDate).getTime();
-      } else if (sortField === "studio") {
-        aVal = a.ownerStudio.name.toLowerCase();
-        bVal = b.ownerStudio.name.toLowerCase();
-      } else if (sortField === "validation") {
-        aVal = a.locationValidationStatus ?? "";
-        bVal = b.locationValidationStatus ?? "";
-      } else if (sortField === "distance") {
-        aVal = a.distanceMeters ?? 0;
-        bVal = b.distanceMeters ?? 0;
-      } else if (sortField === "mode") {
-        aVal = a.workMode;
-        bVal = b.workMode;
-      } else if (sortField === "status") {
-        aVal = a.status;
-        bVal = b.status;
-      } else if (sortField === "checkin") {
-        aVal = a.checkInAt ? new Date(a.checkInAt).getTime() : 0;
-        bVal = b.checkInAt ? new Date(b.checkInAt).getTime() : 0;
-      } else if (sortField === "checkout") {
-        aVal = a.checkOutAt ? new Date(a.checkOutAt).getTime() : 0;
-        bVal = b.checkOutAt ? new Date(b.checkOutAt).getTime() : 0;
-      } else if (sortField === "late") {
-        aVal = a.lateMinutes ?? 0;
-        bVal = b.lateMinutes ?? 0;
-      } else if (sortField === "early") {
-        aVal = a.earlyCheckoutMinutes ?? 0;
-        bVal = b.earlyCheckoutMinutes ?? 0;
-      }
-
-      if (aVal < bVal) return sortAsc ? -1 : 1;
-      if (aVal > bVal) return sortAsc ? 1 : -1;
-      return 0;
-    });
-  }, [records, sortField, sortAsc, studioFilter, searchQuery]);
-
-  const attendanceTotalPages = Math.max(1, Math.ceil(sortedRecords.length / attendancePageSize));
+  const attendanceTotalPages = Math.max(1, Math.ceil(sortedRecords.length / PAGE_SIZE));
   const paginatedAttendanceRecords = sortedRecords.slice(
-    (Math.min(attendancePage, attendanceTotalPages) - 1) * attendancePageSize,
-    Math.min(attendancePage, attendanceTotalPages) * attendancePageSize
+    (Math.min(attendancePage, attendanceTotalPages) - 1) * PAGE_SIZE,
+    Math.min(attendancePage, attendanceTotalPages) * PAGE_SIZE,
   );
 
   const journalRecords = sortedRecords.filter((r) => r.workMode === "WFH" || r.workMode === "WFO");
-  const journalTotalPages = Math.max(1, Math.ceil(journalRecords.length / journalPageSize));
+  const journalTotalPages = Math.max(1, Math.ceil(journalRecords.length / PAGE_SIZE));
   const paginatedJournalRecords = journalRecords.slice(
-    (Math.min(journalPage, journalTotalPages) - 1) * journalPageSize,
-    Math.min(journalPage, journalTotalPages) * journalPageSize
+    (Math.min(journalPage, journalTotalPages) - 1) * PAGE_SIZE,
+    Math.min(journalPage, journalTotalPages) * PAGE_SIZE,
+  );
+
+  const enrichedDetailRecord = useMemo(
+    () => buildEnrichedDetailRecord(selectedRecordForDetail, records),
+    [selectedRecordForDetail, records],
   );
 
   return (
@@ -298,214 +181,36 @@ export function LaporanPresensiTabsClient({
           </div>
         </div>
 
-        <TabsContent value="attendance-log">
-          <TableCard
-            title="Attendance Details"
-            description="Detailed list of check-in and check-out logs for team members."
-            icon={FileText}
-            action={
-              <div className="flex flex-wrap items-end gap-3">
-                <div className="grid gap-1.5">
-                  <label htmlFor="report-range" className="text-xs font-medium text-muted-foreground">
-                    Period
-                  </label>
-                  <RangePicker
-                    from={initialFrom}
-                    to={initialTo}
-                    onChange={updateRangeFilter}
-                  />
-                </div>
+        <LaporanAttendanceTab
+          records={paginatedAttendanceRecords}
+          totalCount={sortedRecords.length}
+          page={attendancePage}
+          pageSize={PAGE_SIZE}
+          onPageChange={setAttendancePage}
+          statusColor={statusColor}
+          statusLabel={statusLabel}
+          initialFrom={initialFrom}
+          initialTo={initialTo}
+          initialStatus={initialStatus}
+          filterableStatuses={filterableStatuses}
+          hasActiveFilters={hasActiveFilters}
+          onRangeChange={updateRangeFilter}
+          onStatusChange={updateStatusFilter}
+          onResetFilters={resetFilters}
+          onSort={handleSort}
+          onSelectRecord={(record) => {
+            setSelectedRecordForDetail(record);
+            setIsDetailOpen(true);
+          }}
+        />
 
-                <div className="grid gap-1.5">
-                  <label htmlFor="report-status" className="text-xs font-medium text-muted-foreground">
-                    Status
-                  </label>
-                  <select
-                    id="report-status"
-                    name="status"
-                    value={initialStatus}
-                    onChange={(e) => updateStatusFilter(e.target.value)}
-                    className="h-9 rounded-md border border-input bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 px-3 text-sm focus:outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    <option value="ALL">All Statuses</option>
-                    {filterableStatuses.map((item) => (
-                      <option key={item} value={item}>
-                        {ATTENDANCE_STATUS_LABEL[item]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="h-9 px-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    Reset Filter
-                  </button>
-                )}
-              </div>
-            }
-          >
-              <div className="overflow-x-auto min-w-0 w-full max-w-full">
-                <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>
-                      <button type="button" onClick={() => handleSort("name")} className="flex items-center gap-1 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors">
-                        Name
-                        <ArrowUpDown className="size-3" />
-                      </button>
-                    </TableHead>
-                    <TableHead>
-                      <button type="button" onClick={() => handleSort("date")} className="flex items-center gap-1 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors">
-                        Date
-                        <ArrowUpDown className="size-3" />
-                      </button>
-                    </TableHead>
-                    <TableHead>
-                      <button type="button" onClick={() => handleSort("studio")} className="flex items-center gap-1 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors">
-                        Studio
-                        <ArrowUpDown className="size-3" />
-                      </button>
-                    </TableHead>
-                    <TableHead>
-                      <button type="button" onClick={() => handleSort("mode")} className="flex items-center gap-1 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors">
-                        Mode
-                        <ArrowUpDown className="size-3" />
-                      </button>
-                    </TableHead>
-                    <TableHead>
-                      <button type="button" onClick={() => handleSort("status")} className="flex items-center gap-1 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors">
-                        Status
-                        <ArrowUpDown className="size-3" />
-                      </button>
-                    </TableHead>
-                    <TableHead>
-                      <button type="button" onClick={() => handleSort("checkin")} className="flex items-center gap-1 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors">
-                        In
-                        <ArrowUpDown className="size-3" />
-                      </button>
-                    </TableHead>
-                    <TableHead>
-                      <button type="button" onClick={() => handleSort("checkout")} className="flex items-center gap-1 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors">
-                        Out
-                        <ArrowUpDown className="size-3" />
-                      </button>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <AttendanceTableBodyClient
-                  records={paginatedAttendanceRecords}
-                  statusColor={statusColor}
-                  statusLabel={statusLabel}
-                  onSelectRecord={openDetailModal}
-                />
-              </Table>
-            </div>
-          {sortedRecords.length > attendancePageSize && (
-            <div className="flex flex-col gap-2 border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
-              <span>
-                Showing {(attendancePage - 1) * attendancePageSize + 1}-{Math.min(attendancePage * attendancePageSize, sortedRecords.length)} of {sortedRecords.length} records
-              </span>
-              <div className="flex items-center gap-2">
-                <button type="button" disabled={attendancePage <= 1} onClick={() => setAttendancePage((prev) => Math.max(1, prev - 1))} className="rounded-md border border-zinc-200 px-2 py-1 disabled:opacity-50 dark:border-zinc-800">Previous</button>
-                <span className="font-medium text-zinc-700 dark:text-zinc-300">Page {attendancePage} / {attendanceTotalPages}</span>
-                <button type="button" disabled={attendancePage >= attendanceTotalPages} onClick={() => setAttendancePage((prev) => Math.min(attendanceTotalPages, prev + 1))} className="rounded-md border border-zinc-200 px-2 py-1 disabled:opacity-50 dark:border-zinc-800">Next</button>
-              </div>
-            </div>
-          )}
-        </TableCard>
-      </TabsContent>
-
-      <TabsContent value="journals">
-        <TableCard
-          title="Daily Work Journal (WFO & WFH)"
-          description="Manage morning work plans and end-of-day reports of team members (Team & Intern)."
-          icon={Home}
-        >
-            <DataTable<SerializedRecord>
-              data={paginatedJournalRecords}
-              rowKey={(item) => item.id}
-              emptyTitle="No daily journals found for the selected filter."
-              columns={[
-                {
-                  header: "Name",
-                  className: "font-medium align-top pt-3",
-                  cell: (item) => {
-                    const mood = getMood(item.user.currentMood);
-                    return (
-                      <div className="flex items-center gap-2">
-                        <div className={`size-8 rounded-full flex items-center justify-center text-lg shrink-0 border select-none ${mood.bgColor} ${mood.borderColor}`} title={mood.label}>
-                          {mood.emoji}
-                        </div>
-                        <div>
-                          <div className="text-zinc-900 dark:text-zinc-100">{item.user.name}</div>
-                          <div className="text-xs text-zinc-500 dark:text-zinc-400">{item.user.email}</div>
-                        </div>
-                      </div>
-                    );
-                  },
-                },
-                {
-                  header: "Date",
-                  className: "align-top pt-3",
-                  cell: (item) => formatDate(item.attendanceDate),
-                },
-                {
-                  header: "Mode",
-                  className: "align-top pt-3",
-                  cell: (item) => (
-                    <Badge variant="outline" className="text-[10px]">
-                      {item.workMode}
-                    </Badge>
-                  ),
-                },
-                {
-                  header: "Default Studio",
-                  className: "align-top pt-3",
-                  cell: (item) => item.ownerStudio.name,
-                },
-                {
-                  header: "Morning Work Plan",
-                  headClassName: "w-[30%]",
-                  className: "align-top pt-3 pb-3",
-                  cell: (item) =>
-                    item.workMode === "WFH" ? (
-                      <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
-                        {item.wfhPlan || "—"}
-                      </div>
-                    ) : (
-                      <span className="text-zinc-400 text-xs italic">WFO (No morning work plan)</span>
-                    ),
-                },
-                {
-                  header: "End-of-Day Report / Journal",
-                  headClassName: "w-[30%]",
-                  className: "align-top pt-3 pb-3",
-                  cell: (item) => (
-                    <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
-                      {item.wfhReport || "—"}
-                    </div>
-                  ),
-                },
-              ] satisfies DataTableColumn<SerializedRecord>[]}
-            />
-            {journalRecords.length > journalPageSize && (
-              <div className="flex flex-col gap-2 border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
-                <span>
-                  Showing {(journalPage - 1) * journalPageSize + 1}-{Math.min(journalPage * journalPageSize, journalRecords.length)} of {journalRecords.length} records
-                </span>
-                <div className="flex items-center gap-2">
-                  <button type="button" disabled={journalPage <= 1} onClick={() => setJournalPage((prev) => Math.max(1, prev - 1))} className="rounded-md border border-zinc-200 px-2 py-1 disabled:opacity-50 dark:border-zinc-800">Previous</button>
-                  <span className="font-medium text-zinc-700 dark:text-zinc-300">Page {journalPage} / {journalTotalPages}</span>
-                  <button type="button" disabled={journalPage >= journalTotalPages} onClick={() => setJournalPage((prev) => Math.min(journalTotalPages, prev + 1))} className="rounded-md border border-zinc-200 px-2 py-1 disabled:opacity-50 dark:border-zinc-800">Next</button>
-                </div>
-              </div>
-            )}
-          </TableCard>
-        </TabsContent>
+        <LaporanJournalsTab
+          records={paginatedJournalRecords}
+          totalCount={journalRecords.length}
+          page={journalPage}
+          pageSize={PAGE_SIZE}
+          onPageChange={setJournalPage}
+        />
       </Tabs>
 
       <AttendanceDetailDialog
