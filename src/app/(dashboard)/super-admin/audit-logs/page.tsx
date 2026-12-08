@@ -1,5 +1,5 @@
 import { Clock } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/card/section-card";
 import { requireUser } from "@/lib/auth";
 import { getAuditLogsData } from "@/data/audit-logs";
 import { AuditLogsTableClient } from "./audit-logs-table-client";
@@ -54,18 +54,13 @@ export default async function AuditLogsPage({
         />
 
         {/* Logs Table */}
-        <Card className="shadow-none">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Clock className="size-5 text-blue-700" />
-              Action History ({logs.length} logs)
-            </CardTitle>
-            <CardDescription>Displaying up to 200 latest action logs.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <AuditLogsTableClient logs={logs} />
-          </CardContent>
-        </Card>
+        <SectionCard
+          title={`Action History (${logs.length} logs)`}
+          description="Displaying up to 200 latest action logs."
+          icon={Clock}
+        >
+          <AuditLogsTableClient logs={logs} />
+        </SectionCard>
       </div>
     </>
   );
