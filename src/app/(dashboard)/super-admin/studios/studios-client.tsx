@@ -8,16 +8,8 @@ import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
-import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { TableCard } from "@/components/shared/card/table-card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import {
   Dialog,
   DialogContent,
@@ -467,125 +459,126 @@ export function StudiosClient({ initialStudios }: Props) {
         description="Active physical branch studios for GPS geofence presence validation."
         icon={Building2}
       >
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead onClick={() => handleSort("name")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Studio Name <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("slug")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Slug <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("address")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Address & Location <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("geofence")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Geofence Coordinates <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("radius")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Radius <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("weekStart")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Start Day <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("isActive")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Status <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sortedAndFilteredStudios.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={8} className="p-0">
-                    <EmptyState title="No studio data found." />
-                  </TableCell>
-                  </TableRow>
-                ) : (
-                  sortedAndFilteredStudios.map((s) => (
-                    <TableRow key={s.id}>
-                      <TableCell className="font-semibold text-zinc-900 dark:text-zinc-100">
-                        {s.name}
-                      </TableCell>
-                      <TableCell className="font-mono text-xs">{s.slug}</TableCell>
-                      <TableCell className="max-w-[200px] truncate" title={s.address || "-"}>
-                        {s.address || "-"}
-                      </TableCell>
-                      <TableCell>
-                        {s.latitude !== null && s.longitude !== null ? (
-                          <span className="text-xs font-mono">
-                            {s.latitude.toFixed(6)}, {s.longitude.toFixed(6)}
-                          </span>
-                        ) : (
-                          <Badge variant="outline" className="text-zinc-500 font-normal">
-                            Not Set
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-xs font-mono">{s.radiusMeters} meters</TableCell>
-                      <TableCell className="text-xs">
-                        {WEEKDAYS.find((wd) => wd.value === s.weekStartDay)?.label || "Monday"}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={isPending}
-                          onClick={() => handleToggleActive(s.id, !s.isActive)}
-                          className={cn(
-                            "text-[10px] font-bold px-2 py-0.5 h-6 rounded-full shadow-none transition-all",
-                            s.isActive
-                              ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900"
-                              : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border-zinc-200 dark:border-zinc-800"
-                          )}
-                        >
-                          {s.isActive ? "Active" : "Inactive"}
-                        </Button>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleEditClick(s)}
-                            className="h-8 w-8 p-0"
-                            title="Edit studio"
-                          >
-                            <Edit2 className="size-3.5 text-zinc-500 hover:text-zinc-900" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={isPending}
-                            onClick={() => handleDeleteStudio(s)}
-                            className="h-8 w-8 p-0 text-red-650 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/20"
-                            title="Delete studio"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
+          <DataTable<Studio>
+            data={sortedAndFilteredStudios}
+            rowKey={(s) => s.id}
+            emptyTitle="No studio data found."
+            columns={[
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("name")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Studio Name <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                className: "font-semibold text-zinc-900 dark:text-zinc-100",
+                cell: (s) => s.name,
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("slug")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Slug <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                className: "font-mono text-xs",
+                cell: (s) => s.slug,
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("address")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Address & Location <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                className: "max-w-[200px] truncate",
+                cell: (s) => <span title={s.address || "-"}>{s.address || "-"}</span>,
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("geofence")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Geofence Coordinates <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                cell: (s) =>
+                  s.latitude !== null && s.longitude !== null ? (
+                    <span className="text-xs font-mono">
+                      {s.latitude.toFixed(6)}, {s.longitude.toFixed(6)}
+                    </span>
+                  ) : (
+                    <Badge variant="outline" className="text-zinc-500 font-normal">
+                      Not Set
+                    </Badge>
+                  ),
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("radius")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Radius <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                className: "text-xs font-mono",
+                cell: (s) => `${s.radiusMeters} meters`,
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("weekStart")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Start Day <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                className: "text-xs",
+                cell: (s) => WEEKDAYS.find((wd) => wd.value === s.weekStartDay)?.label || "Monday",
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("isActive")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Status <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                cell: (s) => (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isPending}
+                    onClick={() => handleToggleActive(s.id, !s.isActive)}
+                    className={cn(
+                      "text-[10px] font-bold px-2 py-0.5 h-6 rounded-full shadow-none transition-all",
+                      s.isActive
+                        ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900"
+                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border-zinc-200 dark:border-zinc-800"
+                    )}
+                  >
+                    {s.isActive ? "Active" : "Inactive"}
+                  </Button>
+                ),
+              },
+              {
+                header: "Action",
+                headClassName: "text-right",
+                className: "text-right",
+                cell: (s) => (
+                  <div className="flex justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleEditClick(s)}
+                      className="h-8 w-8 p-0"
+                      title="Edit studio"
+                    >
+                      <Edit2 className="size-3.5 text-zinc-500 hover:text-zinc-900" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() => handleDeleteStudio(s)}
+                      className="h-8 w-8 p-0 text-red-650 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/20"
+                      title="Delete studio"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </div>
+                ),
+              },
+            ] satisfies DataTableColumn<Studio>[]}
+          />
       </TableCard>
 
       {/* Add Studio Dialog */}
