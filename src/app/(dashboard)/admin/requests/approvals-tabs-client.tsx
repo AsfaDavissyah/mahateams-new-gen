@@ -21,13 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { SearchInput } from "@/components/shared/filters/search-input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { TableCard } from "@/components/shared/card/table-card";
 import {
   Table,
   TableBody,
@@ -368,17 +362,11 @@ export function ApprovalsTabsClient({
           placeholder="Search full name..."
         />
 
-        <Card className="shadow-none rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900/90">
-          <CardHeader className="border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 pb-4">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-zinc-50">
-              <ClipboardList className="size-5 text-blue-600 dark:text-blue-400" />
-              Pending Leave Requests ({sortedAndFilteredPendingReq.length})
-            </CardTitle>
-            <CardDescription className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              List of leave, sick, dispensation, leave exchange, or WFH requests awaiting your review.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+        <TableCard
+          title={`Pending Leave Requests (${sortedAndFilteredPendingReq.length})`}
+          description="List of leave, sick, dispensation, leave exchange, or WFH requests awaiting your review."
+          icon={ClipboardList}
+        >
             <div className="overflow-x-auto min-w-0 w-full max-w-full">
               <Table>
                 <TableHeader>
@@ -558,21 +546,14 @@ export function ApprovalsTabsClient({
                 </TableBody>
               </Table>
             </div>
-          </CardContent>
-        </Card>
+        </TableCard>
 
         {/* RIWAYAT PERSETUJUAN IZIN */}
-        <Card className="shadow-none rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900/90">
-          <CardHeader className="border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 pb-4">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-zinc-50">
-              <FileText className="size-5 text-zinc-600 dark:text-zinc-400" />
-              Leave Request Approval History ({sortedAndFilteredHistoryReq.length})
-            </CardTitle>
-            <CardDescription className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              List of leave requests that have been approved, rejected, or cancelled.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+        <TableCard
+          title={`Leave Request Approval History (${sortedAndFilteredHistoryReq.length})`}
+          description="List of leave requests that have been approved, rejected, or cancelled."
+          icon={FileText}
+        >
             <div className="overflow-x-auto min-w-0 w-full max-w-full">
               <Table>
                 <TableHeader>
@@ -735,8 +716,7 @@ export function ApprovalsTabsClient({
                 </TableBody>
               </Table>
             </div>
-          </CardContent>
-        </Card>
+        </TableCard>
       </TabsContent>
 
       {/* ────────────────── TAB 2: CORRECTIONS ────────────────── */}
@@ -749,17 +729,11 @@ export function ApprovalsTabsClient({
           placeholder="Search full name..."
         />
 
-        <Card className="shadow-none rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900/90">
-          <CardHeader className="border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 pb-4">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-zinc-50">
-              <ClipboardList className="size-5 text-amber-600 dark:text-amber-400" />
-              Pending Attendance Corrections ({sortedAndFilteredPendingCorr.length})
-            </CardTitle>
-            <CardDescription className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              List of past attendance correction requests awaiting your review.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+        <TableCard
+          title={`Pending Attendance Corrections (${sortedAndFilteredPendingCorr.length})`}
+          description="List of past attendance correction requests awaiting your review."
+          icon={ClipboardList}
+        >
             <div className="overflow-x-auto min-w-0 w-full max-w-full">
               <Table>
                 <TableHeader>
@@ -982,21 +956,14 @@ export function ApprovalsTabsClient({
                 </TableBody>
               </Table>
             </div>
-          </CardContent>
-        </Card>
+        </TableCard>
 
         {/* RIWAYAT PERSETUJUAN KOREKSI */}
-        <Card className="shadow-none rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900/90">
-          <CardHeader className="border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 pb-4">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-zinc-50">
-              <FileText className="size-5 text-zinc-600 dark:text-zinc-400" />
-              Attendance Correction History ({sortedAndFilteredHistoryCorr.length})
-            </CardTitle>
-            <CardDescription className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              List of processed attendance correction requests.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+        <TableCard
+          title={`Attendance Correction History (${sortedAndFilteredHistoryCorr.length})`}
+          description="List of processed attendance correction requests."
+          icon={FileText}
+        >
             <div className="overflow-x-auto min-w-0 w-full max-w-full">
               <Table>
                 <TableHeader>
@@ -1202,8 +1169,7 @@ export function ApprovalsTabsClient({
                 </TableBody>
               </Table>
             </div>
-          </CardContent>
-        </Card>
+        </TableCard>
       </TabsContent>
     </Tabs>
   );
