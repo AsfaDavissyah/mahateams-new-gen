@@ -1,6 +1,6 @@
 import { Bell, Check, Mail, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { getNotificationInbox } from "@/data/notifications";
@@ -34,18 +34,16 @@ export default async function NotificationsPage() {
           <div className="flex items-center gap-2">
             {unreadCount > 0 && (
               <form action={markAllNotificationsReadFormAction}>
-                <Button type="submit" variant="outline" size="sm">
-                  <Check className="size-4 mr-1.5" />
+                <SubmitButton variant="outline" size="sm" icon={<Check className="size-4" />} loadingText="Marking...">
                   Mark All Read
-                </Button>
+                </SubmitButton>
               </form>
             )}
             {notifications.length > 0 && (
               <form action={deleteAllNotificationsFormAction}>
-                <Button type="submit" variant="ghost" size="sm" className="text-zinc-500 dark:text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20">
-                  <Trash2 className="size-4 mr-1.5" />
+                <SubmitButton variant="ghost" size="sm" icon={<Trash2 className="size-4" />} loadingText="Deleting..." className="text-zinc-500 dark:text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20">
                   Delete All
-                </Button>
+                </SubmitButton>
               </form>
             )}
           </div>
@@ -84,15 +82,14 @@ export default async function NotificationsPage() {
                     {!n.readAt && (
                       <form action={markNotificationReadFormAction}>
                         <input type="hidden" name="id" value={n.id} />
-                        <Button
-                          type="submit"
+                        <SubmitButton
                           variant="ghost"
                           size="icon"
+                          icon={<Check className="size-4" />}
                           className="h-8 w-8 text-zinc-400 hover:text-zinc-800 hover:bg-zinc-50 dark:hover:text-zinc-200 dark:hover:bg-zinc-900"
                           title="Mark as read"
-                        >
-                          <Check className="size-4" />
-                        </Button>
+                          aria-label="Mark as read"
+                        />
                       </form>
                     )}
                   </div>

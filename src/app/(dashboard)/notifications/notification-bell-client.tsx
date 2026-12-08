@@ -3,6 +3,7 @@
 import { useState, useEffect, useTransition } from "react";
 import { Bell, Check, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,7 @@ export function NotificationBellClient({ initialNotifications, initialUnreadCoun
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
   const [isPending, startTransition] = useTransition();
+  const [pendingTarget, setPendingTarget] = useState<string | null>(null);
 
   // Periodically poll unread count (every 30s)
   useEffect(() => {
@@ -44,6 +46,7 @@ export function NotificationBellClient({ initialNotifications, initialUnreadCoun
   }, []);
 
   function handleMarkRead(id: string) {
+    setPendingTarget(id);
     startTransition(async () => {
       try {
         await markNotificationReadAction(id);
@@ -51,17 +54,22 @@ export function NotificationBellClient({ initialNotifications, initialUnreadCoun
           prev.map((n) => (n.id === id ? { ...n, readAt: new Date().toISOString() } : n))
         );
         setUnreadCount((c) => Math.max(0, c - 1));
-      } catch {}
+      } catch {} finally {
+        setPendingTarget(null);
+      }
     });
   }
 
   function handleMarkAllRead() {
+    setPendingTarget("all");
     startTransition(async () => {
       try {
         await markAllNotificationsReadAction();
         setNotifications((prev) => prev.map((n) => ({ ...n, readAt: new Date().toISOString() })));
         setUnreadCount(0);
-      } catch {}
+      } catch {} finally {
+        setPendingTarget(null);
+      }
     });
   }
 
@@ -94,7 +102,7 @@ export function NotificationBellClient({ initialNotifications, initialUnreadCoun
             </div>
             {unreadCount > 0 && (
               <Button variant="ghost" size="sm" className="h-8 text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100" onClick={handleMarkAllRead} disabled={isPending}>
-                <Check className="size-3 mr-1" />
+                {isPending && pendingTarget === "all" ? <LoadingSpinner size={12} className="mr-1" /> : <Check className="size-3 mr-1" />}
                 Mark All Read
               </Button>
             )}
@@ -134,7 +142,7 @@ export function NotificationBellClient({ initialNotifications, initialUnreadCoun
                         disabled={isPending}
                         title="Mark as read"
                       >
-                        <Check className="size-3" />
+                        {isPending && pendingTarget === n.id ? <LoadingSpinner size={12} /> : <Check className="size-3" />}
                       </Button>
                     )}
                   </div>

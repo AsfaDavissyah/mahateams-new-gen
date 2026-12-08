@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Terminal } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Input } from "@/components/ui/input";
 import {
   Field,
@@ -60,9 +60,9 @@ export default async function ForgotPasswordPage({
                   Demi keamanan, halaman ini tidak akan menampilkan apakah email terdaftar atau tidak.
                 </FieldDescription>
               </Field>
-              <Button type="submit" className="w-full">
+              <SubmitButton className="w-full" loadingText="Mengirim...">
                 Kirim Link Reset
-              </Button>
+              </SubmitButton>
               <Link
                 href="/login"
                 className="inline-flex h-9 w-full items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
