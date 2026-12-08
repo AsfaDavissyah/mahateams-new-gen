@@ -1,4 +1,4 @@
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 
 /** Field form dengan label + error + hint (F5.4). */
 export function FormField({
@@ -22,12 +22,10 @@ export function FormField({
     <Field className={className} data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={htmlFor}>
         {label}
-        {required && <span className="text-red-500"> *</span>}
+        {required && <span className="text-destructive"> *</span>}
       </FieldLabel>
       {children}
-      {hint && !error && (
-        <p className="text-xs text-zinc-400 dark:text-zinc-500">{hint}</p>
-      )}
+      {hint && !error && <FieldDescription className="text-xs">{hint}</FieldDescription>}
       {error && <FieldError>{error}</FieldError>}
     </Field>
   );

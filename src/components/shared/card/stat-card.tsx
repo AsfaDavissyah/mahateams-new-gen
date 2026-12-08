@@ -1,9 +1,10 @@
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 const toneStyles = {
-  default: "text-zinc-950 dark:text-zinc-50",
+  default: "text-foreground",
   blue: "text-blue-700 dark:text-blue-400",
   emerald: "text-emerald-700 dark:text-emerald-400",
   amber: "text-amber-700 dark:text-amber-400",
@@ -34,19 +35,19 @@ export function StatCard({
     <Card className="shadow-none p-0 gap-0">
       <CardContent className="flex items-center justify-between gap-3 px-4 py-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate">
+          <p className="text-xs font-medium text-muted-foreground truncate">
             {label}
           </p>
           <p className={cn("mt-1 text-2xl font-bold tracking-tight", toneStyles[tone])}>
             {value}
           </p>
           {hint && (
-            <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{hint}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
           )}
         </div>
         {Icon && (
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
-            <Icon className="size-5 text-zinc-500 dark:text-zinc-400" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+            <Icon className="size-5 text-muted-foreground" />
           </div>
         )}
       </CardContent>
@@ -55,9 +56,9 @@ export function StatCard({
 
   if (href) {
     return (
-      <a href={href} className="block transition-opacity hover:opacity-80">
+      <Link href={href} className="block transition-opacity hover:opacity-80">
         {body}
-      </a>
+      </Link>
     );
   }
 

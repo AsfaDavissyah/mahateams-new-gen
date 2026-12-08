@@ -15,7 +15,7 @@ export function LoadingSpinner({
     <span
       role="status"
       aria-live="polite"
-      className={cn("inline-flex items-center gap-2 text-zinc-500 dark:text-zinc-400", className)}
+      className={cn("inline-flex items-center gap-2 text-muted-foreground", className)}
     >
       <Loader2 className="animate-spin" style={{ width: size, height: size }} />
       {label && <span className="text-sm">{label}</span>}

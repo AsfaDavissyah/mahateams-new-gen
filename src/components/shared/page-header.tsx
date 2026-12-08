@@ -12,13 +12,13 @@ export function PageHeader({
   return (
     <div className="mb-6">
       {badge && (
-        <Badge variant="outline" className="mb-2 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-800">
+        <Badge variant="outline" className="mb-2 bg-background/80 backdrop-blur-sm">
           {badge}
         </Badge>
       )}
       <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
       {description && (
-        <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1.5 text-sm text-muted-foreground">
           {description}
         </p>
       )}
