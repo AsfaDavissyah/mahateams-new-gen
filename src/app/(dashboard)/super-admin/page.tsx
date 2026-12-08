@@ -15,13 +15,6 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Table,
   TableBody,
   TableCell,
@@ -39,7 +32,9 @@ import { normalizeReportMonth } from "@/lib/attendance-report";
 import { cn } from "@/lib/utils";
 import { DashboardCharts } from "@/components/dashboard-charts";
 import { PageHeader } from "@/components/shared/page-header";
+import { SectionCard } from "@/components/shared/card/section-card";
 import { StatCard } from "@/components/shared/card/stat-card";
+import { TableCard } from "@/components/shared/card/table-card";
 import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
@@ -168,7 +163,6 @@ export default async function SuperAdminDashboardPage({
         {/* Metrics Grid */}
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 animate-in fade-in-50 duration-200">
           {metrics.map((metric) => {
-            const Icon = metric.icon;
             const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&month=${currentMonthKey}&studio=all`;
 
             return (
@@ -202,18 +196,12 @@ export default async function SuperAdminDashboardPage({
   {/* Studio Summary & Live Operations Panel */}
   <section className="grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
     {/* Studio Summary */}
-    <Card className="shadow-none">
-      <CardHeader>
-        <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-          <Building2 className="size-5 text-blue-700 dark:text-blue-400" />
-          Studio Summary
-        </CardTitle>
-        <CardDescription className="text-zinc-500 dark:text-zinc-400">
-          Super Admin centrally monitors data across all active studios.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="p-0">
-        <Table>
+    <TableCard
+      title="Studio Summary"
+      description="Super Admin centrally monitors data across all active studios."
+      icon={Building2}
+    >
+      <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Studio</TableHead>
@@ -258,22 +246,16 @@ export default async function SuperAdminDashboardPage({
             ))}
           </TableBody>
         </Table>
-      </CardContent>
-    </Card>
+    </TableCard>
 
     {/* Live Action/Alert Center */}
     <div className="space-y-4">
-      <Card className="shadow-none">
-        <CardHeader className="pb-3 border-b border-zinc-100 dark:border-zinc-800">
-          <CardTitle className="text-sm font-bold flex items-center gap-1.5 text-zinc-900 dark:text-zinc-50">
-            <ShieldAlert className="size-4 text-blue-700 dark:text-blue-400" />
-            Live Operations & Monitoring
-          </CardTitle>
-          <CardDescription className="text-zinc-500 dark:text-zinc-400">
-            Latest verification statistics and geofence warnings.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="pt-4 space-y-3 text-sm">
+      <SectionCard
+        title="Live Operations & Monitoring"
+        description="Latest verification statistics and geofence warnings."
+        icon={ShieldAlert}
+      >
+        <div className="space-y-3 text-sm">
           {/* Pending Request Badge Button */}
           <div className="flex items-center justify-between p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10">
             <div className="space-y-0.5">
@@ -340,21 +322,15 @@ export default async function SuperAdminDashboardPage({
               Total active debt: <span className="font-semibold text-red-700 dark:text-red-300">{data.workDayBalanceSummary.totalDebtDays} days</span>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
       {/* Picket Duty Info */}
-      <Card className="shadow-none">
-        <CardHeader className="pb-3 border-b border-zinc-100 dark:border-zinc-800">
-          <CardTitle className="text-sm font-bold flex items-center gap-1.5 text-zinc-900 dark:text-zinc-50">
-            <Brush className="size-4 text-blue-700 dark:text-blue-400" />
-            Today&apos;s Picket Duty
-          </CardTitle>
-          <CardDescription className="text-zinc-500 dark:text-zinc-400">
-            Active picket schedules for Kipa & Mahative today.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="pt-4">
+      <SectionCard
+        title="Today's Picket Duty"
+        description="Active picket schedules for Kipa & Mahative today."
+        icon={Brush}
+      >
           {data.picketToday.length === 0 ? (
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               There are no picket duty officers assigned for today.
@@ -386,24 +362,17 @@ export default async function SuperAdminDashboardPage({
               })}
             </div>
           )}
-        </CardContent>
-      </Card>
+      </SectionCard>
     </div>
   </section>
 
   {/* Recent Attendance across all studios */}
-  <Card className="shadow-none">
-    <CardHeader>
-      <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-        <Users className="size-5 text-blue-700 dark:text-blue-400" />
-        Cross-Studio Team Attendance Today
-      </CardTitle>
-      <CardDescription className="text-zinc-500 dark:text-zinc-400">
-        Today&apos;s attendance list of staff across Mahative and Kipa studios.
-      </CardDescription>
-    </CardHeader>
-    <CardContent className="p-0">
-      <Table>
+  <TableCard
+    title="Cross-Studio Team Attendance Today"
+    description="Today's attendance list of staff across Mahative and Kipa studios."
+    icon={Users}
+  >
+    <Table>
         <TableHeader>
           <TableRow>
             <TableHead>Name</TableHead>
@@ -421,8 +390,7 @@ export default async function SuperAdminDashboardPage({
           statusLabel={statusLabel}
         />
       </Table>
-    </CardContent>
-  </Card>
+  </TableCard>
       </div>
     </>
   );
