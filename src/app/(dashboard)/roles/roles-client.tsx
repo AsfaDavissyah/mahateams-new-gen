@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/shared/filters/search-input";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { SectionCard } from "@/components/shared/card/section-card";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -420,23 +420,16 @@ export function RolesClient({
         </Card>
       </section>
 
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-                <UserCog className="size-5 text-blue-700 dark:text-blue-400" />
-                Studio Users
-              </CardTitle>
-              <CardDescription className="mt-0.5 text-zinc-500 dark:text-zinc-400">
-                {isSuperAdmin
-                  ? "Super Admin has full access to create, edit, and manage member accounts."
-                  : "Admin can only view members in their assigned studio."}
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="grid gap-4">
+      <SectionCard
+        title="Studio Users"
+        description={
+          isSuperAdmin
+            ? "Super Admin has full access to create, edit, and manage member accounts."
+            : "Admin can only view members in their assigned studio."
+        }
+        icon={UserCog}
+      >
+        <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3">
             {isSuperAdmin ? (
               <>
@@ -741,8 +734,8 @@ export function RolesClient({
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
