@@ -22,13 +22,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { TableCard } from "@/components/shared/card/table-card";
 import {
   Dialog,
   DialogContent,
@@ -252,17 +246,11 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
         />
       </div>
 
-      <Card className="shadow-none">
-        <CardHeader>
-          <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-            <UserMinus className="size-5 text-zinc-500" />
-            Inactive & Archived Accounts List
-          </CardTitle>
-          <CardDescription>
-            Displaying all deactivated, completed intern, and archived accounts. These accounts cannot log in unless restored.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
+      <TableCard
+        title="Inactive & Archived Accounts List"
+        description="Displaying all deactivated, completed intern, and archived accounts. These accounts cannot log in unless restored."
+        icon={UserMinus}
+      >
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
@@ -344,8 +332,7 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
               </TableBody>
             </Table>
           </div>
-        </CardContent>
-      </Card>
+      </TableCard>
 
       {/* Smart Reactivate Intern Modal Dialog */}
       <Dialog open={internModalOpen} onOpenChange={setInternModalOpen}>
