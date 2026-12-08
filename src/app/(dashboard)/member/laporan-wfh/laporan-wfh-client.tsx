@@ -8,7 +8,7 @@ import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormDialog } from "@/components/shared/form/form-dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Home, Calendar, Clock, BookOpen, CheckCircle, AlertCircle, Edit2, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
@@ -453,14 +453,22 @@ export function LaporanWfhClient({ initialRecords, monthKey, monthOptions, month
       </TableCard>
 
       {/* Edit Modal Dialog */}
-      <Dialog open={!!editingRecord} onOpenChange={(open) => !open && closeEditModal()}>
-        <DialogContent className="sm:max-w-[500px] border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
-          <DialogHeader>
-            <DialogTitle className="text-zinc-900 dark:text-zinc-50">Edit Work Journal</DialogTitle>
-            <DialogDescription className="text-zinc-500 dark:text-zinc-400">
-              Update your work plan or report for {editingRecord && formatDate(editingRecord.attendanceDate)}.
-            </DialogDescription>
-          </DialogHeader>
+      <FormDialog
+        open={!!editingRecord}
+        onOpenChange={(open) => !open && closeEditModal()}
+        title="Edit Work Journal"
+        description={`Update your work plan or report for ${editingRecord ? formatDate(editingRecord.attendanceDate) : ""}.`}
+        footer={
+          <>
+            <Button variant="outline" onClick={closeEditModal} disabled={isSubmitting}>
+              Cancel
+            </Button>
+            <Button onClick={handleSave} disabled={isSubmitting} className="bg-blue-700 hover:bg-blue-800 text-white dark:bg-blue-600 dark:hover:bg-blue-700">
+              {isSubmitting ? "Saving..." : "Save Changes"}
+            </Button>
+          </>
+        }
+      >
           <div className="space-y-4 py-4">
             {editingRecord?.workMode === "WFH" && (
               <div className="space-y-2">
@@ -489,16 +497,7 @@ export function LaporanWfhClient({ initialRecords, monthKey, monthOptions, month
               />
             </div>
           </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={closeEditModal} disabled={isSubmitting} className="border-zinc-200 dark:border-zinc-800">
-              Cancel
-            </Button>
-            <Button onClick={handleSave} disabled={isSubmitting} className="bg-blue-700 hover:bg-blue-800 text-white dark:bg-blue-600 dark:hover:bg-blue-700">
-              {isSubmitting ? "Saving..." : "Save Changes"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
     </div>
   );
 }
