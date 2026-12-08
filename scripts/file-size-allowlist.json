@@ -16,7 +16,6 @@
     "app/(dashboard)/member/corrections/correction-form-client.tsx",
     "app/(dashboard)/member/corrections/page.tsx",
     "app/(dashboard)/member/laporan-wfh/actions.ts",
-    "app/(dashboard)/member/laporan-wfh/laporan-wfh-client.tsx",
     "app/(dashboard)/member/presensi/actions.ts",
     "app/(dashboard)/member/presensi/page.tsx",
     "app/(dashboard)/member/presensi/riwayat/page.tsx",
