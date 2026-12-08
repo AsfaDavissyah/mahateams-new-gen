@@ -48,7 +48,9 @@ import { getMemberDashboardData, parseMonthKey } from "@/data/member-dashboard";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { SectionCard } from "@/components/shared/card/section-card";
 import { StatCard } from "@/components/shared/card/stat-card";
+import { TableCard } from "@/components/shared/card/table-card";
 
 export const dynamic = "force-dynamic";
 
@@ -258,8 +260,6 @@ export default async function MemberDashboardPage({
         metrics.length === 6 ? "md:grid-cols-3 xl:grid-cols-6" : "md:grid-cols-4 xl:grid-cols-8"
       )}>
         {metrics.map((metric) => {
-          const Icon = metric.icon;
-
           return (
             <HoverCard key={metric.label}>
               <HoverCardTrigger
@@ -556,14 +556,11 @@ export default async function MemberDashboardPage({
 
 <div className="grid items-start gap-6 lg:grid-cols-[0.35fr_0.65fr] mt-6">
   {data.internProfile ? (
-    <Card className="shadow-none flex flex-col justify-between">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
-          Internship Supervision
-        </CardTitle>
-        <CardDescription className="text-xs text-zinc-500">Mentor information and remaining internship period</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4 flex-1 flex flex-col justify-between">
+    <SectionCard
+      title="Internship Supervision"
+      description="Mentor information and remaining internship period"
+    >
+      <div className="space-y-4 flex-1 flex flex-col justify-between">
         {/* Mentor Info */}
         <div className="rounded-md border border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-3 flex flex-col gap-1">
           <p className="text-[10px] uppercase tracking-wider font-bold text-zinc-400">Supervisor / Mentor</p>
@@ -634,18 +631,15 @@ export default async function MemberDashboardPage({
             </div>
           );
         })()}
-      </CardContent>
-    </Card>
+      </div>
+    </SectionCard>
   ) : null}
 
-  <Card className={cn("shadow-none", !data.internProfile && "lg:col-span-2")}>
-    <CardHeader>
-      <CardTitle className="text-zinc-900 dark:text-zinc-50">My Attendance History</CardTitle>
-      <CardDescription className="text-zinc-500 dark:text-zinc-400">
-        Recent records for the logged-in account.
-      </CardDescription>
-    </CardHeader>
-    <CardContent className="p-0">
+  <div className={cn(!data.internProfile && "lg:col-span-2")}>
+    <TableCard
+      title="My Attendance History"
+      description="Recent records for the logged-in account."
+    >
       <Table>
         <TableHeader>
           <TableRow>
@@ -683,8 +677,8 @@ export default async function MemberDashboardPage({
           )}
         </TableBody>
       </Table>
-    </CardContent>
-  </Card>
+    </TableCard>
+  </div>
       </div>
     </>
   );
