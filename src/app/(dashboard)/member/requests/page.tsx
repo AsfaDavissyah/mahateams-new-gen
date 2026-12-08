@@ -5,13 +5,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -36,6 +30,7 @@ import { SectionCard } from "@/components/shared/card/section-card";
 import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { formatDate } from "@/lib/dates";
 import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL, REQUEST_TYPE_STYLE } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
@@ -52,15 +47,6 @@ const requestStatusColor: Record<string, string> = {
   REJECTED: "bg-red-100 text-red-800 border-red-300",
   CANCELLED: "bg-zinc-100 text-zinc-800 border-zinc-300",
 };
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
 
 const successMessages: Record<string, string> = {
   created: "Your request was successfully submitted and is pending approval.",

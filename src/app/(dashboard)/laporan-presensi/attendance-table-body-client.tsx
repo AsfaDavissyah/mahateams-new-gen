@@ -3,6 +3,7 @@
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { getMood } from "@/lib/moods";
+import { formatDate } from "@/lib/dates";
 import type { DetailRecord } from "./attendance-detail-dialog";
 
 type Props = {
@@ -17,15 +18,6 @@ function formatTime(dateStr: string | null) {
   return new Intl.DateTimeFormat("en-US", {
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: "Asia/Jakarta",
-  }).format(new Date(dateStr));
-}
-
-function formatDate(dateStr: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
     timeZone: "Asia/Jakarta",
   }).format(new Date(dateStr));
 }

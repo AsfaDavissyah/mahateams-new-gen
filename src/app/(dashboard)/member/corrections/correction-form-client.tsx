@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { CorrectionRecordPicker } from "./correction-record-picker";
+import { formatDate } from "@/lib/dates";
 
 type RecordItem = {
   id: string;
@@ -111,15 +112,6 @@ export function CorrectionFormClient({
 
   const [proposedCheckInTime, setProposedCheckInTime] = useState(policyCheckInTime || "08:00");
   const [proposedCheckOutTime, setProposedCheckOutTime] = useState(policyCheckOutTime || "16:00");
-
-  function formatDate(date: Date) {
-    return new Intl.DateTimeFormat("en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(new Date(date));
-  }
 
   const isWfh = newStatus === "WFH";
   const isPhysical = newStatus === "ON_TIME" || newStatus === "LATE";

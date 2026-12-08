@@ -12,17 +12,12 @@ import { SectionCard } from "@/components/shared/card/section-card";
 import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { formatDate as formatUtcDate } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
 function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+  return formatUtcDate(date, true);
 }
 
 export default async function MemberSchedulesPage() {

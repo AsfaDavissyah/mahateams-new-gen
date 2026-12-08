@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import { formatDate as formatUtcDate } from "@/lib/dates";
 import {
   format,
   parseISO,
@@ -167,13 +168,7 @@ const MONTH_NAMES = [
 ];
 
 function formatDate(date: Date | string) {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(date));
+  return formatUtcDate(date, true);
 }
 
 function formatFullDate(date: Date | string) {

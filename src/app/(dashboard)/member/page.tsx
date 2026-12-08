@@ -46,6 +46,7 @@ import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-pol
 import { requireUser } from "@/lib/auth";
 import { getMemberDashboardData, parseMonthKey } from "@/data/member-dashboard";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/dates";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/card/section-card";
@@ -56,16 +57,6 @@ export const dynamic = "force-dynamic";
 
 const statusLabel = ATTENDANCE_STATUS_LABEL;
 const statusColor = ATTENDANCE_STATUS_STYLE;
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Jakarta",
-  }).format(date);
-}
-
 
 export default async function MemberDashboardPage({
   searchParams,

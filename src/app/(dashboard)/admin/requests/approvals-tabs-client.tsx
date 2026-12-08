@@ -9,6 +9,7 @@ import {
   REQUEST_TYPE_LABEL,
   REQUEST_TYPE_STYLE,
 } from "@/lib/labels";
+import { formatDate } from "@/lib/dates";
 import {
   CheckCircle2,
   XCircle,
@@ -111,17 +112,6 @@ const requestTypeColor = REQUEST_TYPE_STYLE;
 const requestStatusLabel = REQUEST_STATUS_LABEL;
 
 const requestStatusColor = REQUEST_STATUS_STYLE;
-
-function formatDate(date: Date | string | null | undefined) {
-  if (!date) return "-";
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(date));
-}
-
 
 export function ApprovalsTabsClient({
   currentUser,

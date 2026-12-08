@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { ArrowUpDown, ShieldAlert, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { formatDateTimeJakarta as formatDate } from "@/lib/dates";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import {
   Table,
@@ -38,16 +39,6 @@ type AuditLogItem = {
 type Props = {
   logs: AuditLogItem[];
 };
-
-const TZ = "Asia/Jakarta";
-
-function formatDate(date: Date | string) {
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: TZ,
-  }).format(new Date(date));
-}
 
 const ACTION_COLORS: Record<string, string> = {
   PICKET_ASSIGNED: "bg-blue-150 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300",

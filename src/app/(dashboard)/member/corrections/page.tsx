@@ -5,13 +5,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -42,6 +36,7 @@ import { getHelpRules, getMaxCorrectionDays } from "@/lib/default-help-rules";
 export const dynamic = "force-dynamic";
 
 import { AttachmentViewer } from "@/components/attachment-viewer";
+import { formatDate } from "@/lib/dates";
 import { SectionCard } from "@/components/shared/card/section-card";
 import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
@@ -52,15 +47,6 @@ const statusColor = ATTENDANCE_STATUS_STYLE;
 
 const requestStatusLabel = REQUEST_STATUS_LABEL;
 const requestStatusColor = REQUEST_STATUS_STYLE;
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
 
 const ERROR_MESSAGES: Record<string, string> = {
   "missing-fields": "Please complete all form fields.",

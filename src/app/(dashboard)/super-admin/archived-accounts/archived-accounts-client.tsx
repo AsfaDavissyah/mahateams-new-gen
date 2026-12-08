@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { format, parseISO, isValid, startOfDay } from "date-fns";
 import { cn } from "@/lib/utils";
+import { formatDate as formatSimpleDate, formatDateTimeJakarta as formatDate } from "@/lib/dates";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/shared/filters/search-input";
@@ -95,30 +96,6 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
       return matchesSearch && matchesStatus;
     });
   }, [searchQuery, statusFilter, users]);
-
-  function formatDate(dVal: Date | string | null) {
-    if (!dVal) return "-";
-    const d = new Date(dVal);
-    return new Intl.DateTimeFormat("en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "Asia/Jakarta",
-    }).format(d);
-  }
-
-  function formatSimpleDate(dVal: Date | string | null) {
-    if (!dVal) return "-";
-    const d = new Date(dVal);
-    return new Intl.DateTimeFormat("en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      timeZone: "Asia/Jakarta",
-    }).format(d);
-  }
 
   const handleRestoreClick = (u: ArchivedUser) => {
     if (u.memberStatus === "INTERN" && u.internProfile) {

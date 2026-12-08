@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { AttendanceDetailDialog, type DetailRecord } from "./attendance-detail-dialog";
 import { RangePicker } from "@/components/shared/filters/range-picker";
 import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance-report";
+import { formatDate } from "@/lib/dates";
 
 
 type SerializedRecord = DetailRecord;
@@ -28,15 +29,6 @@ type Props = {
   initialStatus: string;
   filterableStatuses: readonly string[];
 };
-
-function formatDate(dateStr: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(dateStr));
-}
 
 function defaultFromKey() {
   const now = new Date();

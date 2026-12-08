@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { formatDate as formatUtcDate } from "@/lib/dates";
 import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 import {
   Dialog,
@@ -112,14 +113,7 @@ type Props = {
 };
 
 function formatDate(dateVal: string | Date) {
-  if (!dateVal) return "-";
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(dateVal));
+  return formatUtcDate(dateVal, true);
 }
 
 function formatTime(dateVal: string | Date | null | undefined) {

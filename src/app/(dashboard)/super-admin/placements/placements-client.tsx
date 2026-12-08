@@ -21,6 +21,7 @@ import { FormDialog } from "@/components/shared/form/form-dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/dates";
 import { createPlacementAction, updatePlacementAction, updatePlacementStatusAction } from "./actions";
 
 type Placement = {
@@ -164,17 +165,6 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
       return 0;
     });
   }, [searchQuery, statusTab, placements, sortField, sortAsc]);
-
-  function formatDate(dVal: Date | string | null) {
-    if (!dVal) return "-";
-    const d = new Date(dVal);
-    return new Intl.DateTimeFormat("en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(d);
-  }
 
   function formatDateForInput(dVal: Date | string | null) {
     if (!dVal) return "";
