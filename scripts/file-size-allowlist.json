@@ -44,7 +44,6 @@
     "app/(dashboard)/super-admin/placements/actions.ts",
     "app/(dashboard)/super-admin/placements/placements-client.tsx",
     "app/(dashboard)/super-admin/studios/actions.ts",
-    "app/(dashboard)/super-admin/studios/studios-client.tsx",
     "app/api/cron/intern-offboarding/route.ts",
     "app/api/cron/reminders/route.ts",
     "components/active-announcements-client.tsx",
