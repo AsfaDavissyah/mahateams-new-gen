@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { TableCard } from "@/components/shared/card/table-card";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -185,6 +186,7 @@ export function StudiosClient({ initialStudios }: Props) {
   const [studios, setStudios] = useState<Studio[]>(initialStudios);
   const [searchQuery, setSearchQuery] = useState("");
   const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<{ id: string; kind: "toggle" | "delete" } | null>(null);
 
   // Add Dialog State
   const [addOpen, setAddOpen] = useState(false);
@@ -409,6 +411,7 @@ export function StudiosClient({ initialStudios }: Props) {
   };
 
   const handleToggleActive = (id: string, currentStatus: boolean) => {
+    setPendingAction({ id, kind: "toggle" });
     startTransition(async () => {
       try {
         const res = await toggleStudioActiveAction(id, currentStatus);
@@ -417,6 +420,8 @@ export function StudiosClient({ initialStudios }: Props) {
         }
       } catch (err: unknown) {
         alert(err instanceof Error ? err.message : "Failed to change studio active status.");
+      } finally {
+        setPendingAction(null);
       }
     });
   };
@@ -426,6 +431,7 @@ export function StudiosClient({ initialStudios }: Props) {
       return;
     }
 
+    setPendingAction({ id: studio.id, kind: "delete" });
     startTransition(async () => {
       try {
         const res = await deleteStudioAction(studio.id);
@@ -434,6 +440,8 @@ export function StudiosClient({ initialStudios }: Props) {
         }
       } catch (err: unknown) {
         alert(err instanceof Error ? err.message : "Failed to delete studio.");
+      } finally {
+        setPendingAction(null);
       }
     });
   };
@@ -545,6 +553,9 @@ export function StudiosClient({ initialStudios }: Props) {
                         : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border-zinc-200 dark:border-zinc-800"
                     )}
                   >
+                    {isPending && pendingAction?.id === s.id && pendingAction.kind === "toggle" ? (
+                      <LoadingSpinner size={12} className="mr-1" />
+                    ) : null}
                     {s.isActive ? "Active" : "Inactive"}
                   </Button>
                 ),
@@ -572,7 +583,11 @@ export function StudiosClient({ initialStudios }: Props) {
                       className="h-8 w-8 p-0 text-red-650 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/20"
                       title="Delete studio"
                     >
-                      <Trash2 className="size-3.5" />
+                      {isPending && pendingAction?.id === s.id && pendingAction.kind === "delete" ? (
+                        <LoadingSpinner size={14} />
+                      ) : (
+                        <Trash2 className="size-3.5" />
+                      )}
                     </Button>
                   </div>
                 ),
@@ -720,9 +735,9 @@ export function StudiosClient({ initialStudios }: Props) {
               <Button type="button" variant="outline" onClick={() => setAddOpen(false)} disabled={isPending}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save Studio"}
-              </Button>
+              <SubmitButton pending={isPending} loadingText="Saving...">
+                Save Studio
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -867,9 +882,9 @@ export function StudiosClient({ initialStudios }: Props) {
               <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={isPending}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save Changes"}
-              </Button>
+              <SubmitButton pending={isPending} loadingText="Saving...">
+                Save Changes
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>

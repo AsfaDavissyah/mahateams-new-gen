@@ -24,6 +24,7 @@ import {
 import { TableCard } from "@/components/shared/card/table-card";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { FormDialog } from "@/components/shared/form/form-dialog";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { restoreAccountAction, type RestoreAccountOptions } from "./actions";
 import { ROLE_LABEL } from "@/lib/roles";
 
@@ -75,6 +76,7 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
   const [calendarMonth, setCalendarMonth] = useState<Date>(() => parseISO(getFutureDateKey(1)));
   const [datePopoverOpen, setDatePopoverOpen] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
 
   const inactiveCount = useMemo(() => users.filter((u) => u.accountStatus === "INACTIVE").length, [users]);
   const archivedCount = useMemo(() => users.filter((u) => u.accountStatus === "ARCHIVED").length, [users]);
@@ -104,6 +106,7 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
       return;
     }
 
+    setRestoringId(u.id);
     startTransition(async () => {
       try {
         const res = await restoreAccountAction(u.id, { actionType: "DIRECT" });
@@ -112,6 +115,8 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
         }
       } catch (err: unknown) {
         alert(err instanceof Error ? err.message : "Failed to restore account.");
+      } finally {
+        setRestoringId(null);
       }
     });
   };
@@ -287,7 +292,7 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
                       onClick={() => handleRestoreClick(u)}
                       className="text-[10px] h-7 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 hover:text-emerald-600 shadow-none"
                     >
-                      <RotateCcw className="size-3 mr-1" />
+                      {restoringId === u.id && isPending ? <LoadingSpinner size={12} className="mr-1" /> : <RotateCcw className="size-3 mr-1" />}
                       Restore Account
                     </Button>
                   ),
@@ -327,6 +332,7 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
                   : "bg-indigo-600 hover:bg-indigo-700 text-white"
               }`}
             >
+              {isPending && <LoadingSpinner size={14} />}
               {isPending ? "Reactivating..." : reactivateMode === "PROMOTE" ? "Promote & Reactivate" : "Extend & Reactivate"}
             </Button>
           </>

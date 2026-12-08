@@ -11,6 +11,8 @@ import { Combobox } from "@/components/ui/combobox";
 import { TableCard } from "@/components/shared/card/table-card";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { FormDialog } from "@/components/shared/form/form-dialog";
+import { SubmitButton } from "@/components/shared/form/submit-button";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/dates";
@@ -61,6 +63,7 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusTab, setStatusTab] = useState<"ALL" | "ACTIVE" | "COMPLETED" | "CANCELLED">("ALL");
   const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<{ id: string; status: "COMPLETED" | "CANCELLED" } | null>(null);
 
   // Sorting State
   const [sortField, setSortField] = useState<string>("userName");
@@ -253,19 +256,24 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
       return;
     }
 
+    setPendingAction({ id, status });
     startTransition(async () => {
-      const res = await updatePlacementStatusAction(id, status);
-      if (res.success && res.placement) {
-        const updated = {
-          ...res.placement,
-          startDate: new Date(res.placement.startDate),
-          endDate: res.placement.endDate ? new Date(res.placement.endDate) : null,
-          createdAt: new Date(res.placement.createdAt),
-        } as Placement;
+      try {
+        const res = await updatePlacementStatusAction(id, status);
+        if (res.success && res.placement) {
+          const updated = {
+            ...res.placement,
+            startDate: new Date(res.placement.startDate),
+            endDate: res.placement.endDate ? new Date(res.placement.endDate) : null,
+            createdAt: new Date(res.placement.createdAt),
+          } as Placement;
 
-        setPlacements(placements.map((p) => (p.id === id ? updated : p)));
-      } else {
-        alert(res.error || "Failed to update placement status.");
+          setPlacements(placements.map((p) => (p.id === id ? updated : p)));
+        } else {
+          alert(res.error || "Failed to update placement status.");
+        }
+      } finally {
+        setPendingAction(null);
       }
     });
   };
@@ -395,7 +403,11 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
                       onClick={() => handleUpdateStatus(p.id, "COMPLETED")}
                       className="text-[11px] h-8 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 hover:text-emerald-600 cursor-pointer shadow-none"
                     >
-                      <Check className="size-3 mr-1" />
+                      {isPending && pendingAction?.id === p.id && pendingAction.status === "COMPLETED" ? (
+                        <LoadingSpinner size={12} className="mr-1" />
+                      ) : (
+                        <Check className="size-3 mr-1" />
+                      )}
                       Complete
                     </Button>
                     <Button
@@ -405,7 +417,11 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
                       onClick={() => handleUpdateStatus(p.id, "CANCELLED")}
                       className="text-[11px] h-8 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-650 cursor-pointer shadow-none"
                     >
-                      <X className="size-3 mr-1" />
+                      {isPending && pendingAction?.id === p.id && pendingAction.status === "CANCELLED" ? (
+                        <LoadingSpinner size={12} className="mr-1" />
+                      ) : (
+                        <X className="size-3 mr-1" />
+                      )}
                       Cancel
                     </Button>
                   </div>
@@ -428,9 +444,9 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
             <Button type="button" variant="outline" onClick={() => setAddOpen(false)} disabled={isPending}>
               Cancel
             </Button>
-            <Button type="submit" form="add-placement-form" disabled={isPending}>
-              {isPending ? "Saving..." : "Save Placement"}
-            </Button>
+            <SubmitButton form="add-placement-form" pending={isPending} loadingText="Saving...">
+              Save Placement
+            </SubmitButton>
           </>
         }
       >
@@ -543,9 +559,9 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
             <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={isPending}>
               Cancel
             </Button>
-            <Button type="submit" form="edit-placement-form" disabled={isPending}>
-              {isPending ? "Updating..." : "Update Placement"}
-            </Button>
+            <SubmitButton form="edit-placement-form" pending={isPending} loadingText="Updating...">
+              Update Placement
+            </SubmitButton>
           </>
         }
       >

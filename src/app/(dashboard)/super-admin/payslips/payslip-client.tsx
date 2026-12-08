@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FormDialog } from "@/components/shared/form/form-dialog";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -111,6 +112,7 @@ export function PayslipClient({
   const [editNotes, setEditNotes] = useState("");
   const [editPdfFile, setEditPdfFile] = useState<File | null>(null);
   const [isEditPending, startEditTransition] = useTransition();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleBulkGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -277,6 +279,7 @@ export function PayslipClient({
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this payslip?")) return;
+    setDeletingId(id);
 
     try {
       await deletePayslip(id);
@@ -285,6 +288,8 @@ export function PayslipClient({
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : "Failed to delete payslip.";
       toast.error(errMsg);
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -353,9 +358,14 @@ export function PayslipClient({
                   <Button type="button" variant="outline" onClick={() => setIsBulkOpen(false)} disabled={isBulkPending}>
                     Batal
                   </Button>
-                  <Button type="submit" form="bulk-payslip-form" disabled={isBulkPending} className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950">
-                    {isBulkPending ? <LoadingSpinner size={16} label="Memproses..." /> : "Generate"}
-                  </Button>
+                  <SubmitButton
+                    form="bulk-payslip-form"
+                    pending={isBulkPending}
+                    loadingText="Memproses..."
+                    className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
+                  >
+                    Generate
+                  </SubmitButton>
                 </>
               }
             >
@@ -418,14 +428,14 @@ export function PayslipClient({
                   >
                     Cancel
                   </Button>
-                  <Button
-                    type="submit"
+                  <SubmitButton
                     form="create-payslip-form"
-                    disabled={isPending}
+                    pending={isPending}
+                    loadingText="Sending..."
                     className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
                   >
-                    {isPending ? <LoadingSpinner size={16} label="Sending..." /> : "Send Payslip"}
-                  </Button>
+                    Send Payslip
+                  </SubmitButton>
                 </>
               }
             >
@@ -583,11 +593,12 @@ export function PayslipClient({
                           <Button
                             size="icon"
                             variant="outline"
+                            disabled={deletingId === p.id}
                             className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
                             title="Delete Payslip"
                             onClick={() => handleDelete(p.id)}
                           >
-                            <Trash2 className="size-4" />
+                            {deletingId === p.id ? <LoadingSpinner size={16} /> : <Trash2 className="size-4" />}
                           </Button>
                         </div>
                       ),
@@ -612,9 +623,14 @@ export function PayslipClient({
               <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)} disabled={isEditPending}>
                 Cancel
               </Button>
-              <Button type="submit" form="edit-payslip-form" disabled={isEditPending} className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950">
-                {isEditPending ? <LoadingSpinner size={16} label="Saving..." /> : "Save"}
-              </Button>
+              <SubmitButton
+                form="edit-payslip-form"
+                pending={isEditPending}
+                loadingText="Saving..."
+                className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
+              >
+                Save
+              </SubmitButton>
             </>
           ) : undefined
         }
