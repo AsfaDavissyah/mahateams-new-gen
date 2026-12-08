@@ -34,6 +34,9 @@ export const ATTENDANCE_STATUS_STYLE: Record<string, string> = {
   OFF_DAY: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
 };
 
+/** Alias lama (attendance-report) — deprecated, pakai ATTENDANCE_STATUS_STYLE. */
+export const ATTENDANCE_STATUS_COLOR = ATTENDANCE_STATUS_STYLE;
+
 export const REQUEST_TYPE_LABEL: Record<string, string> = {
   PERMISSION: "Permission",
   SICK: "Sick Leave",

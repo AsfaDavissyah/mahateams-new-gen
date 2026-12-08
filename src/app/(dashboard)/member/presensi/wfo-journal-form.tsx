@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Send, FileText, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Send, FileText, CheckCircle2, AlertCircle } from "lucide-react";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { saveWfoJournalAction } from "./actions";
 import { toast } from "sonner";
 
@@ -67,16 +67,16 @@ export function WfoJournalForm({ initialJournal, hasCheckedIn, hasCheckedOut }: 
         </p>
       </div>
 
-      <Button type="submit" disabled={loading || !text.trim()} className="w-full sm:w-auto self-start flex items-center gap-1.5 h-9 text-xs">
-        {loading ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : saved ? (
-          <CheckCircle2 className="size-3.5 text-emerald-500" />
-        ) : (
-          <Send className="size-3.5" />
-        )}
-        {loading ? "Saving..." : saved ? "Saved!" : "Save WFO Journal"}
-      </Button>
+      <SubmitButton
+        pending={loading}
+        disabled={!text.trim()}
+        icon={saved ? <CheckCircle2 className="size-3.5 text-emerald-500" /> : <Send className="size-3.5" />}
+        loadingText="Saving..."
+        size="lg"
+        className="w-full sm:w-auto self-start text-xs"
+      >
+        {saved ? "Saved!" : "Save WFO Journal"}
+      </SubmitButton>
     </form>
   );
 }

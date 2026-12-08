@@ -5,23 +5,15 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  ArrowLeftRight,
-  Loader2,
   Trash2,
   RefreshCw,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/card/section-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
+import { FormDialog } from "@/components/shared/form/form-dialog";
 import {
   Select,
   SelectContent,
@@ -231,17 +223,11 @@ export function CalendarGridClient({
 
   return (
     <>
-      <Card className="shadow-none w-full">
-        <CardHeader className="flex-row items-center justify-between gap-2 pb-3">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <CalendarDays className="size-5 text-blue-700 dark:text-blue-400" />
-              {monthLabel}
-            </CardTitle>
-            <CardDescription className="mt-0.5">
-              {totalEventsCount} events this month
-            </CardDescription>
-          </div>
+      <SectionCard
+        title={monthLabel}
+        description={`${totalEventsCount} events this month`}
+        icon={CalendarDays}
+        action={
           <div className="flex items-center gap-2">
             {isSuperAdmin && (
               <Button
@@ -252,7 +238,7 @@ export function CalendarGridClient({
                 className="h-8 text-xs flex items-center gap-1 border-blue-200 hover:bg-blue-50 text-blue-700 dark:border-blue-900 dark:hover:bg-blue-950/30 dark:text-blue-400"
               >
                 {isSyncPending ? (
-                  <Loader2 className="size-3 animate-spin" />
+                  <LoadingSpinner size={12} />
                 ) : (
                   <RefreshCw className="size-3" />
                 )}
@@ -323,8 +309,8 @@ export function CalendarGridClient({
               </a>
             </div>
           </div>
-        </CardHeader>
-        <CardContent>
+        }
+      >
           {/* Day labels */}
           <div className="grid grid-cols-7 mb-1">
             {dayLabels.map((d) => (
@@ -415,22 +401,33 @@ export function CalendarGridClient({
               </span>
             ))}
           </div>
-        </CardContent>
-      </Card>
+      </SectionCard>
 
       {/* dialog for Swap Holiday */}
       {isSuperAdmin && (
-        <Dialog open={dialogOpen} onOpenChange={(v) => { setDialogOpen(v); if (!v) resetForm(); }}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <ArrowLeftRight className="size-5 text-blue-600" />
-                Swap / Transfer Holiday
-              </DialogTitle>
-              <DialogDescription>
-                Transfer a national holiday or joint leave to another date. The original date will become a **Replacement Workday**, and the new date will become a **Company Joint Leave**.
-              </DialogDescription>
-            </DialogHeader>
+        <FormDialog
+          open={dialogOpen}
+          onOpenChange={(v) => { setDialogOpen(v); if (!v) resetForm(); }}
+          title="Swap / Transfer Holiday"
+          description="Transfer a national holiday or joint leave to another date. The original date becomes a Replacement Workday and the new date becomes a Company Joint Leave."
+          footer={
+            <>
+              <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={isPending}>
+                Cancel
+              </Button>
+              <Button onClick={handleSubmit} disabled={isPending} className="bg-blue-700 hover:bg-blue-800 text-white dark:bg-blue-600 dark:hover:bg-blue-700">
+                {isPending ? (
+                  <>
+                    <LoadingSpinner size={16} className="mr-1.5" />
+                    Processing...
+                  </>
+                ) : (
+                  "Transfer"
+                )}
+              </Button>
+            </>
+          }
+        >
 
             <div className="grid gap-4 py-2">
               {/* Studio */}
@@ -540,24 +537,7 @@ export function CalendarGridClient({
                 </div>
               )}
             </div>
-
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={isPending}>
-                Cancel
-              </Button>
-              <Button onClick={handleSubmit} disabled={isPending} className="bg-blue-700 hover:bg-blue-800 text-white dark:bg-blue-600 dark:hover:bg-blue-700">
-                {isPending ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin mr-1.5" />
-                    Processing...
-                  </>
-                ) : (
-                  "Transfer"
-                )}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        </FormDialog>
       )}
     </>
   );

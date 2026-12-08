@@ -4,6 +4,7 @@ import type { Html5Qrcode } from "html5-qrcode";
 import { useEffect, useId, useRef, useState } from "react";
 import { Camera, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Input } from "@/components/ui/input";
 import { submitWfoAttendanceAction } from "./actions";
 
@@ -253,10 +254,13 @@ export function QrScannerForm({
             required
           />
         </div>
-        <Button type="submit" disabled={!canSubmit}>
-          <ScanLine aria-hidden="true" />
+        <SubmitButton
+          disabled={!canSubmit}
+          icon={<ScanLine aria-hidden="true" />}
+          loadingText="Submitting..."
+        >
           {submitLabel}
-        </Button>
+        </SubmitButton>
       </form>
     </div>
   );

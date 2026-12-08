@@ -15,13 +15,6 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Table,
   TableBody,
   TableCell,
@@ -39,36 +32,16 @@ import { normalizeReportMonth } from "@/lib/attendance-report";
 import { cn } from "@/lib/utils";
 import { DashboardCharts } from "@/components/dashboard-charts";
 import { PageHeader } from "@/components/shared/page-header";
+import { InfoBanner } from "@/components/shared/card/info-banner";
+import { SectionCard } from "@/components/shared/card/section-card";
+import { StatCard } from "@/components/shared/card/stat-card";
+import { TableCard } from "@/components/shared/card/table-card";
+import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
 
-const statusLabel: Record<string, string> = {
-  PRESENT: "Present",
-  ON_TIME: "On Time",
-  LATE: "Late",
-  WFH: "WFH",
-  PERMISSION: "Permission",
-  SICK: "Sick Leave",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Replacement Leave",
-  ALPHA: "Alpha",
-  HOLIDAY: "Holiday",
-  OFF_DAY: "Off Day",
-};
-
-const statusColor: Record<string, string> = {
-  PRESENT: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  ON_TIME: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  LATE: "bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-900",
-  WFH: "bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-900",
-  PERMISSION: "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-900",
-  SICK: "bg-violet-100 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300 border-violet-200 dark:border-violet-900",
-  DISPENSATION: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  LEAVE: "bg-sky-100 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-900",
-  ALPHA: "bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300 border-red-200 dark:border-red-900",
-  HOLIDAY: "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700",
-  OFF_DAY: "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700",
-};
+const statusLabel = ATTENDANCE_STATUS_LABEL;
+const statusColor = ATTENDANCE_STATUS_STYLE;
 
 export default async function SuperAdminDashboardPage({
   searchParams,
@@ -162,28 +135,18 @@ export default async function SuperAdminDashboardPage({
 
       {/* High-Contrast Super Admin Action Alert Banner */}
       {data.pendingRequests > 0 && (
-        <div className="rounded-xl border border-amber-500/50 dark:border-amber-400/50 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 dark:from-amber-950/40 dark:via-orange-950/30 dark:to-amber-950/40 p-4 shadow-lg backdrop-blur-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 min-w-0 w-full text-zinc-950 dark:text-zinc-50 my-6">
-          <div className="flex items-start gap-3 min-w-0 flex-1">
-            <div className="size-10 rounded-lg bg-amber-500 text-zinc-950 flex items-center justify-center shrink-0 font-bold shadow-md mt-0.5">
-              <ClipboardList className="size-6 text-zinc-950" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-50 tracking-tight">
-                Super Admin Action Required: Pending Requests Awaiting Approval
-              </h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1 font-medium leading-normal">
-                There are {data.pendingRequests} global leave, sick, or WFH request(s) waiting for Super Admin review and approval.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-col items-start lg:items-end justify-center gap-2 shrink-0 w-full lg:w-auto pt-3 lg:pt-0 border-t lg:border-0 border-amber-500/20">
-            <Badge className="bg-amber-500 text-zinc-950 font-extrabold text-[10px] uppercase tracking-wider hover:bg-amber-400 shrink-0">
-              {data.pendingRequests} Pending Request(s)
-            </Badge>
-            <Button size="sm" render={<Link href="/admin/requests" />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer w-full sm:w-auto">
-              Review Pending Requests ({data.pendingRequests})
-            </Button>
-          </div>
+        <div className="my-6">
+          <InfoBanner
+            tone="warning"
+            icon={ClipboardList}
+            title="Super Admin Action Required: Pending Requests Awaiting Approval"
+            description={`There are ${data.pendingRequests} global leave, sick, or WFH request(s) waiting for Super Admin review and approval.`}
+            action={
+              <Button size="sm" render={<Link href="/admin/requests" />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer w-full sm:w-auto">
+                Review Pending Requests ({data.pendingRequests})
+              </Button>
+            }
+          />
         </div>
       )}
 
@@ -191,7 +154,6 @@ export default async function SuperAdminDashboardPage({
         {/* Metrics Grid */}
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 animate-in fade-in-50 duration-200">
           {metrics.map((metric) => {
-            const Icon = metric.icon;
             const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&month=${currentMonthKey}&studio=all`;
 
             return (
@@ -199,19 +161,13 @@ export default async function SuperAdminDashboardPage({
                 <HoverCardTrigger
                   render={
                     <Link href={targetUrl} className="block h-full">
-                      <Card className="shadow-none h-full flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-800">
-                        <CardHeader className="pb-2">
-                          <CardDescription className="flex items-center gap-2">
-                            <Icon className={cn("size-4", metric.color)} />
-                            {metric.label}
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                          <p className={cn("text-3xl font-semibold", metric.color)}>
-                            {metric.value.toLocaleString("en-US")}
-                          </p>
-                        </CardContent>
-                      </Card>
+                      <StatCard
+                        className="h-full"
+                        label={metric.label}
+                        value={metric.value.toLocaleString("en-US")}
+                        icon={metric.icon}
+                        color={metric.color}
+                      />
                     </Link>
                   }
                 />
@@ -231,18 +187,12 @@ export default async function SuperAdminDashboardPage({
   {/* Studio Summary & Live Operations Panel */}
   <section className="grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
     {/* Studio Summary */}
-    <Card className="shadow-none">
-      <CardHeader>
-        <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-          <Building2 className="size-5 text-blue-700 dark:text-blue-400" />
-          Studio Summary
-        </CardTitle>
-        <CardDescription className="text-zinc-500 dark:text-zinc-400">
-          Super Admin centrally monitors data across all active studios.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="p-0">
-        <Table>
+    <TableCard
+      title="Studio Summary"
+      description="Super Admin centrally monitors data across all active studios."
+      icon={Building2}
+    >
+      <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Studio</TableHead>
@@ -287,22 +237,16 @@ export default async function SuperAdminDashboardPage({
             ))}
           </TableBody>
         </Table>
-      </CardContent>
-    </Card>
+    </TableCard>
 
     {/* Live Action/Alert Center */}
     <div className="space-y-4">
-      <Card className="shadow-none">
-        <CardHeader className="pb-3 border-b border-zinc-100 dark:border-zinc-800">
-          <CardTitle className="text-sm font-bold flex items-center gap-1.5 text-zinc-900 dark:text-zinc-50">
-            <ShieldAlert className="size-4 text-blue-700 dark:text-blue-400" />
-            Live Operations & Monitoring
-          </CardTitle>
-          <CardDescription className="text-zinc-500 dark:text-zinc-400">
-            Latest verification statistics and geofence warnings.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="pt-4 space-y-3 text-sm">
+      <SectionCard
+        title="Live Operations & Monitoring"
+        description="Latest verification statistics and geofence warnings."
+        icon={ShieldAlert}
+      >
+        <div className="space-y-3 text-sm">
           {/* Pending Request Badge Button */}
           <div className="flex items-center justify-between p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10">
             <div className="space-y-0.5">
@@ -369,21 +313,15 @@ export default async function SuperAdminDashboardPage({
               Total active debt: <span className="font-semibold text-red-700 dark:text-red-300">{data.workDayBalanceSummary.totalDebtDays} days</span>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
       {/* Picket Duty Info */}
-      <Card className="shadow-none">
-        <CardHeader className="pb-3 border-b border-zinc-100 dark:border-zinc-800">
-          <CardTitle className="text-sm font-bold flex items-center gap-1.5 text-zinc-900 dark:text-zinc-50">
-            <Brush className="size-4 text-blue-700 dark:text-blue-400" />
-            Today&apos;s Picket Duty
-          </CardTitle>
-          <CardDescription className="text-zinc-500 dark:text-zinc-400">
-            Active picket schedules for Kipa & Mahative today.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="pt-4">
+      <SectionCard
+        title="Today's Picket Duty"
+        description="Active picket schedules for Kipa & Mahative today."
+        icon={Brush}
+      >
           {data.picketToday.length === 0 ? (
             <p className="text-sm text-zinc-500 dark:text-zinc-400">
               There are no picket duty officers assigned for today.
@@ -415,24 +353,17 @@ export default async function SuperAdminDashboardPage({
               })}
             </div>
           )}
-        </CardContent>
-      </Card>
+      </SectionCard>
     </div>
   </section>
 
   {/* Recent Attendance across all studios */}
-  <Card className="shadow-none">
-    <CardHeader>
-      <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-        <Users className="size-5 text-blue-700 dark:text-blue-400" />
-        Cross-Studio Team Attendance Today
-      </CardTitle>
-      <CardDescription className="text-zinc-500 dark:text-zinc-400">
-        Today&apos;s attendance list of staff across Mahative and Kipa studios.
-      </CardDescription>
-    </CardHeader>
-    <CardContent className="p-0">
-      <Table>
+  <TableCard
+    title="Cross-Studio Team Attendance Today"
+    description="Today's attendance list of staff across Mahative and Kipa studios."
+    icon={Users}
+  >
+    <Table>
         <TableHeader>
           <TableRow>
             <TableHead>Name</TableHead>
@@ -450,8 +381,7 @@ export default async function SuperAdminDashboardPage({
           statusLabel={statusLabel}
         />
       </Table>
-    </CardContent>
-  </Card>
+  </TableCard>
       </div>
     </>
   );

@@ -1,37 +1,21 @@
 "use client";
 
 import React, { useMemo, useState, useTransition } from "react";
-import { Plus, Search, Check, X, Milestone, ArrowUpDown, Pencil } from "lucide-react";
+import { Plus, Check, X, Milestone, ArrowUpDown, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
 import { Combobox } from "@/components/ui/combobox";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { TableCard } from "@/components/shared/card/table-card";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
+import { FormDialog } from "@/components/shared/form/form-dialog";
+import { SubmitButton } from "@/components/shared/form/submit-button";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/dates";
 import { createPlacementAction, updatePlacementAction, updatePlacementStatusAction } from "./actions";
 
 type Placement = {
@@ -79,6 +63,7 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusTab, setStatusTab] = useState<"ALL" | "ACTIVE" | "COMPLETED" | "CANCELLED">("ALL");
   const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<{ id: string; status: "COMPLETED" | "CANCELLED" } | null>(null);
 
   // Sorting State
   const [sortField, setSortField] = useState<string>("userName");
@@ -176,17 +161,6 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
     });
   }, [searchQuery, statusTab, placements, sortField, sortAsc]);
 
-  function formatDate(dVal: Date | string | null) {
-    if (!dVal) return "-";
-    const d = new Date(dVal);
-    return new Intl.DateTimeFormat("en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(d);
-  }
-
   function formatDateForInput(dVal: Date | string | null) {
     if (!dVal) return "";
     const d = new Date(dVal);
@@ -282,19 +256,24 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
       return;
     }
 
+    setPendingAction({ id, status });
     startTransition(async () => {
-      const res = await updatePlacementStatusAction(id, status);
-      if (res.success && res.placement) {
-        const updated = {
-          ...res.placement,
-          startDate: new Date(res.placement.startDate),
-          endDate: res.placement.endDate ? new Date(res.placement.endDate) : null,
-          createdAt: new Date(res.placement.createdAt),
-        } as Placement;
+      try {
+        const res = await updatePlacementStatusAction(id, status);
+        if (res.success && res.placement) {
+          const updated = {
+            ...res.placement,
+            startDate: new Date(res.placement.startDate),
+            endDate: res.placement.endDate ? new Date(res.placement.endDate) : null,
+            createdAt: new Date(res.placement.createdAt),
+          } as Placement;
 
-        setPlacements(placements.map((p) => (p.id === id ? updated : p)));
-      } else {
-        alert(res.error || "Failed to update placement status.");
+          setPlacements(placements.map((p) => (p.id === id ? updated : p)));
+        } else {
+          alert(res.error || "Failed to update placement status.");
+        }
+      } finally {
+        setPendingAction(null);
       }
     });
   };
@@ -315,24 +294,13 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
 
           {/* Row 2: Search input and Add Placement button below tabs */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 min-w-0 w-full">
-            <div className="relative flex-1 max-w-full sm:max-w-xs">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search member or studio..."
-                className="pl-9 pr-8 h-9 text-xs"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-                >
-                  <X className="size-4" />
-                </button>
-              )}
-            </div>
+            <SearchInput
+              className="flex-1 max-w-full sm:max-w-xs"
+              value={searchQuery}
+              onChange={setSearchQuery}
+              onClear={() => setSearchQuery("")}
+              placeholder="Search member or studio..."
+            />
             <Button onClick={() => setAddOpen(true)} size="sm" className="h-9 text-xs shrink-0 cursor-pointer">
               <Plus className="size-4 mr-1.5" />
               Add Placement
@@ -341,140 +309,150 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
         </div>
       </Tabs>
 
-      <Card className="shadow-none rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 min-w-0 w-full max-w-full">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2 text-base font-bold">
-            <Milestone className="size-5 text-blue-600 dark:text-blue-400" />
-            Staff/Intern Placement List ({sortedAndFilteredPlacements.length})
-          </CardTitle>
-          <CardDescription className="text-xs text-zinc-500 dark:text-zinc-400">
-            Temporary physical studio assignment history for member WFO GPS presence validation.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto min-w-0 w-full max-w-full">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead onClick={() => handleSort("userName")} className="cursor-pointer select-none hover:bg-zinc-50/50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1.5">
-                      Member <ArrowUpDown className="size-3.5 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("studio")} className="cursor-pointer select-none hover:bg-zinc-50/50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1.5">
-                      Assigned Placement Studio <ArrowUpDown className="size-3.5 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("startDate")} className="cursor-pointer select-none hover:bg-zinc-50/50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1.5">
-                      Start Date <ArrowUpDown className="size-3.5 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("endDate")} className="cursor-pointer select-none hover:bg-zinc-50/50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1.5">
-                      End Date <ArrowUpDown className="size-3.5 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead>Notes / Reason</TableHead>
-                  <TableHead onClick={() => handleSort("status")} className="cursor-pointer select-none hover:bg-zinc-50/50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1.5">
-                      Status <ArrowUpDown className="size-3.5 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sortedAndFilteredPlacements.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8 text-zinc-500 text-sm">
-                      No placement data found.
-                    </TableCell>
-                  </TableRow>
+      <TableCard
+        title={`Staff/Intern Placement List (${sortedAndFilteredPlacements.length})`}
+        description="Temporary physical studio assignment history for member WFO GPS presence validation."
+        icon={Milestone}
+      >
+        <DataTable<Placement>
+          data={sortedAndFilteredPlacements}
+          rowKey={(p) => p.id}
+          emptyTitle="No placement data found."
+          columns={[
+            {
+              header: (
+                <button type="button" onClick={() => handleSort("userName")} className="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                  Member <ArrowUpDown className="size-3.5 text-zinc-400" />
+                </button>
+              ),
+              cell: (p) => (
+                <div className="flex flex-col">
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-100 text-xs">{p.user.name}</span>
+                  <span className="text-[10px] text-zinc-500">{p.user.email}</span>
+                </div>
+              ),
+            },
+            {
+              header: (
+                <button type="button" onClick={() => handleSort("studio")} className="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                  Assigned Placement Studio <ArrowUpDown className="size-3.5 text-zinc-400" />
+                </button>
+              ),
+              className: "font-medium text-xs text-zinc-800 dark:text-zinc-200",
+              cell: (p) => p.studio.name,
+            },
+            {
+              header: (
+                <button type="button" onClick={() => handleSort("startDate")} className="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                  Start Date <ArrowUpDown className="size-3.5 text-zinc-400" />
+                </button>
+              ),
+              className: "text-xs font-mono",
+              cell: (p) => formatDate(p.startDate),
+            },
+            {
+              header: (
+                <button type="button" onClick={() => handleSort("endDate")} className="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                  End Date <ArrowUpDown className="size-3.5 text-zinc-400" />
+                </button>
+              ),
+              className: "text-xs font-mono",
+              cell: (p) =>
+                p.endDate ? formatDate(p.endDate) : (
+                  <span className="text-zinc-400 italic text-[11px]">Ongoing</span>
+                ),
+            },
+            {
+              header: "Notes / Reason",
+              className: "max-w-[200px] truncate text-xs",
+              cell: (p) => <span title={p.reason || "-"}>{p.reason || "-"}</span>,
+            },
+            {
+              header: (
+                <button type="button" onClick={() => handleSort("status")} className="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                  Status <ArrowUpDown className="size-3.5 text-zinc-400" />
+                </button>
+              ),
+              cell: (p) => (
+                <Badge variant="outline" className={cn("text-[10px] shadow-none font-semibold", statusColor[p.status])}>
+                  {statusLabel[p.status]}
+                </Badge>
+              ),
+            },
+            {
+              header: "Action",
+              headClassName: "text-right",
+              className: "text-right",
+              cell: (p) =>
+                p.status === "ACTIVE" ? (
+                  <div className="flex justify-end gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() => openEditModal(p)}
+                      className="text-[11px] h-8 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer shadow-none"
+                    >
+                      <Pencil className="size-3 mr-1 text-zinc-500" />
+                      Edit
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() => handleUpdateStatus(p.id, "COMPLETED")}
+                      className="text-[11px] h-8 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 hover:text-emerald-600 cursor-pointer shadow-none"
+                    >
+                      {isPending && pendingAction?.id === p.id && pendingAction.status === "COMPLETED" ? (
+                        <LoadingSpinner size={12} className="mr-1" />
+                      ) : (
+                        <Check className="size-3 mr-1" />
+                      )}
+                      Complete
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() => handleUpdateStatus(p.id, "CANCELLED")}
+                      className="text-[11px] h-8 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-650 cursor-pointer shadow-none"
+                    >
+                      {isPending && pendingAction?.id === p.id && pendingAction.status === "CANCELLED" ? (
+                        <LoadingSpinner size={12} className="mr-1" />
+                      ) : (
+                        <X className="size-3 mr-1" />
+                      )}
+                      Cancel
+                    </Button>
+                  </div>
                 ) : (
-                  sortedAndFilteredPlacements.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-zinc-900 dark:text-zinc-100 text-xs">{p.user.name}</span>
-                          <span className="text-[10px] text-zinc-500">{p.user.email}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-medium text-xs text-zinc-800 dark:text-zinc-200">
-                        {p.studio.name}
-                      </TableCell>
-                      <TableCell className="text-xs font-mono">{formatDate(p.startDate)}</TableCell>
-                      <TableCell className="text-xs font-mono">
-                        {p.endDate ? formatDate(p.endDate) : (
-                          <span className="text-zinc-400 italic text-[11px]">Ongoing</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="max-w-[200px] truncate text-xs" title={p.reason || "-"}>
-                        {p.reason || "-"}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className={cn("text-[10px] shadow-none font-semibold", statusColor[p.status])}>
-                          {statusLabel[p.status]}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {p.status === "ACTIVE" ? (
-                          <div className="flex justify-end gap-1.5">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              disabled={isPending}
-                              onClick={() => openEditModal(p)}
-                              className="text-[11px] h-8 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer shadow-none"
-                            >
-                              <Pencil className="size-3 mr-1 text-zinc-500" />
-                              Edit
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              disabled={isPending}
-                              onClick={() => handleUpdateStatus(p.id, "COMPLETED")}
-                              className="text-[11px] h-8 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 hover:text-emerald-600 cursor-pointer shadow-none"
-                            >
-                              <Check className="size-3 mr-1" />
-                              Complete
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              disabled={isPending}
-                              onClick={() => handleUpdateStatus(p.id, "CANCELLED")}
-                              className="text-[11px] h-8 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-650 cursor-pointer shadow-none"
-                            >
-                              <X className="size-3 mr-1" />
-                              Cancel
-                            </Button>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-zinc-400 italic font-mono">{statusLabel[p.status]}</span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+                  <span className="text-xs text-zinc-400 italic font-mono">{statusLabel[p.status]}</span>
+                ),
+            },
+          ] satisfies DataTableColumn<Placement>[]}
+        />
+      </TableCard>
 
       {/* Add Placement Dialog */}
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Add Member Placement</DialogTitle>
-            <DialogDescription>Assign a member to another branch studio for a specific period.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleAddSubmit} className="space-y-4">
+      <FormDialog
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        title="Add Member Placement"
+        description="Assign a member to another branch studio for a specific period."
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setAddOpen(false)} disabled={isPending}>
+              Cancel
+            </Button>
+            <SubmitButton form="add-placement-form" pending={isPending} loadingText="Saving...">
+              Save Placement
+            </SubmitButton>
+          </>
+        }
+      >
+          <form id="add-placement-form" onSubmit={handleAddSubmit} className="space-y-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="filter-home-studio" className="text-xs font-medium text-zinc-500">Filter by Member's Home Studio</Label>
+              <Label htmlFor="filter-home-studio" className="text-xs font-medium text-zinc-500">Filter by Member&apos;s Home Studio</Label>
               <select
                 id="filter-home-studio"
                 className="h-9 w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 px-2.5 text-xs outline-none"
@@ -567,27 +545,27 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
                 {addError}
               </p>
             )}
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setAddOpen(false)} disabled={isPending}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save Placement"}
-              </Button>
-            </DialogFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
 
       {/* Edit Placement Dialog */}
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Edit Active Placement</DialogTitle>
-            <DialogDescription>Update target studio, dates, or placement reason for {editUserName}.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleEditSubmit} className="space-y-4">
+      <FormDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        title="Edit Active Placement"
+        description={`Update target studio, dates, or placement reason for ${editUserName}.`}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={isPending}>
+              Cancel
+            </Button>
+            <SubmitButton form="edit-placement-form" pending={isPending} loadingText="Updating...">
+              Update Placement
+            </SubmitButton>
+          </>
+        }
+      >
+          <form id="edit-placement-form" onSubmit={handleEditSubmit} className="space-y-4">
             <div className="grid gap-1.5">
               <Label>Member</Label>
               <Input value={editUserName} disabled className="bg-zinc-100 dark:bg-zinc-900 text-zinc-500" />
@@ -651,18 +629,8 @@ export function PlacementsClient({ initialPlacements, users, studios }: Props) {
                 {editError}
               </p>
             )}
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={isPending}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? "Updating..." : "Update Placement"}
-              </Button>
-            </DialogFooter>
           </form>
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
     </div>
   );
 }

@@ -4,14 +4,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SubmitButton } from "@/components/shared/form/submit-button";
+import { CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -32,32 +26,20 @@ import {
 } from "@/data/requests";
 import { cancelRequestAction } from "./actions";
 import { RequestFormClient } from "./request-form-client";
+import { SectionCard } from "@/components/shared/card/section-card";
+import { TableCard } from "@/components/shared/card/table-card";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { formatDate } from "@/lib/dates";
+import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL, REQUEST_TYPE_STYLE } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
 
-const requestTypeLabel: Record<string, string> = {
-  PERMISSION: "Personal Leave",
-  SICK: "Official Sick Leave",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Annual Leave",
-  WFH: "WFH",
-};
+const requestTypeLabel = REQUEST_TYPE_LABEL;
 
-const requestTypeColor: Record<string, string> = {
-  PERMISSION: "bg-amber-100 text-amber-800",
-  SICK: "bg-violet-100 text-violet-800",
-  DISPENSATION: "bg-emerald-100 text-emerald-800",
-  LEAVE: "bg-blue-100 text-blue-800",
-  WFH: "bg-indigo-100 text-indigo-800",
-};
+const requestTypeColor = REQUEST_TYPE_STYLE;
 
-const requestStatusLabel: Record<string, string> = {
-  PENDING: "Pending",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-  CANCELLED: "Cancelled",
-};
+const requestStatusLabel = REQUEST_STATUS_LABEL;
 
 const requestStatusColor: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800 border-amber-300",
@@ -65,15 +47,6 @@ const requestStatusColor: Record<string, string> = {
   REJECTED: "bg-red-100 text-red-800 border-red-300",
   CANCELLED: "bg-zinc-100 text-zinc-800 border-zinc-300",
 };
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
 
 const successMessages: Record<string, string> = {
   created: "Your request was successfully submitted and is pending approval.",
@@ -128,16 +101,7 @@ export default async function MemberRequestsPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <PlusCircle className="size-5 text-zinc-700" />
-              Create Request
-            </CardTitle>
-            <CardDescription>
-              Fill in the request details. The default status is PENDING.
-            </CardDescription>
-          </CardHeader>
+        <SectionCard className="h-fit" icon={PlusCircle} title="Create Request" description="Fill in the request details. The default status is PENDING.">
           <CardContent>
             {currentUser.memberStatus === "TEAM" && (
               <div className="mb-4 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/20 p-3 flex items-center justify-between">
@@ -158,19 +122,9 @@ export default async function MemberRequestsPage() {
               replacementDates={replacementDates}
             />
           </CardContent>
-        </Card>
+        </SectionCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="size-5 text-zinc-700" />
-              Request History
-            </CardTitle>
-            <CardDescription>
-              List of submitted requests and their current review status.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <TableCard icon={FileText} title="Request History" description="List of submitted requests and their current review status.">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -187,8 +141,8 @@ export default async function MemberRequestsPage() {
               <TableBody>
                 {requests.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center text-zinc-500">
-                      No request history found.
+                    <TableCell colSpan={8} className="p-0">
+                      <EmptyState title="No request history found." />
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -225,15 +179,14 @@ export default async function MemberRequestsPage() {
                         {request.status === "PENDING" ? (
                           <form action={cancelRequestAction}>
                             <input type="hidden" name="requestId" value={request.id} />
-                            <Button
-                              type="submit"
+                            <SubmitButton
                               variant="ghost"
                               size="icon"
+                              icon={<Trash2 className="size-4" />}
                               className="size-8 text-zinc-500 hover:text-red-600"
                               title="Cancel Request"
-                            >
-                              <Trash2 className="size-4" />
-                            </Button>
+                              aria-label="Cancel Request"
+                            />
                           </form>
                         ) : (
                           <span className="text-xs text-zinc-400">-</span>
@@ -244,8 +197,7 @@ export default async function MemberRequestsPage() {
                 )}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
+          </TableCard>
       </div>
     </>
   );

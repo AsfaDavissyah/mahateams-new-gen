@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Loader2, Clock, ShieldAlert } from "lucide-react";
+import { Clock, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import {
   upsertWeeklyWorkRulesAction,
   updateStudioWeekStartAction,
@@ -393,7 +394,7 @@ export function WorkdaySettingsClient({ studios }: Props) {
         {savedMsg && <p className="text-xs text-emerald-700 font-medium">{savedMsg}</p>}
         {error && <p className="text-xs text-red-600">{error}</p>}
         <Button onClick={handleSave} disabled={isPending} className="font-semibold">
-          {isPending ? <Loader2 className="size-4 animate-spin mr-2" /> : null}
+          {isPending ? <LoadingSpinner size={16} className="mr-2" /> : null}
           Save Studio Workday Settings
         </Button>
       </CardFooter>

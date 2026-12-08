@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Terminal } from "lucide-react";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { PasswordInput } from "@/components/password-input";
 import {
   Field,
@@ -70,12 +71,13 @@ export default async function ResetPasswordPage({
                   className="dark:border-zinc-800 dark:bg-zinc-950"
                 />
               </Field>
-              <button
-                type="submit"
-                className="inline-flex h-9 w-full items-center justify-center rounded-md bg-zinc-950 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-zinc-900 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
+              <SubmitButton
+                size="lg"
+                loadingText="Menyimpan..."
+                className="w-full bg-zinc-950 text-white shadow-xs hover:bg-zinc-900 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 Simpan Password Baru
-              </button>
+              </SubmitButton>
             </FieldGroup>
           </form>
         )}

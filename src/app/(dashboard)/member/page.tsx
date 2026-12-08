@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card";
@@ -24,6 +25,7 @@ import { WfhForm } from "@/app/(dashboard)/member/presensi/wfh-form";
 import { WfoJournalForm } from "@/app/(dashboard)/member/presensi/wfo-journal-form";
 import { FileText } from "lucide-react";
 import { getHelpRules } from "@/lib/default-help-rules";
+import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 import { attendanceSuccessMessages, attendanceErrorMessages } from "@/lib/attendance-messages";
 import {
   Dialog,
@@ -45,45 +47,17 @@ import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-pol
 import { requireUser } from "@/lib/auth";
 import { getMemberDashboardData, parseMonthKey } from "@/data/member-dashboard";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/dates";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { SectionCard } from "@/components/shared/card/section-card";
+import { StatCard } from "@/components/shared/card/stat-card";
+import { TableCard } from "@/components/shared/card/table-card";
 
 export const dynamic = "force-dynamic";
 
-const statusLabel: Record<string, string> = {
-  PRESENT: "Present",
-  ON_TIME: "On Time",
-  LATE: "Late",
-  WFH: "WFH",
-  PERMISSION: "Permission",
-  SICK: "Sick Leave",
-  LEAVE: "Replacement Leave",
-  ALPHA: "Absent",
-  HOLIDAY: "Holiday",
-  OFF_DAY: "Off Day",
-};
-
-const statusColor: Record<string, string> = {
-  PRESENT: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  ON_TIME: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  LATE: "bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-900",
-  WFH: "bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-900",
-  PERMISSION: "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-900",
-  SICK: "bg-violet-100 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300 border-violet-200 dark:border-violet-900",
-  LEAVE: "bg-sky-100 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-900",
-  ALPHA: "bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300 border-red-200 dark:border-red-900",
-  HOLIDAY: "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700",
-  OFF_DAY: "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700",
-};
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Jakarta",
-  }).format(date);
-}
-
+const statusLabel = ATTENDANCE_STATUS_LABEL;
+const statusColor = ATTENDANCE_STATUS_STYLE;
 
 export default async function MemberDashboardPage({
   searchParams,
@@ -278,30 +252,20 @@ export default async function MemberDashboardPage({
         metrics.length === 6 ? "md:grid-cols-3 xl:grid-cols-6" : "md:grid-cols-4 xl:grid-cols-8"
       )}>
         {metrics.map((metric) => {
-          const Icon = metric.icon;
-
           return (
             <HoverCard key={metric.label}>
               <HoverCardTrigger
                 render={
-                  <Card className="shadow-none h-full flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
-                    <CardHeader className="p-3.5 pb-1">
-                      <CardDescription className="flex items-center gap-1.5 text-[11px] font-medium">
-                        <Icon className={cn("size-4 shrink-0", metric.color)} />
-                        <span className="truncate select-none">{metric.label}</span>
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="p-3.5 pt-0">
-                      <p className={cn("text-2xl font-bold tracking-tight", metric.color)}>
-                        {metric.value.toLocaleString("en-US")}
-                      </p>
-                      {metric.subValue && (
-                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate font-medium">
-                          {metric.subValue}
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
+                  <div className="cursor-pointer h-full transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm rounded-2xl">
+                    <StatCard
+                      className="h-full"
+                      label={metric.label}
+                      value={metric.value.toLocaleString("en-US")}
+                      icon={metric.icon}
+                      color={metric.color}
+                      hint={metric.subValue}
+                    />
+                  </div>
                 }
               />
               <HoverCardContent side="top" align="center" className="w-auto px-3 py-1.5 text-xs">
@@ -572,10 +536,14 @@ export default async function MemberDashboardPage({
       </CardHeader>
       <CardContent className="pt-0">
         <form action={createPersonalQrCredentialAction}>
-          <Button type="submit" size="sm" className="w-full sm:w-auto bg-zinc-950 text-white hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 font-semibold cursor-pointer">
-            <ShieldCheck className="mr-1.5 size-4" />
+          <SubmitButton
+            size="sm"
+            icon={<ShieldCheck className="size-4" />}
+            loadingText="Activating..."
+            className="w-full sm:w-auto bg-zinc-950 text-white hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 font-semibold cursor-pointer"
+          >
             Activate QR Card
-          </Button>
+          </SubmitButton>
         </form>
       </CardContent>
     </Card>
@@ -584,14 +552,11 @@ export default async function MemberDashboardPage({
 
 <div className="grid items-start gap-6 lg:grid-cols-[0.35fr_0.65fr] mt-6">
   {data.internProfile ? (
-    <Card className="shadow-none flex flex-col justify-between">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
-          Internship Supervision
-        </CardTitle>
-        <CardDescription className="text-xs text-zinc-500">Mentor information and remaining internship period</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4 flex-1 flex flex-col justify-between">
+    <SectionCard
+      title="Internship Supervision"
+      description="Mentor information and remaining internship period"
+    >
+      <div className="space-y-4 flex-1 flex flex-col justify-between">
         {/* Mentor Info */}
         <div className="rounded-md border border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-3 flex flex-col gap-1">
           <p className="text-[10px] uppercase tracking-wider font-bold text-zinc-400">Supervisor / Mentor</p>
@@ -662,18 +627,15 @@ export default async function MemberDashboardPage({
             </div>
           );
         })()}
-      </CardContent>
-    </Card>
+      </div>
+    </SectionCard>
   ) : null}
 
-  <Card className={cn("shadow-none", !data.internProfile && "lg:col-span-2")}>
-    <CardHeader>
-      <CardTitle className="text-zinc-900 dark:text-zinc-50">My Attendance History</CardTitle>
-      <CardDescription className="text-zinc-500 dark:text-zinc-400">
-        Recent records for the logged-in account.
-      </CardDescription>
-    </CardHeader>
-    <CardContent className="p-0">
+  <div className={cn(!data.internProfile && "lg:col-span-2")}>
+    <TableCard
+      title="My Attendance History"
+      description="Recent records for the logged-in account."
+    >
       <Table>
         <TableHeader>
           <TableRow>
@@ -686,12 +648,9 @@ export default async function MemberDashboardPage({
         <TableBody>
           {data.recentAttendance.length === 0 ? (
             <TableRow>
-              <TableCell
-                colSpan={4}
-                className="h-24 text-center text-sm text-zinc-500"
-              >
-                No attendance records yet.
-              </TableCell>
+              <TableCell colSpan={4} className="p-0">
+                      <EmptyState title="No attendance records yet." />
+                    </TableCell>
             </TableRow>
           ) : (
             data.recentAttendance.map((item) => (
@@ -714,8 +673,8 @@ export default async function MemberDashboardPage({
           )}
         </TableBody>
       </Table>
-    </CardContent>
-  </Card>
+    </TableCard>
+  </div>
       </div>
     </>
   );

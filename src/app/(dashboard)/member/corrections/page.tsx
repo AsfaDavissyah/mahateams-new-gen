@@ -4,14 +4,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SubmitButton } from "@/components/shared/form/submit-button";
+import { CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -22,6 +16,12 @@ import {
 } from "@/components/ui/table";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { requireUser } from "@/lib/auth";
+import {
+  ATTENDANCE_STATUS_LABEL,
+  ATTENDANCE_STATUS_STYLE,
+  REQUEST_STATUS_LABEL,
+  REQUEST_STATUS_STYLE,
+} from "@/lib/labels";
 import {
   getActiveAttendancePolicy,
   getCorrectableRecords,
@@ -36,55 +36,17 @@ import { getHelpRules, getMaxCorrectionDays } from "@/lib/default-help-rules";
 export const dynamic = "force-dynamic";
 
 import { AttachmentViewer } from "@/components/attachment-viewer";
+import { formatDate } from "@/lib/dates";
+import { SectionCard } from "@/components/shared/card/section-card";
+import { TableCard } from "@/components/shared/card/table-card";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 
-const statusLabel: Record<string, string> = {
-  PRESENT: "Present",
-  ON_TIME: "On Time",
-  LATE: "Late",
-  WFH: "WFH",
-  PERMISSION: "Personal Leave",
-  SICK: "Sick Leave",
-  DISPENSATION: "Official Dispensation",
-  LEAVE: "Annual Leave",
-  ALPHA: "Absent",
-  HOLIDAY: "Holiday",
-  OFF_DAY: "Off Day",
-};
+const statusLabel = ATTENDANCE_STATUS_LABEL;
+const statusColor = ATTENDANCE_STATUS_STYLE;
 
-const statusColor: Record<string, string> = {
-  PRESENT: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/50",
-  ON_TIME: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/50",
-  LATE: "bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-900/50",
-  WFH: "bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-900/50",
-  PERMISSION: "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-900/50",
-  SICK: "bg-violet-100 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300 border-violet-200 dark:border-violet-900/50",
-  DISPENSATION: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/50",
-  LEAVE: "bg-sky-100 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-900/50",
-  ALPHA: "bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300 border-red-200 dark:border-red-900/50",
-  HOLIDAY: "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700",
-  OFF_DAY: "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700",
-};
-
-const requestStatusLabel: Record<string, string> = {
-  PENDING: "Pending",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-};
-const requestStatusColor: Record<string, string> = {
-  PENDING: "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-900/50",
-  APPROVED: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-900/50",
-  REJECTED: "bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300 border-red-300 dark:border-red-900/50",
-};
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
+const requestStatusLabel = REQUEST_STATUS_LABEL;
+const requestStatusColor = REQUEST_STATUS_STYLE;
 
 const ERROR_MESSAGES: Record<string, string> = {
   "missing-fields": "Please complete all form fields.",
@@ -201,16 +163,7 @@ export default async function MemberCorrectionsPage({
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-              <PlusCircle className="size-5 text-zinc-700 dark:text-zinc-300" />
-              Submit Correction
-            </CardTitle>
-            <CardDescription>
-              Select the attendance date you want to correct.
-            </CardDescription>
-          </CardHeader>
+        <SectionCard className="h-fit" icon={PlusCircle} title="Submit Correction" description="Select the attendance date you want to correct.">
           <CardContent>
             <CorrectionFormClient
               recentRecords={recentRecords}
@@ -225,18 +178,8 @@ export default async function MemberCorrectionsPage({
               policyCheckOutTime={policyCheckOutTime}
             />
           </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Archive className="size-5 text-zinc-700" />
-              Correction History
-            </CardTitle>
-            <CardDescription>
-              List of submitted attendance correction requests.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        </SectionCard>
+        <TableCard icon={Archive} title="Correction History" description="List of submitted attendance correction requests.">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -253,11 +196,8 @@ export default async function MemberCorrectionsPage({
               <TableBody>
                 {corrections.length === 0 ? (
                   <TableRow>
-                    <TableCell
-                      colSpan={8}
-                      className="h-24 text-center text-sm text-zinc-500"
-                    >
-                      No attendance correction requests submitted yet.
+                    <TableCell colSpan={8} className="p-0">
+                      <EmptyState title="No attendance correction requests submitted yet." />
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -307,10 +247,15 @@ export default async function MemberCorrectionsPage({
                         {corr.status === "PENDING" ? (
                           <form action={cancelCorrectionAction} method="POST">
                             <input type="hidden" name="correctionId" value={corr.id} />
-                            <Button type="submit" size="sm" variant="ghost" className="text-red-650 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-8 px-2">
-                              <Trash2 className="size-4 mr-1" />
+                            <SubmitButton
+                              size="sm"
+                              variant="ghost"
+                              icon={<Trash2 className="size-4" />}
+                              loadingText="Cancelling..."
+                              className="text-red-650 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-8 px-2"
+                            >
                               Cancel
-                            </Button>
+                            </SubmitButton>
                           </form>
                         ) : (
                           <span className="text-xs text-zinc-400">-</span>
@@ -321,8 +266,7 @@ export default async function MemberCorrectionsPage({
                 )}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
+          </TableCard>
       </div>
     </>
   );

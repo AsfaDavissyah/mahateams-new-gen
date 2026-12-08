@@ -1,8 +1,9 @@
 "use client";
 
 import { useTransition } from "react";
-import { Loader2, Home, RotateCcw } from "lucide-react";
+import { Home, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { setWfhScheduleAction, resetWfoScheduleAction } from "./actions";
 
 type ToggleProps = {
@@ -38,7 +39,7 @@ export function ToggleScheduleButton({ userId, workDate, isWfh }: ToggleProps) {
       disabled={isPending}
     >
       {isPending ? (
-        <Loader2 className="size-3.5 animate-spin" />
+        <LoadingSpinner size={14} />
       ) : isWfh ? (
         <RotateCcw className="size-3.5" />
       ) : (

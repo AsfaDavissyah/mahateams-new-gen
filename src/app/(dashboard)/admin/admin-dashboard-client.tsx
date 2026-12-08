@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition, useMemo } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { Textarea } from "@/components/ui/textarea";
 import {
   AlertTriangle,
@@ -23,8 +24,6 @@ import {
   Megaphone,
   Check,
   X,
-  Loader2,
-  ChevronLeft,
   ChevronRight,
   FileText,
   CheckCircle2,
@@ -32,6 +31,7 @@ import {
   CalendarDays
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 import { createPersonalQrCredentialAction } from "@/app/(dashboard)/member/presensi/actions";
 import { WfhForm } from "@/app/(dashboard)/member/presensi/wfh-form";
 import { WfoJournalForm } from "@/app/(dashboard)/member/presensi/wfo-journal-form";
@@ -53,24 +53,20 @@ import { quickReviewRequestAction } from "./requests/actions";
 import { quickReviewCorrectionAction } from "./corrections/actions";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
-import { formatMonthLabel } from "@/lib/calendar";
+import { InfoBanner } from "@/components/shared/card/info-banner";
+import { SectionCard } from "@/components/shared/card/section-card";
+import { StatCard } from "@/components/shared/card/stat-card";
+import { TableCard } from "@/components/shared/card/table-card";
 import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import type { PersonalCalendarMonthData } from "@/app/(dashboard)/member/calendar-actions";
 
 type Props = {
-  currentUser: {
-    id: string;
-    name: string;
-    email: string;
-    role: string;
-    defaultStudioId: string | null;
-  };
+  defaultStudioId: string | null;
   defaultTab?: "personal" | "studio";
   data: {
     studio: { name: string; address: string | null } | null;
-    activeMembers: number;
     summary: AttendanceSummary;
-    pendingRequests: number;
     recentAttendance: Array<{
       id: string;
       workMode: string;
@@ -91,12 +87,7 @@ type Props = {
     personalAnnualLeaveBalance?: number;
     selectedMonth: { year: number; monthIndex: number; monthKey?: string };
     personalSummary: AttendanceSummary;
-    personalSchedules: Array<{
-      workDate: Date;
-      workMode: string;
-      note: string | null;
-    }>;
-    qrCredential: { qrUid: string; issuedAt: Date } | null;
+    hasQrCredential: boolean;
     todayRecord: {
       checkInAt: Date | null;
       checkOutAt: Date | null;
@@ -129,22 +120,6 @@ type Props = {
       reason: string;
       requestedBy: { name: string; email: string };
     }>;
-    studioMembers?: Array<{
-      id: string;
-      name: string;
-    }>;
-    calendarEvents?: Array<{
-      id: string;
-      title: string;
-      type: string;
-      startDate: Date;
-      endDate: Date;
-    }>;
-    apiHolidays?: Array<{
-      dateKey: string;
-      label: string;
-      isCutiBersama: boolean;
-    }>;
     activeAnnouncements: Array<{
       id: string;
       title: string;
@@ -154,44 +129,14 @@ type Props = {
       priority: number;
     }>;
   };
-  days: { date: Date; dateKey: string; dayNumber: number }[];
-  leadingBlankDays: number;
-  todayKey: string;
-  scheduleByDateMap: Record<string, { workMode: string; note: string | null }>;
-  attendanceByDateMap: Record<string, { status: string; isManualCorrection: boolean; workMode: string }>;
   rulesWfoContent?: string;
   rulesPlanContent?: string;
   rulesReportContent?: string;
   initialCalendarData: PersonalCalendarMonthData;
 };
 
-const statusLabel: Record<string, string> = {
-  PRESENT: "Present",
-  ON_TIME: "On Time",
-  LATE: "Late",
-  WFH: "WFH",
-  PERMISSION: "Permission",
-  SICK: "Sick",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Replacement Day",
-  ALPHA: "Alpha",
-  HOLIDAY: "Holiday",
-  OFF_DAY: "Holiday",
-};
-
-const statusColor: Record<string, string> = {
-  PRESENT: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  ON_TIME: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  LATE: "bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-200 dark:border-orange-900",
-  WFH: "bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-900",
-  PERMISSION: "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-900",
-  SICK: "bg-violet-100 dark:bg-violet-950/50 text-violet-800 dark:text-violet-300 border-violet-200 dark:border-violet-900",
-  DISPENSATION: "bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  LEAVE: "bg-sky-100 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-900",
-  ALPHA: "bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300 border-red-200 dark:border-red-900",
-  HOLIDAY: "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700",
-  OFF_DAY: "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700",
-};
+const statusLabel = ATTENDANCE_STATUS_LABEL;
+const statusColor = ATTENDANCE_STATUS_STYLE;
 
 function formatTime(date: Date | null | string) {
   if (!date) return "-";
@@ -214,14 +159,9 @@ function getErrorMessage(error: unknown, fallback: string) {
 }
 
 export function AdminDashboardClient({
-  currentUser,
+  defaultStudioId,
   defaultTab = "personal",
   data,
-  days,
-  leadingBlankDays,
-  todayKey,
-  scheduleByDateMap,
-  attendanceByDateMap,
   rulesWfoContent,
   rulesPlanContent,
   rulesReportContent,
@@ -423,7 +363,7 @@ export function AdminDashboardClient({
         <div className="space-y-6 animate-in fade-in-50 duration-200">
           <ActiveAnnouncementsClient announcements={data.activeAnnouncements} />
 
-          {data.qrCredential ? (
+          {data.hasQrCredential ? (
             <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-white p-4 shadow-sm animate-in fade-in duration-200 dark:border-zinc-800 dark:bg-zinc-950">
               <div className="flex items-center gap-3 text-sm text-zinc-650 dark:text-zinc-400">
                 <div className="flex size-9 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/50">
@@ -458,10 +398,14 @@ export function AdminDashboardClient({
               </CardHeader>
               <CardContent className="pt-0">
                 <form action={createPersonalQrCredentialAction}>
-                  <Button type="submit" size="sm" className="w-full sm:w-auto bg-zinc-950 text-white hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 font-semibold cursor-pointer">
-                    <ShieldCheck className="mr-1.5 size-4" />
+                  <SubmitButton
+                    size="sm"
+                    icon={<ShieldCheck className="size-4" />}
+                    loadingText="Activating..."
+                    className="w-full sm:w-auto bg-zinc-950 text-white hover:bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 font-semibold cursor-pointer"
+                  >
                     Activate QR Card
-                  </Button>
+                  </SubmitButton>
                 </form>
               </CardContent>
             </Card>
@@ -560,24 +504,17 @@ export function AdminDashboardClient({
 
           <section className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-8 my-6 animate-in fade-in-50 duration-200">
             {personalMetrics.map((metric) => {
-              const Icon = metric.icon;
               return (
                 <HoverCard key={metric.label}>
                   <HoverCardTrigger
                     render={
-                      <Card className="shadow-none h-full flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
-                        <CardHeader className="pb-2">
-                          <CardDescription className="flex items-center gap-2">
-                            <Icon className={cn("size-4", metric.color)} />
-                            {metric.label}
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                          <p className={cn("text-3xl font-semibold", metric.color)}>
-                            {metric.value.toLocaleString("id-ID")}
-                          </p>
-                        </CardContent>
-                      </Card>
+                      <StatCard
+                        className="h-full cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
+                        label={metric.label}
+                        value={metric.value.toLocaleString("id-ID")}
+                        icon={metric.icon}
+                        color={metric.color}
+                      />
                     }
                   />
                   <HoverCardContent side="top" align="center" className="w-auto px-3 py-1.5 text-xs">
@@ -777,32 +714,24 @@ export function AdminDashboardClient({
           {/* High-Contrast Pending Action Alert Banner */}
           {((data.pendingRequestList && data.pendingRequestList.length > 0) ||
             (data.pendingCorrectionList && data.pendingCorrectionList.length > 0)) && (
-            <div className="rounded-xl border border-amber-500/50 dark:border-amber-400/50 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 dark:from-amber-950/40 dark:via-orange-950/30 dark:to-amber-950/40 p-4 shadow-lg backdrop-blur-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 min-w-0 w-full text-zinc-950 dark:text-zinc-50">
-              <div className="flex items-start gap-3 min-w-0 flex-1">
-                <div className="size-10 rounded-lg bg-amber-500 text-zinc-950 flex items-center justify-center shrink-0 font-bold shadow-md mt-0.5">
-                  <ShieldCheck className="size-6 text-zinc-950" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-50 tracking-tight">
-                    Attention Required: Approvals Pending Review
-                  </h3>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1 font-medium leading-normal">
-                    {data.pendingRequestList && data.pendingRequestList.length > 0
-                      ? `${data.pendingRequestList.length} leave/sick request(s)`
-                      : ""}
-                    {data.pendingRequestList && data.pendingRequestList.length > 0 && data.pendingCorrectionList && data.pendingCorrectionList.length > 0
-                      ? " and "
-                      : ""}
-                    {data.pendingCorrectionList && data.pendingCorrectionList.length > 0
-                      ? `${data.pendingCorrectionList.length} attendance correction(s)`
-                      : ""} await your review for studio approval.
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-col items-start lg:items-end justify-center gap-2 shrink-0 w-full lg:w-auto pt-3 lg:pt-0 border-t lg:border-0 border-amber-500/20">
-                <Badge className="bg-amber-500 text-zinc-950 font-extrabold text-[10px] uppercase tracking-wider hover:bg-amber-400 shrink-0">
-                  {((data.pendingRequestList?.length || 0) + (data.pendingCorrectionList?.length || 0))} Pending Item(s)
-                </Badge>
+            <InfoBanner
+              tone="warning"
+              icon={ShieldCheck}
+              title="Attention Required: Approvals Pending Review"
+              description={
+                <>
+                  {data.pendingRequestList && data.pendingRequestList.length > 0
+                    ? `${data.pendingRequestList.length} leave/sick request(s)`
+                    : ""}
+                  {data.pendingRequestList && data.pendingRequestList.length > 0 && data.pendingCorrectionList && data.pendingCorrectionList.length > 0
+                    ? " and "
+                    : ""}
+                  {data.pendingCorrectionList && data.pendingCorrectionList.length > 0
+                    ? `${data.pendingCorrectionList.length} attendance correction(s)`
+                    : ""} await your review for studio approval.
+                </>
+              }
+              action={
                 <div className="flex flex-wrap items-center gap-2">
                   {data.pendingRequestList && data.pendingRequestList.length > 0 && (
                     <Button size="sm" render={<Link href="/admin/requests" />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer">
@@ -815,35 +744,28 @@ export function AdminDashboardClient({
                     </Button>
                   )}
                 </div>
-              </div>
-            </div>
+              }
+            />
           )}
 
           {/* Studio Metrics */}
           <section className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 my-6 animate-in fade-in-50 duration-200">
             {studioMetrics.map((metric) => {
-              const Icon = metric.icon;
               const monthKey = `${data.selectedMonth.year}-${String(data.selectedMonth.monthIndex + 1).padStart(2, "0")}`;
-              const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&month=${monthKey}&studio=${currentUser.defaultStudioId || "all"}`;
+              const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&month=${monthKey}&studio=${defaultStudioId || "all"}`;
 
               return (
                 <HoverCard key={metric.label}>
                   <HoverCardTrigger
                     render={
                       <Link href={targetUrl} className="block h-full">
-                        <Card className="shadow-none h-full flex flex-col justify-between cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-800">
-                          <CardHeader className="pb-2">
-                            <CardDescription className="flex items-center gap-2">
-                              <Icon className={cn("size-4", metric.color)} />
-                              {metric.label}
-                            </CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <p className={cn("text-3xl font-semibold", metric.color)}>
-                              {metric.value.toLocaleString("id-ID")}
-                            </p>
-                          </CardContent>
-                        </Card>
+                        <StatCard
+                          className="h-full cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-800"
+                          label={metric.label}
+                          value={metric.value.toLocaleString("id-ID")}
+                          icon={metric.icon}
+                          color={metric.color}
+                        />
                       </Link>
                     }
                   />
@@ -863,17 +785,12 @@ export function AdminDashboardClient({
           {/* Category 4: Quick Approvals (Pending Request & Corrections) */}
           {((data.pendingRequestList && data.pendingRequestList.length > 0) ||
             (data.pendingCorrectionList && data.pendingCorrectionList.length > 0)) ? (
-            <Card className="shadow-none">
-              <CardHeader className="pb-3 border-b border-zinc-100 dark:border-zinc-800">
-                <CardTitle className="text-base text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-                  <ShieldCheck className="size-5 text-blue-700 dark:text-blue-400" />
-                  Quick Approvals
-                </CardTitle>
-                <CardDescription className="text-xs text-zinc-500">
-                  Quickly review member requests and attendance corrections for your studio.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-4 space-y-4">
+            <SectionCard
+              title="Quick Approvals"
+              description="Quickly review member requests and attendance corrections for your studio."
+              icon={ShieldCheck}
+            >
+              <div className="space-y-4">
                 {/* 1. Requests (Sakit, Cuti, Izin) */}
                 {data.pendingRequestList && data.pendingRequestList.length > 0 && (
                   <div className="space-y-2.5">
@@ -901,7 +818,7 @@ export function AdminDashboardClient({
                                 onClick={() => handleQuickReviewRequest(req.id, false)}
                                 disabled={isPending || isReviewing}
                               >
-                                {isReviewing ? <Loader2 className="size-3 animate-spin" /> : <X className="size-3 mr-1" />}
+                                {isReviewing ? <LoadingSpinner size={12} /> : <X className="size-3 mr-1" />}
                                 Reject
                               </Button>
                               <Button
@@ -911,7 +828,7 @@ export function AdminDashboardClient({
                                 onClick={() => handleQuickReviewRequest(req.id, true)}
                                 disabled={isPending || isReviewing}
                               >
-                                {isReviewing ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3 mr-1" />}
+                                {isReviewing ? <LoadingSpinner size={12} /> : <Check className="size-3 mr-1" />}
                                 Approve
                               </Button>
                             </div>
@@ -946,7 +863,7 @@ export function AdminDashboardClient({
                                 onClick={() => handleQuickReviewCorrection(corr.id, false)}
                                 disabled={isPending || isReviewing}
                               >
-                                {isReviewing ? <Loader2 className="size-3 animate-spin" /> : <X className="size-3 mr-1" />}
+                                {isReviewing ? <LoadingSpinner size={12} /> : <X className="size-3 mr-1" />}
                                 Reject
                               </Button>
                               <Button
@@ -956,7 +873,7 @@ export function AdminDashboardClient({
                                 onClick={() => handleQuickReviewCorrection(corr.id, true)}
                                 disabled={isPending || isReviewing}
                               >
-                                {isReviewing ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3 mr-1" />}
+                                {isReviewing ? <LoadingSpinner size={12} /> : <Check className="size-3 mr-1" />}
                                 Approve
                               </Button>
                             </div>
@@ -966,8 +883,8 @@ export function AdminDashboardClient({
                     </div>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </SectionCard>
           ) : (
             <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex flex-col items-center justify-center text-center">
               <div className="rounded-full bg-emerald-50 dark:bg-emerald-950/20 p-2.5 text-emerald-600 mb-3">
@@ -981,17 +898,12 @@ export function AdminDashboardClient({
           {/* Picket Duty Info & Broadcast Announcement */}
           <div className="grid gap-6 md:grid-cols-3">
             {/* Picket Duty Info */}
-            <Card className="md:col-span-2 shadow-none">
-              <CardHeader className="pb-3 border-b border-zinc-100 dark:border-zinc-800">
-                <CardTitle className="text-sm font-bold flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-                  <Brush className="size-4 text-blue-700 dark:text-blue-400" />
-                  Today&apos;s Picket Duty
-                </CardTitle>
-                <CardDescription className="text-zinc-500 dark:text-zinc-400">
-                  Daily studio clean-up and order responsibility.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-4">
+            <SectionCard
+              className="md:col-span-2"
+              title="Today's Picket Duty"
+              description="Daily studio clean-up and order responsibility."
+              icon={Brush}
+            >
                 {data.picketToday.length === 0 ? (
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     There are no picket duty officers assigned for today.
@@ -1017,8 +929,7 @@ export function AdminDashboardClient({
                     ))}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+            </SectionCard>
 
             {/* Broadcast Announcement Card */}
             <Card className="shadow-none flex flex-col justify-between">
@@ -1050,7 +961,7 @@ export function AdminDashboardClient({
                   onClick={handleBroadcast}
                   disabled={isPending || !announcementMsg.trim()}
                 >
-                  {isPending ? <Loader2 className="size-3.5 animate-spin mr-1.5" /> : null}
+                  {isPending ? <LoadingSpinner size={14} className="mr-1.5" /> : null}
                   Broadcast Message
                 </Button>
               </CardContent>
@@ -1058,62 +969,51 @@ export function AdminDashboardClient({
           </div>
 
           {/* Recent Attendance (Tabel Presensi Tim) */}
-          <Card className="shadow-none">
-            <CardHeader>
-              <CardTitle className="text-base text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-                <Users className="size-5 text-blue-700 dark:text-blue-400" />
-                Today&apos;s Team Attendance
-              </CardTitle>
-              <CardDescription className="text-zinc-500 dark:text-zinc-400">
-                Attendance list for studio staff {data.studio?.name ?? ""} today.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Attendance Location</TableHead>
-                    <TableHead>Mode</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Check-in</TableHead>
-                    <TableHead>Check-out</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.recentAttendance.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="h-24 text-center text-sm text-zinc-500">
-                        No staff attendance data for today.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    data.recentAttendance.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell className="font-medium">
-                          <div>{item.user.name}</div>
-                          <div className="text-xs font-normal text-zinc-500">{item.user.email}</div>
-                        </TableCell>
-                        <TableCell>{item.locationStudio?.name ?? "No location required"}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-300">
-                            {item.workMode}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className={statusColor[item.status]}>
-                            {statusLabel[item.status] ?? item.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{formatTime(item.checkInAt)}</TableCell>
-                        <TableCell>{formatTime(item.checkOutAt)}</TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+          <TableCard
+            title="Today's Team Attendance"
+            description={`Attendance list for studio staff ${data.studio?.name ?? ""} today.`}
+            icon={Users}
+          >
+              <DataTable
+                data={data.recentAttendance}
+                rowKey={(item) => item.id}
+                emptyTitle="No staff attendance data for today."
+                columns={[
+                  {
+                    header: "Name",
+                    className: "font-medium",
+                    cell: (item) => (
+                      <>
+                        <div>{item.user.name}</div>
+                        <div className="text-xs font-normal text-zinc-500">{item.user.email}</div>
+                      </>
+                    ),
+                  },
+                  {
+                    header: "Attendance Location",
+                    cell: (item) => item.locationStudio?.name ?? "No location required",
+                  },
+                  {
+                    header: "Mode",
+                    cell: (item) => (
+                      <Badge variant="outline" className="dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-300">
+                        {item.workMode}
+                      </Badge>
+                    ),
+                  },
+                  {
+                    header: "Status",
+                    cell: (item) => (
+                      <Badge variant="secondary" className={statusColor[item.status]}>
+                        {statusLabel[item.status] ?? item.status}
+                      </Badge>
+                    ),
+                  },
+                  { header: "Check-in", cell: (item) => formatTime(item.checkInAt) },
+                  { header: "Check-out", cell: (item) => formatTime(item.checkOutAt) },
+                ] satisfies DataTableColumn<(typeof data.recentAttendance)[number]>[]}
+              />
+          </TableCard>
         </div>
       )}
     </div>

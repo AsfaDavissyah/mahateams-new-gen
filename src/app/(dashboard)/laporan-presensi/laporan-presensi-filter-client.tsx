@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { RangePicker } from "@/components/shared/filters/range-picker";
 import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance-report";
 
 function defaultFromKey() {
@@ -60,9 +60,11 @@ export function LaporanPresensiFilterClient({
         <label htmlFor="report-range" className="text-sm font-medium">
           Periode
         </label>
-        <DateRangePicker
-          value={{ from: initialFrom, to: initialTo }}
+        <RangePicker
+          from={initialFrom}
+          to={initialTo}
           onChange={({ from, to }) => {
+            if (!from || !to) return;
             const params = new URLSearchParams(searchParams.toString());
             params.set("from", from);
             params.set("to", to);

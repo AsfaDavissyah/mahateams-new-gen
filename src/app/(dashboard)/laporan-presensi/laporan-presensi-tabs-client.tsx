@@ -3,15 +3,17 @@
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
+import { Table, TableHeader, TableRow, TableHead } from "@/components/ui/table";
 import { AttendanceTableBodyClient } from "./attendance-table-body-client";
 import { FileText, Home, ArrowUpDown, Search, X } from "lucide-react";
 import { getMood } from "@/lib/moods";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TableCard } from "@/components/shared/card/table-card";
 import { Badge } from "@/components/ui/badge";
 import { AttendanceDetailDialog, type DetailRecord } from "./attendance-detail-dialog";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { RangePicker } from "@/components/shared/filters/range-picker";
 import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance-report";
+import { formatDate } from "@/lib/dates";
 
 
 type SerializedRecord = DetailRecord;
@@ -27,15 +29,6 @@ type Props = {
   initialStatus: string;
   filterableStatuses: readonly string[];
 };
-
-function formatDate(dateStr: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(dateStr));
-}
 
 function defaultFromKey() {
   const now = new Date();
@@ -64,7 +57,8 @@ export function LaporanPresensiTabsClient({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const updateRangeFilter = ({ from, to }: { from: string; to: string }) => {
+  const updateRangeFilter = ({ from, to }: { from?: string; to?: string }) => {
+    if (!from || !to) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set("from", from);
     params.set("to", to);
@@ -305,25 +299,19 @@ export function LaporanPresensiTabsClient({
         </div>
 
         <TabsContent value="attendance-log">
-          <Card className="shadow-none">
-            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-                  <FileText className="size-5 text-blue-700 dark:text-blue-400" />
-                  Attendance Details
-                </CardTitle>
-                <CardDescription className="text-zinc-500 dark:text-zinc-400">
-                  Detailed list of check-in and check-out logs for team members.
-                </CardDescription>
-              </div>
-
+          <TableCard
+            title="Attendance Details"
+            description="Detailed list of check-in and check-out logs for team members."
+            icon={FileText}
+            action={
               <div className="flex flex-wrap items-end gap-3">
                 <div className="grid gap-1.5">
                   <label htmlFor="report-range" className="text-xs font-medium text-muted-foreground">
                     Period
                   </label>
-                  <DateRangePicker
-                    value={{ from: initialFrom, to: initialTo }}
+                  <RangePicker
+                    from={initialFrom}
+                    to={initialTo}
                     onChange={updateRangeFilter}
                   />
                 </div>
@@ -358,8 +346,8 @@ export function LaporanPresensiTabsClient({
                   </button>
                 )}
               </div>
-            </CardHeader>
-            <CardContent className="p-0">
+            }
+          >
               <div className="overflow-x-auto min-w-0 w-full max-w-full">
                 <Table>
                 <TableHeader>
@@ -416,7 +404,6 @@ export function LaporanPresensiTabsClient({
                 />
               </Table>
             </div>
-          </CardContent>
           {sortedRecords.length > attendancePageSize && (
             <div className="flex flex-col gap-2 border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
               <span>
@@ -429,82 +416,82 @@ export function LaporanPresensiTabsClient({
               </div>
             </div>
           )}
-        </Card>
+        </TableCard>
       </TabsContent>
 
       <TabsContent value="journals">
-        <Card className="shadow-none">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-              <Home className="size-5 text-sky-700 dark:text-sky-400" />
-              Daily Work Journal (WFO & WFH)
-            </CardTitle>
-            <CardDescription className="text-zinc-500 dark:text-zinc-400">
-              Manage morning work plans and end-of-day reports of team members (Team & Intern).
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto min-w-0 w-full max-w-full">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Mode</TableHead>
-                    <TableHead>Default Studio</TableHead>
-                    <TableHead className="w-[30%]">Morning Work Plan</TableHead>
-                    <TableHead className="w-[30%]">End-of-Day Report / Journal</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {paginatedJournalRecords.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="h-24 text-center text-sm text-zinc-500">
-                        No daily journals found for the selected filter.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    paginatedJournalRecords.map((item) => (
-                      <TableRow key={item.id} className="align-top hover:bg-zinc-50/50 dark:hover:bg-zinc-900/10">
-                        <TableCell className="font-medium pt-3">
-                          <div className="flex items-center gap-2">
-                            <div className={`size-8 rounded-full flex items-center justify-center text-lg shrink-0 border select-none ${getMood(item.user.currentMood).bgColor} ${getMood(item.user.currentMood).borderColor}`} title={getMood(item.user.currentMood).label}>
-                              {getMood(item.user.currentMood).emoji}
-                            </div>
-                            <div>
-                              <div className="text-zinc-900 dark:text-zinc-100">{item.user.name}</div>
-                              <div className="text-xs text-zinc-500 dark:text-zinc-400">{item.user.email}</div>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="pt-3">{formatDate(item.attendanceDate)}</TableCell>
-                        <TableCell className="pt-3">
-                          <Badge variant="outline" className="text-[10px]">
-                            {item.workMode}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="pt-3">{item.ownerStudio.name}</TableCell>
-                        <TableCell className="pt-3 pb-3">
-                          {item.workMode === "WFH" ? (
-                            <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
-                              {item.wfhPlan || "—"}
-                            </div>
-                          ) : (
-                            <span className="text-zinc-400 text-xs italic">WFO (No morning work plan)</span>
-                          )}
-                        </TableCell>
-                        <TableCell className="pt-3 pb-3">
-                          <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
-                            {item.wfhReport || "—"}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
+        <TableCard
+          title="Daily Work Journal (WFO & WFH)"
+          description="Manage morning work plans and end-of-day reports of team members (Team & Intern)."
+          icon={Home}
+        >
+            <DataTable<SerializedRecord>
+              data={paginatedJournalRecords}
+              rowKey={(item) => item.id}
+              emptyTitle="No daily journals found for the selected filter."
+              columns={[
+                {
+                  header: "Name",
+                  className: "font-medium align-top pt-3",
+                  cell: (item) => {
+                    const mood = getMood(item.user.currentMood);
+                    return (
+                      <div className="flex items-center gap-2">
+                        <div className={`size-8 rounded-full flex items-center justify-center text-lg shrink-0 border select-none ${mood.bgColor} ${mood.borderColor}`} title={mood.label}>
+                          {mood.emoji}
+                        </div>
+                        <div>
+                          <div className="text-zinc-900 dark:text-zinc-100">{item.user.name}</div>
+                          <div className="text-xs text-zinc-500 dark:text-zinc-400">{item.user.email}</div>
+                        </div>
+                      </div>
+                    );
+                  },
+                },
+                {
+                  header: "Date",
+                  className: "align-top pt-3",
+                  cell: (item) => formatDate(item.attendanceDate),
+                },
+                {
+                  header: "Mode",
+                  className: "align-top pt-3",
+                  cell: (item) => (
+                    <Badge variant="outline" className="text-[10px]">
+                      {item.workMode}
+                    </Badge>
+                  ),
+                },
+                {
+                  header: "Default Studio",
+                  className: "align-top pt-3",
+                  cell: (item) => item.ownerStudio.name,
+                },
+                {
+                  header: "Morning Work Plan",
+                  headClassName: "w-[30%]",
+                  className: "align-top pt-3 pb-3",
+                  cell: (item) =>
+                    item.workMode === "WFH" ? (
+                      <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
+                        {item.wfhPlan || "—"}
+                      </div>
+                    ) : (
+                      <span className="text-zinc-400 text-xs italic">WFO (No morning work plan)</span>
+                    ),
+                },
+                {
+                  header: "End-of-Day Report / Journal",
+                  headClassName: "w-[30%]",
+                  className: "align-top pt-3 pb-3",
+                  cell: (item) => (
+                    <div className="rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-2.5 text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
+                      {item.wfhReport || "—"}
+                    </div>
+                  ),
+                },
+              ] satisfies DataTableColumn<SerializedRecord>[]}
+            />
             {journalRecords.length > journalPageSize && (
               <div className="flex flex-col gap-2 border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
                 <span>
@@ -517,7 +504,7 @@ export function LaporanPresensiTabsClient({
                 </div>
               </div>
             )}
-          </Card>
+          </TableCard>
         </TabsContent>
       </Tabs>
 
@@ -525,8 +512,6 @@ export function LaporanPresensiTabsClient({
         record={enrichedDetailRecord}
         open={isDetailOpen}
         onOpenChange={setIsDetailOpen}
-        statusColor={statusColor}
-        statusLabel={statusLabel}
       />
     </div>
   );

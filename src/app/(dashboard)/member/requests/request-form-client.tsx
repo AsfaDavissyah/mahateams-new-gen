@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CalendarDays, AlertCircle, ChevronRight } from "lucide-react";
@@ -15,7 +15,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { format, addDays, startOfDay, parseISO } from "date-fns";
+import { format, addDays, startOfDay } from "date-fns";
 import { CalendarPresetsDatePicker, RequestType } from "@/components/ui/calendar-presets";
 import { getDurationLabel } from "@/lib/workday-calc";
 
@@ -282,10 +282,14 @@ export function RequestFormClient({
         />
       </div>
 
-      <Button type="submit" disabled={loading} className="w-full mt-2">
-        <CalendarDays className="size-4 mr-2" />
-        {loading ? "Submitting..." : "Submit Request"}
-      </Button>
+      <SubmitButton
+        pending={loading}
+        icon={<CalendarDays className="size-4" />}
+        loadingText="Submitting..."
+        className="w-full mt-2"
+      >
+        Submit Request
+      </SubmitButton>
     </form>
   );
 }

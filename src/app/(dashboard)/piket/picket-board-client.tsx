@@ -2,10 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { CalendarRange, UserCheck, HelpCircle } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/card/section-card";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormDialog } from "@/components/shared/form/form-dialog";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { toast } from "sonner";
 import { updateUserPicketDayAction } from "./actions";
 import { getMood } from "@/lib/moods";
@@ -150,17 +152,11 @@ export function PicketBoardClient({ members, isManager }: Props) {
       </div>
 
       {/* ⚠️ Unscheduled Staff List */}
-      <Card className="shadow-none border border-zinc-200 dark:border-zinc-800">
-        <CardHeader className="pb-3 flex-row items-center gap-2">
-          <CalendarRange className="size-5 text-zinc-500" />
-          <div>
-            <CardTitle className="text-sm">Unscheduled Staff</CardTitle>
-            <CardDescription className="text-xs">
-              List of active staff members who are not assigned to any weekly picket days.
-            </CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent>
+      <SectionCard
+        title="Unscheduled Staff"
+        description="List of active staff members who are not assigned to any weekly picket days."
+        icon={CalendarRange}
+      >
           {unscheduled.length === 0 ? (
             <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg p-3 border border-zinc-150 dark:border-zinc-800/80">
               <UserCheck className="size-4 text-emerald-600" />
@@ -202,18 +198,30 @@ export function PicketBoardClient({ members, isManager }: Props) {
               ))}
             </div>
           )}
-        </CardContent>
-      </Card>
+      </SectionCard>
 
       {/* 📝 Dialog Edit Hari Piket */}
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Manage Staff Picket Days</DialogTitle>
-            <DialogDescription>
-              Set picket days for <b>{editingMember?.name}</b> (Studio {editingMember?.defaultStudio?.name ?? "-"}).
-            </DialogDescription>
-          </DialogHeader>
+      <FormDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        title="Manage Staff Picket Days"
+        description={`Set picket days for ${editingMember?.name ?? ""} (Studio ${editingMember?.defaultStudio?.name ?? "-"}).`}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSavePicketDays}
+              disabled={isPending}
+              className="bg-blue-700 hover:bg-blue-800 text-white"
+            >
+              {isPending && <LoadingSpinner size={14} />}
+              {isPending ? "Saving..." : "Save Schedule"}
+            </Button>
+          </>
+        }
+      >
 
           <div className="py-4 space-y-3">
             <p className="text-xs text-zinc-500 mb-1">
@@ -236,21 +244,7 @@ export function PicketBoardClient({ members, isManager }: Props) {
               ))}
             </div>
           </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditOpen(false)}>
-              Cancel
-            </Button>
-            <Button 
-              onClick={handleSavePicketDays} 
-              disabled={isPending}
-              className="bg-blue-700 hover:bg-blue-800 text-white"
-            >
-              Save Schedule
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
     </div>
   );
 }

@@ -3,20 +3,17 @@
 import React, { useMemo, useState, useTransition } from "react";
 import {
   RotateCcw,
-  Search,
   UserMinus,
-  X,
   Calendar as CalendarIcon,
-  GraduationCap,
   UserCheck,
   AlertCircle,
-  ArrowRight,
 } from "lucide-react";
 import { format, parseISO, isValid, startOfDay } from "date-fns";
 import { cn } from "@/lib/utils";
+import { formatDate as formatSimpleDate, formatDateTimeJakarta as formatDate } from "@/lib/dates";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -24,29 +21,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TableCard } from "@/components/shared/card/table-card";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
+import { FormDialog } from "@/components/shared/form/form-dialog";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { restoreAccountAction, type RestoreAccountOptions } from "./actions";
 import { ROLE_LABEL } from "@/lib/roles";
 
@@ -98,6 +76,7 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
   const [calendarMonth, setCalendarMonth] = useState<Date>(() => parseISO(getFutureDateKey(1)));
   const [datePopoverOpen, setDatePopoverOpen] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
 
   const inactiveCount = useMemo(() => users.filter((u) => u.accountStatus === "INACTIVE").length, [users]);
   const archivedCount = useMemo(() => users.filter((u) => u.accountStatus === "ARCHIVED").length, [users]);
@@ -110,30 +89,6 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
       return matchesSearch && matchesStatus;
     });
   }, [searchQuery, statusFilter, users]);
-
-  function formatDate(dVal: Date | string | null) {
-    if (!dVal) return "-";
-    const d = new Date(dVal);
-    return new Intl.DateTimeFormat("en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "Asia/Jakarta",
-    }).format(d);
-  }
-
-  function formatSimpleDate(dVal: Date | string | null) {
-    if (!dVal) return "-";
-    const d = new Date(dVal);
-    return new Intl.DateTimeFormat("en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      timeZone: "Asia/Jakarta",
-    }).format(d);
-  }
 
   const handleRestoreClick = (u: ArchivedUser) => {
     if (u.memberStatus === "INTERN" && u.internProfile) {
@@ -151,6 +106,7 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
       return;
     }
 
+    setRestoringId(u.id);
     startTransition(async () => {
       try {
         const res = await restoreAccountAction(u.id, { actionType: "DIRECT" });
@@ -159,6 +115,8 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
         }
       } catch (err: unknown) {
         alert(err instanceof Error ? err.message : "Failed to restore account.");
+      } finally {
+        setRestoringId(null);
       }
     });
   };
@@ -245,133 +203,141 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
         </div>
 
         {/* Search Box */}
-        <div className="relative w-full sm:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search name, email, or username..."
-            className="pl-9 pr-8"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          className="w-full sm:max-w-sm"
+          value={searchQuery}
+          onChange={setSearchQuery}
+          onClear={() => setSearchQuery("")}
+          placeholder="Search name, email, or username..."
+        />
       </div>
 
-      <Card className="shadow-none">
-        <CardHeader>
-          <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-            <UserMinus className="size-5 text-zinc-500" />
-            Inactive & Archived Accounts List
-          </CardTitle>
-          <CardDescription>
-            Displaying all deactivated, completed intern, and archived accounts. These accounts cannot log in unless restored.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
+      <TableCard
+        title="Inactive & Archived Accounts List"
+        description="Displaying all deactivated, completed intern, and archived accounts. These accounts cannot log in unless restored."
+        icon={UserMinus}
+      >
           <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Member Name</TableHead>
-                  <TableHead>Username</TableHead>
-                  <TableHead>Account Status</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Member Status</TableHead>
-                  <TableHead>Home Studio</TableHead>
-                  <TableHead>Last Updated</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredUsers.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-zinc-500 text-sm">
-                      No matching inactive or archived accounts found.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredUsers.map((u) => (
-                    <TableRow key={u.id}>
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">{u.name}</span>
-                          <span className="text-[10px] text-zinc-500">{u.email}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-mono text-xs">{u.username || "-"}</TableCell>
-                      <TableCell>
-                        {u.accountStatus === "INACTIVE" ? (
-                          <Badge variant="outline" className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-800">
-                            Inactive
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="text-[10px] px-2 py-0.5 bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700">
-                            Archived
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-medium">
-                          {ROLE_LABEL[u.role as keyof typeof ROLE_LABEL] || u.role}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className="text-xs font-medium">{memberStatusLabel[u.memberStatus] || u.memberStatus}</span>
-                          {u.memberStatus === "INTERN" && u.internProfile && (
-                            <span className="text-[10px] text-zinc-500">
-                              {u.internProfile.program} - {u.internProfile.institution}
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-xs text-zinc-700 dark:text-zinc-300">
-                        {u.defaultStudio?.name || "-"}
-                      </TableCell>
-                      <TableCell className="text-xs font-mono text-zinc-500">
-                        {formatDate(u.updatedAt)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={isPending}
-                          onClick={() => handleRestoreClick(u)}
-                          className="text-[10px] h-7 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 hover:text-emerald-600 shadow-none"
-                        >
-                          <RotateCcw className="size-3 mr-1" />
-                          Restore Account
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+            <DataTable<ArchivedUser>
+              data={filteredUsers}
+              rowKey={(u) => u.id}
+              emptyTitle="No matching inactive or archived accounts found."
+              columns={[
+                {
+                  header: "Member Name",
+                  cell: (u) => (
+                    <div className="flex flex-col">
+                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">{u.name}</span>
+                      <span className="text-[10px] text-zinc-500">{u.email}</span>
+                    </div>
+                  ),
+                },
+                {
+                  header: "Username",
+                  className: "font-mono text-xs",
+                  cell: (u) => u.username || "-",
+                },
+                {
+                  header: "Account Status",
+                  cell: (u) =>
+                    u.accountStatus === "INACTIVE" ? (
+                      <Badge variant="outline" className="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-800">
+                        Inactive
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-[10px] px-2 py-0.5 bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700">
+                        Archived
+                      </Badge>
+                    ),
+                },
+                {
+                  header: "Role",
+                  cell: (u) => (
+                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-medium">
+                      {ROLE_LABEL[u.role as keyof typeof ROLE_LABEL] || u.role}
+                    </Badge>
+                  ),
+                },
+                {
+                  header: "Member Status",
+                  cell: (u) => (
+                    <div className="flex flex-col">
+                      <span className="text-xs font-medium">{memberStatusLabel[u.memberStatus] || u.memberStatus}</span>
+                      {u.memberStatus === "INTERN" && u.internProfile && (
+                        <span className="text-[10px] text-zinc-500">
+                          {u.internProfile.program} - {u.internProfile.institution}
+                        </span>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  header: "Home Studio",
+                  className: "text-xs text-zinc-700 dark:text-zinc-300",
+                  cell: (u) => u.defaultStudio?.name || "-",
+                },
+                {
+                  header: "Last Updated",
+                  className: "text-xs font-mono text-zinc-500",
+                  cell: (u) => formatDate(u.updatedAt),
+                },
+                {
+                  header: "Action",
+                  className: "text-right",
+                  cell: (u) => (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() => handleRestoreClick(u)}
+                      className="text-[10px] h-7 px-2 border-zinc-200 dark:border-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 hover:text-emerald-600 shadow-none"
+                    >
+                      {restoringId === u.id && isPending ? <LoadingSpinner size={12} className="mr-1" /> : <RotateCcw className="size-3 mr-1" />}
+                      Restore Account
+                    </Button>
+                  ),
+                },
+              ] satisfies DataTableColumn<ArchivedUser>[]}
+            />
           </div>
-        </CardContent>
-      </Card>
+      </TableCard>
 
       {/* Smart Reactivate Intern Modal Dialog */}
-      <Dialog open={internModalOpen} onOpenChange={setInternModalOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base text-zinc-900 dark:text-zinc-50">
-              <GraduationCap className="size-5 text-indigo-600 dark:text-indigo-400" />
-              <span>Reactivate Intern Account</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-zinc-500 dark:text-zinc-400">
-              This intern account was previously inactivated because their internship period completed. Select how to reactivate this account to prevent automated deactivation tomorrow.
-            </DialogDescription>
-          </DialogHeader>
+      <FormDialog
+        open={internModalOpen}
+        onOpenChange={setInternModalOpen}
+        title="Reactivate Intern Account"
+        description="This intern account was previously inactivated because their internship period completed. Select how to reactivate this account to prevent automated deactivation tomorrow."
+        footer={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isPending}
+              onClick={() => {
+                setInternModalOpen(false);
+                setSelectedIntern(null);
+              }}
+              className="text-xs"
+            >
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              disabled={isPending}
+              onClick={handleConfirmInternRestore}
+              className={`text-xs font-semibold ${
+                reactivateMode === "PROMOTE"
+                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                  : "bg-indigo-600 hover:bg-indigo-700 text-white"
+              }`}
+            >
+              {isPending && <LoadingSpinner size={14} />}
+              {isPending ? "Reactivating..." : reactivateMode === "PROMOTE" ? "Promote & Reactivate" : "Extend & Reactivate"}
+            </Button>
+          </>
+        }
+      >
 
           {selectedIntern && (
             <div className="space-y-4 py-2">
@@ -568,35 +534,7 @@ export function ArchivedAccountsClient({ initialUsers }: Props) {
               )}
             </div>
           )}
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isPending}
-              onClick={() => {
-                setInternModalOpen(false);
-                setSelectedIntern(null);
-              }}
-              className="text-xs"
-            >
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              disabled={isPending}
-              onClick={handleConfirmInternRestore}
-              className={`text-xs font-semibold ${
-                reactivateMode === "PROMOTE"
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  : "bg-indigo-600 hover:bg-indigo-700 text-white"
-              }`}
-            >
-              {isPending ? "Reactivating..." : reactivateMode === "PROMOTE" ? "Promote & Reactivate" : "Extend & Reactivate"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
     </div>
   );
 }

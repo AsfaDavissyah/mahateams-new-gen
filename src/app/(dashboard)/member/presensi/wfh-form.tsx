@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Send, FileText, Loader2, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Send, FileText, ChevronRight } from "lucide-react";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { submitWfhAttendanceAction } from "./actions";
 import {
   Dialog,
@@ -160,19 +160,15 @@ export function WfhForm({
         </div>
       )}
 
-      <Button type="submit" disabled={loading || !text.trim()} className="w-full sm:w-auto self-start">
-        {loading ? (
-          <>
-            <Loader2 className="mr-2 size-4 animate-spin" />
-            Submitting...
-          </>
-        ) : (
-          <>
-            <Send className="mr-2 size-4" />
-            {!hasCheckedIn ? "Submit WFH Plan & Check-in" : "Submit WFH Report & Check-out"}
-          </>
-        )}
-      </Button>
+      <SubmitButton
+        pending={loading}
+        disabled={!text.trim()}
+        icon={<Send className="size-4" />}
+        loadingText="Submitting..."
+        className="w-full sm:w-auto self-start"
+      >
+        {!hasCheckedIn ? "Submit WFH Plan & Check-in" : "Submit WFH Report & Check-out"}
+      </SubmitButton>
     </form>
   );
 }

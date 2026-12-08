@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import { formatDate as formatUtcDate } from "@/lib/dates";
 import {
   format,
   parseISO,
@@ -30,7 +31,6 @@ import {
   MapPin,
   AlertCircle,
   CheckCircle2,
-  Loader2,
   Calendar as CalendarIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -58,6 +58,9 @@ import {
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
+import { ATTENDANCE_STATUS_LABEL } from "@/lib/labels";
 import { getMood } from "@/lib/moods";
 import { fetchMonthlyAttendanceAction } from "./actions";
 
@@ -110,19 +113,7 @@ type Props = {
   userName?: string;
 };
 
-const statusLabel: Record<string, string> = {
-  PRESENT: "Present",
-  ON_TIME: "On Time",
-  LATE: "Late",
-  WFH: "WFH",
-  PERMISSION: "Permission",
-  SICK: "Sick",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Annual Leave",
-  ALPHA: "Alpha",
-  HOLIDAY: "Holiday",
-  OFF_DAY: "Off Day",
-};
+const statusLabel = ATTENDANCE_STATUS_LABEL;
 
 const statusBadgeStyle: Record<string, { badgeClass: string; dotClass: string }> = {
   ON_TIME: {
@@ -177,13 +168,7 @@ const MONTH_NAMES = [
 ];
 
 function formatDate(date: Date | string) {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(date));
+  return formatUtcDate(date, true);
 }
 
 function formatFullDate(date: Date | string) {
@@ -389,7 +374,7 @@ export function RiwayatPresensiClient({
               <div className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight flex items-baseline gap-1.5">
                 <span>{stats.total}</span>
                 <span className="text-sm font-normal text-zinc-500">Days</span>
-                {isPending && <Loader2 className="size-3.5 animate-spin text-zinc-400 ml-1" />}
+                {isPending && <LoadingSpinner size={14} className="text-zinc-400 ml-1" />}
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                 {stats.wfh} WFH • {stats.total - stats.wfh} WFO
@@ -478,7 +463,7 @@ export function RiwayatPresensiClient({
             >
               <CalendarIcon className="size-3.5 text-zinc-400" />
               <span>{monthLabel}</span>
-              {isPending && <Loader2 className="size-3 animate-spin text-zinc-400 ml-0.5" />}
+              {isPending && <LoadingSpinner size={12} className="text-zinc-400 ml-0.5" />}
             </PopoverTrigger>
             <PopoverContent align="center" sideOffset={6} className="w-64 p-3 z-50">
               <div className="flex flex-col gap-3">
@@ -659,8 +644,8 @@ export function RiwayatPresensiClient({
               <TableBody>
                 {filteredRecords.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-32 text-center text-xs text-zinc-500">
-                      No attendance records found for {monthLabel}.
+                    <TableCell colSpan={7} className="p-0">
+                      <EmptyState title={`No attendance records found for ${monthLabel}.`} />
                     </TableCell>
                   </TableRow>
                 ) : (

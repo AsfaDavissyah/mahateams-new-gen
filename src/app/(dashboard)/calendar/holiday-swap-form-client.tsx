@@ -1,18 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ArrowLeftRight, Loader2 } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FormDialog } from "@/components/shared/form/form-dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/shared/form/form-field";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import {
   Select,
   SelectContent,
@@ -90,19 +84,26 @@ export function HolidaySwapFormClient({ studios, monthKey }: Props) {
         Swap Holiday
       </Button>
 
-      <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Swap / Transfer Holiday</DialogTitle>
-            <DialogDescription>
-              Transfer a national holiday to another date for the selected studio.
-            </DialogDescription>
-          </DialogHeader>
+      <FormDialog
+        open={open}
+        onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}
+        title="Swap / Transfer Holiday"
+        description="Transfer a national holiday to another date for the selected studio."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} disabled={isPending}>
+              {isPending ? <LoadingSpinner size={16} /> : "Process Swap"}
+            </Button>
+          </>
+        }
+      >
 
           <div className="grid gap-4 py-2">
             {/* Studio */}
-            <div className="grid gap-1.5">
-              <Label>Studio</Label>
+            <FormField label="Studio">
               <Select value={studioId || "__global__"} onValueChange={(v) => setStudioId(v === "__global__" || !v ? "" : v)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select studio or leave global">
@@ -116,39 +117,36 @@ export function HolidaySwapFormClient({ studios, monthKey }: Props) {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </FormField>
 
             {/* Nama Libur */}
-            <div className="grid gap-1.5">
-              <Label htmlFor="swap-name">Original Holiday Name</Label>
+            <FormField label="Original Holiday Name" htmlFor="swap-name">
               <Input
                 id="swap-name"
                 placeholder="Example: Islamic New Year"
                 value={holidayName}
                 onChange={(e) => setHolidayName(e.target.value)}
               />
-            </div>
+            </FormField>
 
             {/* Dates */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="grid gap-1.5">
-                <Label htmlFor="swap-orig">Original Holiday Date</Label>
+              <FormField label="Original Holiday Date" htmlFor="swap-orig">
                 <Input
                   id="swap-orig"
                   type="date"
                   value={originalDate}
                   onChange={(e) => setOriginalDate(e.target.value)}
                 />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="swap-new">New Holiday Date</Label>
+              </FormField>
+              <FormField label="New Holiday Date" htmlFor="swap-new">
                 <Input
                   id="swap-new"
                   type="date"
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
                 />
-              </div>
+              </FormField>
             </div>
 
             <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-3 text-xs text-zinc-650 leading-relaxed">
@@ -162,17 +160,7 @@ export function HolidaySwapFormClient({ studios, monthKey }: Props) {
             {error && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</p>}
             {success && <p className="rounded-md bg-emerald-50 border border-emerald-200 px-3 py-2 text-sm text-emerald-700">{success}</p>}
           </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} disabled={isPending}>
-              {isPending ? <Loader2 className="size-4 animate-spin" /> : "Process Swap"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
     </>
   );
 }

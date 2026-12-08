@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { HelpCircle, FileText, CheckCircle, Info, Loader2, Clock3, BookOpen, Save, Calendar } from "lucide-react";
+import { HelpCircle, FileText, CheckCircle, Info, Clock3, BookOpen, Save, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { updateHelpRulesAction } from "./actions";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 
 type Rules = {
   rules_wfo: string;
@@ -249,10 +250,10 @@ export function HelpDialogsSettingsClient({ initialRules }: { initialRules: Rule
         </CardContent>
 
         <CardFooter className="border-t border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/40 dark:bg-zinc-900/30 px-6 py-4 flex justify-end">
-          <Button type="submit" disabled={loading} className="w-full sm:w-auto font-semibold">
-            {loading ? <Loader2 className="size-4 mr-2 animate-spin" /> : <Save className="size-4 mr-2" />}
+          <SubmitButton pending={loading} className="w-full sm:w-auto font-semibold">
+            <Save className="size-4 mr-2" />
             Save Help Dialog Rules
-          </Button>
+          </SubmitButton>
         </CardFooter>
       </form>
     </Card>

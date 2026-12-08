@@ -8,12 +8,6 @@ import {
   Home,
 } from "lucide-react";
 import type { Prisma } from "@/generated/prisma/client";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/components/ui/card";
 import { AttendanceReportExportClient } from "./export-client";
 import { LaporanPresensiTabsClient } from "./laporan-presensi-tabs-client";
 import {
@@ -31,6 +25,7 @@ import {
 } from "@/data/attendance-report";
 import { materializeDailyAlpha } from "@/lib/attendance-alpha";
 import { PageHeader } from "@/components/shared/page-header";
+import { StatCard } from "@/components/shared/card/stat-card";
 
 export const dynamic = "force-dynamic";
 
@@ -219,24 +214,11 @@ export default async function AttendanceReportPage({
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {metrics.map((metric) => {
-          const Icon = metric.icon;
           const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&from=${toKey(range.start)}&to=${toKey(range.endExclusive)}&studio=${studioScope}`;
 
           return (
-            <Link key={metric.label} href={targetUrl} className="block group">
-              <Card className="transition-all duration-150 group-hover:border-blue-300 dark:group-hover:border-blue-800 group-hover:shadow-sm">
-                <CardHeader className="pb-2">
-                  <CardDescription className="flex items-center gap-2">
-                    <Icon className={`size-4 ${metric.color}`} />
-                    {metric.label}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className={`text-3xl font-semibold ${metric.color}`}>
-                    {metric.value.toLocaleString("id-ID")}
-                  </p>
-                </CardContent>
-              </Card>
+            <Link key={metric.label} href={targetUrl} className="block group transition-opacity group-hover:opacity-90">
+              <StatCard label={metric.label} value={metric.value.toLocaleString("id-ID")} icon={metric.icon} color={metric.color} />
             </Link>
           );
         })}

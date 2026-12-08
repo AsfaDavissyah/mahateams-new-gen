@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PlusCircle, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { CorrectionRecordPicker } from "./correction-record-picker";
+import { formatDate } from "@/lib/dates";
 
 type RecordItem = {
   id: string;
@@ -111,15 +112,6 @@ export function CorrectionFormClient({
 
   const [proposedCheckInTime, setProposedCheckInTime] = useState(policyCheckInTime || "08:00");
   const [proposedCheckOutTime, setProposedCheckOutTime] = useState(policyCheckOutTime || "16:00");
-
-  function formatDate(date: Date) {
-    return new Intl.DateTimeFormat("en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(new Date(date));
-  }
 
   const isWfh = newStatus === "WFH";
   const isPhysical = newStatus === "ON_TIME" || newStatus === "LATE";
@@ -402,10 +394,13 @@ export function CorrectionFormClient({
         />
       </div>
 
-      <Button type="submit" className="w-full mt-2">
-        <PlusCircle className="size-4 mr-2" />
+      <SubmitButton
+        icon={<PlusCircle className="size-4" />}
+        loadingText="Submitting..."
+        className="w-full mt-2"
+      >
         Submit Correction
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

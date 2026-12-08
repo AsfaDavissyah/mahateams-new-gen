@@ -4,11 +4,6 @@ import { getAdminDashboardData, parseMonthKey } from "@/data/admin-dashboard";
 import { AdminDashboardClient } from "./admin-dashboard-client";
 import { ConfettiTrigger } from "@/components/confetti-trigger";
 import { DailySignalsBanner } from "@/components/daily-signals-banner";
-import {
-  dateOnly,
-  formatDateKey,
-  getCalendarDays,
-} from "@/lib/calendar";
 
 export const dynamic = "force-dynamic";
 import { getHelpRules } from "@/lib/default-help-rules";
@@ -39,32 +34,6 @@ export default async function AdminDashboardPage({
     ),
   ]);
   const isBirthday = isBirthdayToday(currentUser.birthDate);
-
-  const { leadingBlankDays, days } = getCalendarDays(
-    data.selectedMonth.year,
-    data.selectedMonth.monthIndex
-  );
-
-  // Convert schedules array to record/map for client lookups
-  const scheduleByDateMap: Record<string, { workMode: string; note: string | null }> = {};
-  for (const sched of data.personalSchedules) {
-    scheduleByDateMap[formatDateKey(sched.workDate)] = {
-      workMode: sched.workMode,
-      note: sched.note,
-    };
-  }
-
-  // Convert attendance array to record/map for client lookups
-  const attendanceByDateMap: Record<string, { status: string; isManualCorrection: boolean; workMode: string }> = {};
-  for (const rec of data.monthlyAttendance) {
-    attendanceByDateMap[formatDateKey(rec.attendanceDate)] = {
-      status: rec.status,
-      isManualCorrection: rec.isManualCorrection,
-      workMode: rec.workMode,
-    };
-  }
-
-  const todayKey = formatDateKey(dateOnly());
   const defaultTab = params.tab === "studio" ? "studio" : "personal";
 
   return (
@@ -91,14 +60,31 @@ export default async function AdminDashboardPage({
       <DailySignalsBanner signals={data.dailySignals} currentUserId={currentUser.id} userRole={currentUser.role} />
 
       <AdminDashboardClient
-        currentUser={currentUser}
+        defaultStudioId={currentUser.defaultStudioId}
         defaultTab={defaultTab}
-        data={data}
-        days={days}
-        leadingBlankDays={leadingBlankDays}
-        todayKey={todayKey}
-        scheduleByDateMap={scheduleByDateMap}
-        attendanceByDateMap={attendanceByDateMap}
+        data={{
+          studio: data.studio,
+          summary: data.summary,
+          recentAttendance: data.recentAttendance,
+          picketToday: data.picketToday,
+          monthLabel: data.monthLabel,
+          personalWorkDayBalance: data.personalWorkDayBalance,
+          personalAnnualLeaveBalance: data.personalAnnualLeaveBalance,
+          selectedMonth: {
+            year: data.selectedMonth.year,
+            monthIndex: data.selectedMonth.monthIndex,
+            monthKey: data.selectedMonth.monthKey,
+          },
+          personalSummary: data.personalSummary,
+          hasQrCredential: Boolean(data.qrCredential),
+          todayRecord: data.todayRecord,
+          todaySchedule: data.todaySchedule,
+          attendancePolicy: data.attendancePolicy,
+          dailyTrend: data.dailyTrend,
+          pendingRequestList: data.pendingRequestList,
+          pendingCorrectionList: data.pendingCorrectionList,
+          activeAnnouncements: data.activeAnnouncements,
+        }}
         rulesWfoContent={helpRules.rules_wfo}
         rulesPlanContent={helpRules.rules_wfh_plan}
         rulesReportContent={helpRules.rules_wfh_report}

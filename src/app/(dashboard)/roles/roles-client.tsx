@@ -1,14 +1,16 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Building2, Edit, Search, UserCog, UserPlus, Loader2, ArrowUpDown, RefreshCw, KeyRound, X } from "lucide-react";
+import { Building2, Edit, UserCog, UserPlus, ArrowUpDown, RefreshCw, KeyRound } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/shared/filters/search-input";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { SectionCard } from "@/components/shared/card/section-card";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -32,6 +34,8 @@ import {
 import { createUserAction, updateUserAction, resetUserPinAction } from "./actions";
 import { getMood } from "@/lib/moods";
 import { Textarea } from "@/components/ui/textarea";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { AttendanceDetailDialog, type DetailRecord } from "@/app/(dashboard)/laporan-presensi/attendance-detail-dialog";
@@ -417,23 +421,16 @@ export function RolesClient({
         </Card>
       </section>
 
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-                <UserCog className="size-5 text-blue-700 dark:text-blue-400" />
-                Studio Users
-              </CardTitle>
-              <CardDescription className="mt-0.5 text-zinc-500 dark:text-zinc-400">
-                {isSuperAdmin
-                  ? "Super Admin has full access to create, edit, and manage member accounts."
-                  : "Admin can only view members in their assigned studio."}
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="grid gap-4">
+      <SectionCard
+        title="Studio Users"
+        description={
+          isSuperAdmin
+            ? "Super Admin has full access to create, edit, and manage member accounts."
+            : "Admin can only view members in their assigned studio."
+        }
+        icon={UserCog}
+      >
+        <div className="grid gap-4">
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-3">
             {isSuperAdmin ? (
               <>
@@ -517,33 +514,19 @@ export function RolesClient({
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative w-full sm:max-w-sm">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
-                aria-hidden="true"
-              />
-              <Input
-                value={searchQuery}
-                onChange={(event) => {
-                  setSearchQuery(event.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search full name..."
-                className="pl-9 pr-8"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setPage(1);
-                  }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-                >
-                  <X className="size-4" />
-                </button>
-              )}
-            </div>
+            <SearchInput
+              className="w-full sm:max-w-sm"
+              value={searchQuery}
+              onChange={(value) => {
+                setSearchQuery(value);
+                setPage(1);
+              }}
+              onClear={() => {
+                setSearchQuery("");
+                setPage(1);
+              }}
+              placeholder="Search full name..."
+            />
             <div className="flex gap-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-0.5 shadow-sm flex-wrap">
               <Button
                 type="button"
@@ -631,11 +614,8 @@ export function RolesClient({
               <TableBody>
                 {filteredUsers.length === 0 ? (
                   <TableRow>
-                    <TableCell
-                      colSpan={canShowActions ? 5 : 4}
-                      className="h-24 text-center text-sm text-zinc-500"
-                    >
-                      No members match this search or status.
+                    <TableCell colSpan={canShowActions ? 5 : 4} className="p-0">
+                      <EmptyState title="No members match this search or status." />
                     </TableCell>
                   </TableRow>
                 ) : paginatedUsers.map((user) => {
@@ -755,8 +735,8 @@ export function RolesClient({
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
@@ -927,10 +907,9 @@ export function RolesClient({
               <Button type="button" variant="outline" onClick={() => setAddOpen(false)} disabled={isPending}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isPending} className="flex items-center gap-1.5">
-                {isPending && <Loader2 className="size-4 animate-spin" />}
-                {isPending ? "Saving..." : "Save Member"}
-              </Button>
+              <SubmitButton pending={isPending} loadingText="Saving...">
+                Save Member
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -1238,7 +1217,7 @@ export function RolesClient({
                   disabled={resetPinLoading || isPending || selectedUser.role === "SUPER_ADMIN"}
                   className="text-xs shrink-0 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/50"
                 >
-                  {resetPinLoading ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5 mr-1" />}
+                  {resetPinLoading ? <LoadingSpinner size={14} /> : <RefreshCw className="size-3.5 mr-1" />}
                   Reset PIN (000000)
                 </Button>
               </div>
@@ -1251,14 +1230,11 @@ export function RolesClient({
                 <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={isPending}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isPending} className="flex items-center gap-1.5">
-                  {isPending && <Loader2 className="size-4 animate-spin" />}
-                  {isPending
-                    ? "Saving..."
-                    : editAccountStatus !== selectedUser.accountStatus
-                      ? "Approve & Save"
-                      : "Save Changes"}
-                </Button>
+                <SubmitButton pending={isPending} loadingText="Saving...">
+                  {editAccountStatus !== selectedUser.accountStatus
+                    ? "Approve & Save"
+                    : "Save Changes"}
+                </SubmitButton>
               </DialogFooter>
             </form>
           )}
@@ -1269,26 +1245,6 @@ export function RolesClient({
         record={detailRecordForDialog}
         open={viewOpen}
         onOpenChange={setViewOpen}
-        statusColor={{
-          PRESENT: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-          LATE: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-          ABSENT: "bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30",
-          WFH: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",
-          SICK: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30",
-          PERMISSION: "bg-amber-400/15 text-amber-700 dark:text-amber-300 border-amber-400/30",
-          LEAVE: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30",
-          ALPHA: "bg-red-600/15 text-red-700 dark:text-red-300 border-red-600/30",
-        }}
-        statusLabel={{
-          PRESENT: "On Time",
-          LATE: "Late",
-          ABSENT: "Absent",
-          WFH: "WFH Approved",
-          SICK: "Sick",
-          PERMISSION: "Permission",
-          LEAVE: "Leave",
-          ALPHA: "Alpha",
-        }}
       />
     </div>
   );

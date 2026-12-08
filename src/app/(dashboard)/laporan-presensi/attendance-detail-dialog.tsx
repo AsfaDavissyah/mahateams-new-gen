@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { formatDate as formatUtcDate } from "@/lib/dates";
+import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { RangePicker } from "@/components/shared/filters/range-picker";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getMood } from "@/lib/moods";
@@ -106,19 +108,12 @@ type Props = {
   record: DetailRecord | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  statusColor: Record<string, string>;
-  statusLabel: Record<string, string>;
+  statusColor?: Record<string, string>;
+  statusLabel?: Record<string, string>;
 };
 
 function formatDate(dateVal: string | Date) {
-  if (!dateVal) return "-";
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(dateVal));
+  return formatUtcDate(dateVal, true);
 }
 
 function formatTime(dateVal: string | Date | null | undefined) {
@@ -154,8 +149,8 @@ export function AttendanceDetailDialog({
   record,
   open,
   onOpenChange,
-  statusColor,
-  statusLabel,
+  statusColor = ATTENDANCE_STATUS_STYLE,
+  statusLabel = ATTENDANCE_STATUS_LABEL,
 }: Props) {
   const hasCheckIn = typeof record?.checkInLatitude === "number" && typeof record?.checkInLongitude === "number";
   const hasCheckOut = typeof record?.checkOutLatitude === "number" && typeof record?.checkOutLongitude === "number";
@@ -601,9 +596,12 @@ export function AttendanceDetailDialog({
                 </div>
 
                 {detailScope === "MONTH" && (
-                  <DateRangePicker
-                    value={detailRange}
-                    onChange={setDetailRange}
+                  <RangePicker
+                    from={detailRange.from}
+                    to={detailRange.to}
+                    onChange={({ from, to }) => {
+                      if (from && to) setDetailRange({ from, to });
+                    }}
                     align="end"
                   />
                 )}

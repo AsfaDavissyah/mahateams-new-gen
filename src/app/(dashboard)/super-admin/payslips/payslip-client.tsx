@@ -3,29 +3,17 @@
 import React, { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FormDialog } from "@/components/shared/form/form-dialog";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { createPayslip, deletePayslip, bulkGeneratePayslipsAction, updatePayslipAction, deleteAllPayslipsAction } from "./actions";
-import { Plus, Trash2, Printer, Loader2, FileText, Pencil, RefreshCw, ArrowUpDown } from "lucide-react";
+import { Plus, Trash2, Printer, FileText, Pencil, RefreshCw, ArrowUpDown } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 
 type Member = {
   id: string;
@@ -124,6 +112,7 @@ export function PayslipClient({
   const [editNotes, setEditNotes] = useState("");
   const [editPdfFile, setEditPdfFile] = useState<File | null>(null);
   const [isEditPending, startEditTransition] = useTransition();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleBulkGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -290,6 +279,7 @@ export function PayslipClient({
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this payslip?")) return;
+    setDeletingId(id);
 
     try {
       await deletePayslip(id);
@@ -298,6 +288,8 @@ export function PayslipClient({
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : "Failed to delete payslip.";
       toast.error(errMsg);
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -339,7 +331,7 @@ export function PayslipClient({
                 className="flex items-center gap-2"
               >
                 {isDeleteAllPending ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <LoadingSpinner size={16} />
                 ) : (
                   <Trash2 className="size-4" />
                 )}
@@ -348,23 +340,36 @@ export function PayslipClient({
             )}
 
             {/* Dialog Bulk Generate */}
-            <Dialog open={isBulkOpen} onOpenChange={setIsBulkOpen}>
-              <Button
-                variant="outline"
-                onClick={() => setIsBulkOpen(true)}
-                className="flex items-center gap-2 border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
-              >
-                <RefreshCw className="size-4" />
-                Bulk Generate
-              </Button>
-              <DialogContent className="max-w-md bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 font-sans">
-                <DialogHeader>
-                  <DialogTitle>Bulk Generate Payslips</DialogTitle>
-                  <DialogDescription>
-                    Create bulk empty payslips for a specific period for all active TEAM staff in this studio.
-                  </DialogDescription>
-                </DialogHeader>
-                <form onSubmit={handleBulkGenerate} className="space-y-4 py-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsBulkOpen(true)}
+              className="flex items-center gap-2 border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+            >
+              <RefreshCw className="size-4" />
+              Bulk Generate
+            </Button>
+            <FormDialog
+              open={isBulkOpen}
+              onOpenChange={setIsBulkOpen}
+              title="Bulk Generate Payslips"
+              description="Create bulk empty payslips for a specific period for all active TEAM staff in this studio."
+              footer={
+                <>
+                  <Button type="button" variant="outline" onClick={() => setIsBulkOpen(false)} disabled={isBulkPending}>
+                    Batal
+                  </Button>
+                  <SubmitButton
+                    form="bulk-payslip-form"
+                    pending={isBulkPending}
+                    loadingText="Memproses..."
+                    className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
+                  >
+                    Generate
+                  </SubmitButton>
+                </>
+              }
+            >
+                <form id="bulk-payslip-form" onSubmit={handleBulkGenerate} className="space-y-4 py-2">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="bulkMonth">Month</Label>
@@ -397,42 +402,44 @@ export function PayslipClient({
                       </select>
                     </div>
                   </div>
-                  <DialogFooter className="pt-2">
-                    <Button type="button" variant="outline" onClick={() => setIsBulkOpen(false)} disabled={isBulkPending}>
-                      Batal
-                    </Button>
-                    <Button type="submit" disabled={isBulkPending} className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950">
-                      {isBulkPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Memproses...
-                        </>
-                      ) : (
-                        "Generate"
-                      )}
-                    </Button>
-                  </DialogFooter>
                 </form>
-              </DialogContent>
-            </Dialog>
+            </FormDialog>
 
             {/* Dialog Buat Slip Gaji */}
-            <Dialog open={isOpen} onOpenChange={setIsOpen}>
-              <Button
-                className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 flex items-center gap-2"
-                onClick={() => setIsOpen(true)}
-              >
-                <Plus className="size-4" />
-                Create Payslip
-              </Button>
-              <DialogContent className="max-w-md bg-white dark:bg-zinc-950 font-sans border border-zinc-200 dark:border-zinc-800">
-                <DialogHeader>
-                  <DialogTitle>Create New Payslip</DialogTitle>
-                  <DialogDescription>
-                    Enter payslip details for the team member in this studio. The member will receive an automatic notification.
-                  </DialogDescription>
-                </DialogHeader>
-                <form onSubmit={handleCreate} className="space-y-4 py-2">
+            <Button
+              className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 flex items-center gap-2"
+              onClick={() => setIsOpen(true)}
+            >
+              <Plus className="size-4" />
+              Create Payslip
+            </Button>
+            <FormDialog
+              open={isOpen}
+              onOpenChange={setIsOpen}
+              title="Create New Payslip"
+              description="Enter payslip details for the team member in this studio. The member will receive an automatic notification."
+              footer={
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsOpen(false)}
+                    disabled={isPending}
+                  >
+                    Cancel
+                  </Button>
+                  <SubmitButton
+                    form="create-payslip-form"
+                    pending={isPending}
+                    loadingText="Sending..."
+                    className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
+                  >
+                    Send Payslip
+                  </SubmitButton>
+                </>
+              }
+            >
+                <form id="create-payslip-form" onSubmit={handleCreate} className="space-y-4 py-2">
                   <div className="space-y-2">
                     <Label>Select Member</Label>
                     <Combobox
@@ -498,34 +505,8 @@ export function PayslipClient({
                     />
                     <p className="text-xs text-zinc-500">PDF max 2MB. File will appear on My Payslip page.</p>
                   </div>
-
-                  <DialogFooter className="pt-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setIsOpen(false)}
-                      disabled={isPending}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      type="submit"
-                      disabled={isPending}
-                      className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
-                    >
-                      {isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Sending...
-                        </>
-                      ) : (
-                        "Send Payslip"
-                      )}
-                    </Button>
-                  </DialogFooter>
                 </form>
-              </DialogContent>
-            </Dialog>
+            </FormDialog>
           </div>
         </div>
         {studios.map((studio) => {
@@ -555,99 +536,107 @@ export function PayslipClient({
                 {studioMembers.length} active Team in {studio.name}. {sortedStudioPayslips.length} payslips have been published.
               </div>
               <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-950">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead onClick={() => handleSort("name")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                <div className="flex items-center gap-1">
-                  Member Name <ArrowUpDown className="size-3 text-zinc-400" />
-                </div>
-              </TableHead>
-              <TableHead onClick={() => handleSort("period")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                <div className="flex items-center gap-1">
-                  Period <ArrowUpDown className="size-3 text-zinc-400" />
-                </div>
-              </TableHead>
-              <TableHead className="text-right">Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sortedStudioPayslips.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={3} className="text-center py-8 text-zinc-500">
-                  No payslips have been published yet.
-                </TableCell>
-              </TableRow>
-            ) : (
-              sortedStudioPayslips.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell className="font-medium text-zinc-950 dark:text-zinc-50">
-                    {p.user.name}
-                  </TableCell>
-                  <TableCell>
-                    {MONTH_NAMES[p.month - 1]} {p.year}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      {p.pdfDataUrl ? (
-                        <Button
-                          size="icon"
-                          variant="outline"
-                          title="View PDF"
-                          onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
-                        >
-                          <FileText className="size-4" />
-                        </Button>
-                      ) : null}
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        title="Edit Payslip"
-                        onClick={() => handleOpenEdit(p)}
-                      >
-                        <Pencil className="size-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        title="Print Payslip"
-                        onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
-                      >
-                        <Printer className="size-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
-                        title="Delete Payslip"
-                        onClick={() => handleDelete(p.id)}
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+                <DataTable<Payslip>
+                  data={sortedStudioPayslips}
+                  rowKey={(p) => p.id}
+                  emptyTitle="No payslips have been published yet."
+                  columns={[
+                    {
+                      header: (
+                        <button type="button" onClick={() => handleSort("name")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                          Member Name <ArrowUpDown className="size-3 text-zinc-400" />
+                        </button>
+                      ),
+                      className: "font-medium text-zinc-950 dark:text-zinc-50",
+                      cell: (p) => p.user.name,
+                    },
+                    {
+                      header: (
+                        <button type="button" onClick={() => handleSort("period")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                          Period <ArrowUpDown className="size-3 text-zinc-400" />
+                        </button>
+                      ),
+                      cell: (p) => `${MONTH_NAMES[p.month - 1]} ${p.year}`,
+                    },
+                    {
+                      header: "Action",
+                      headClassName: "text-right",
+                      className: "text-right",
+                      cell: (p) => (
+                        <div className="flex items-center justify-end gap-2">
+                          {p.pdfDataUrl ? (
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              title="View PDF"
+                              onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
+                            >
+                              <FileText className="size-4" />
+                            </Button>
+                          ) : null}
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            title="Edit Payslip"
+                            onClick={() => handleOpenEdit(p)}
+                          >
+                            <Pencil className="size-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            title="Print Payslip"
+                            onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
+                          >
+                            <Printer className="size-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            disabled={deletingId === p.id}
+                            className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
+                            title="Delete Payslip"
+                            onClick={() => handleDelete(p.id)}
+                          >
+                            {deletingId === p.id ? <LoadingSpinner size={16} /> : <Trash2 className="size-4" />}
+                          </Button>
+                        </div>
+                      ),
+                    },
+                  ] satisfies DataTableColumn<Payslip>[]}
+                />
+              </div>
             </TabsContent>
           );
         })}
       </Tabs>
 
       {/* Dialog Edit Slip Gaji */}
-      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="max-w-md bg-white dark:bg-zinc-950 font-sans border border-zinc-200 dark:border-zinc-800">
-          <DialogHeader>
-            <DialogTitle>Edit Payslip</DialogTitle>
-            <DialogDescription>
-              Modify salary details, notes, or payslip PDF attachment for the team member.
-            </DialogDescription>
-          </DialogHeader>
+      <FormDialog
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        title="Edit Payslip"
+        description="Modify salary details, notes, or payslip PDF attachment for the team member."
+        footer={
+          editingPayslip ? (
+            <>
+              <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)} disabled={isEditPending}>
+                Cancel
+              </Button>
+              <SubmitButton
+                form="edit-payslip-form"
+                pending={isEditPending}
+                loadingText="Saving..."
+                className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
+              >
+                Save
+              </SubmitButton>
+            </>
+          ) : undefined
+        }
+      >
           {editingPayslip && (
-            <form onSubmit={handleEdit} className="space-y-4 py-2">
+            <form id="edit-payslip-form" onSubmit={handleEdit} className="space-y-4 py-2">
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-zinc-500">Member Name</p>
                 <p className="text-sm font-bold text-zinc-900 dark:text-zinc-50">{editingPayslip.user.name}</p>
@@ -688,26 +677,9 @@ export function PayslipClient({
                   </p>
                 )}
               </div>
-
-              <DialogFooter className="pt-2">
-                <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)} disabled={isEditPending}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={isEditPending} className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950">
-                  {isEditPending ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Saving...
-                    </>
-                  ) : (
-                    "Save"
-                  )}
-                </Button>
-              </DialogFooter>
             </form>
           )}
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
     </div>
   );
 }

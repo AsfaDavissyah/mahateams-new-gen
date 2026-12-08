@@ -2,14 +2,7 @@
 
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { Printer } from "lucide-react";
 
 type Payslip = {
@@ -44,49 +37,42 @@ export function MemberPayslipClient({
       </div>
 
       <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-950">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Period</TableHead>
-              <TableHead>Notes</TableHead>
-              <TableHead>File</TableHead>
-              <TableHead className="text-right">Print</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {payslips.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={4} className="text-center py-8 text-zinc-500">
-                  No payslip data issued for you yet.
-                </TableCell>
-              </TableRow>
-            ) : (
-              payslips.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell className="font-medium text-zinc-900 dark:text-zinc-100">
-                    {MONTH_NAMES[p.month - 1]} {p.year}
-                  </TableCell>
-                  <TableCell className="max-w-[320px] text-sm text-zinc-600 dark:text-zinc-300">
-                    {p.notes || "-"}
-                  </TableCell>
-                  <TableCell className="text-sm text-zinc-600 dark:text-zinc-300">
-                    {p.pdfFileName || "Payslip PDF"}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      title="Print Payslip"
-                      onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
-                    >
-                      <Printer className="size-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+        <DataTable<Payslip>
+          data={payslips}
+          rowKey={(p) => p.id}
+          emptyTitle="No payslip data issued for you yet."
+          columns={[
+            {
+              header: "Period",
+              className: "font-medium text-zinc-900 dark:text-zinc-100",
+              cell: (p) => `${MONTH_NAMES[p.month - 1]} ${p.year}`,
+            },
+            {
+              header: "Notes",
+              className: "max-w-[320px] text-sm text-zinc-600 dark:text-zinc-300",
+              cell: (p) => p.notes || "-",
+            },
+            {
+              header: "File",
+              className: "text-sm text-zinc-600 dark:text-zinc-300",
+              cell: (p) => p.pdfFileName || "Payslip PDF",
+            },
+            {
+              header: "Print",
+              className: "text-right",
+              cell: (p) => (
+                <Button
+                  size="icon"
+                  variant="outline"
+                  title="Print Payslip"
+                  onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
+                >
+                  <Printer className="size-4" />
+                </Button>
+              ),
+            },
+          ] satisfies DataTableColumn<Payslip>[]}
+        />
       </div>
     </div>
   );

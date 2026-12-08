@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/password-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -226,21 +226,21 @@ export default async function LoginPage({
                   </div>
 
                   <Field className="mt-1 gap-2">
-                    <Button
-                      type="submit"
+                    <SubmitButton
+                      loadingText="Signing in..."
                       className="w-full bg-zinc-950 hover:bg-zinc-900 text-white dark:bg-zinc-50 dark:hover:bg-zinc-200 dark:text-zinc-950 font-medium"
                     >
                       Sign In with Credentials
-                    </Button>
-                    <Button
-                      type="submit"
+                    </SubmitButton>
+                    <SubmitButton
                       name="intent"
                       value="request"
                       variant="secondary"
+                      loadingText="Signing in..."
                       className="w-full font-medium"
                     >
                       Submit Leave, Sick, or WFH Request
-                    </Button>
+                    </SubmitButton>
                   </Field>
                 </FieldGroup>
               </form>

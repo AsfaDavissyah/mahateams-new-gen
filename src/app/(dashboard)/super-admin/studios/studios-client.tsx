@@ -1,26 +1,16 @@
 "use client";
 
 import React, { useMemo, useState, useTransition, useEffect, useRef } from "react";
-import { ArrowUpDown, Building2, Edit2, Plus, Search, Navigation, Loader2, Trash2, X } from "lucide-react";
+import { ArrowUpDown, Building2, Edit2, Plus, Navigation, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { SubmitButton } from "@/components/shared/form/submit-button";
+import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
+import { TableCard } from "@/components/shared/card/table-card";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import {
   Dialog,
   DialogContent,
@@ -196,6 +186,7 @@ export function StudiosClient({ initialStudios }: Props) {
   const [studios, setStudios] = useState<Studio[]>(initialStudios);
   const [searchQuery, setSearchQuery] = useState("");
   const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<{ id: string; kind: "toggle" | "delete" } | null>(null);
 
   // Add Dialog State
   const [addOpen, setAddOpen] = useState(false);
@@ -420,6 +411,7 @@ export function StudiosClient({ initialStudios }: Props) {
   };
 
   const handleToggleActive = (id: string, currentStatus: boolean) => {
+    setPendingAction({ id, kind: "toggle" });
     startTransition(async () => {
       try {
         const res = await toggleStudioActiveAction(id, currentStatus);
@@ -428,6 +420,8 @@ export function StudiosClient({ initialStudios }: Props) {
         }
       } catch (err: unknown) {
         alert(err instanceof Error ? err.message : "Failed to change studio active status.");
+      } finally {
+        setPendingAction(null);
       }
     });
   };
@@ -437,6 +431,7 @@ export function StudiosClient({ initialStudios }: Props) {
       return;
     }
 
+    setPendingAction({ id: studio.id, kind: "delete" });
     startTransition(async () => {
       try {
         const res = await deleteStudioAction(studio.id);
@@ -445,6 +440,8 @@ export function StudiosClient({ initialStudios }: Props) {
         }
       } catch (err: unknown) {
         alert(err instanceof Error ? err.message : "Failed to delete studio.");
+      } finally {
+        setPendingAction(null);
       }
     });
   };
@@ -452,160 +449,152 @@ export function StudiosClient({ initialStudios }: Props) {
   return (
     <div className="grid gap-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search studio name, slug, or address..."
-            className="pl-9 pr-8"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          className="w-full sm:max-w-sm"
+          value={searchQuery}
+          onChange={setSearchQuery}
+          onClear={() => setSearchQuery("")}
+          placeholder="Search studio name, slug, or address..."
+        />
         <Button onClick={() => setAddOpen(true)} className="w-full sm:w-auto">
           <Plus className="size-4 mr-1.5" />
           Add Branch Studio
         </Button>
       </div>
 
-      <Card className="shadow-none">
-        <CardHeader>
-          <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-            <Building2 className="size-5 text-blue-700 dark:text-blue-400" />
-            Branch Studio List
-          </CardTitle>
-          <CardDescription>Active physical branch studios for GPS geofence presence validation.</CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead onClick={() => handleSort("name")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Studio Name <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("slug")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Slug <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("address")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Address & Location <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("geofence")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Geofence Coordinates <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("radius")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Radius <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("weekStart")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Start Day <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead onClick={() => handleSort("isActive")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                    <div className="flex items-center gap-1">
-                      Status <ArrowUpDown className="size-3 text-zinc-400" />
-                    </div>
-                  </TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sortedAndFilteredStudios.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-zinc-500 text-sm">
-                      No studio data found.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  sortedAndFilteredStudios.map((s) => (
-                    <TableRow key={s.id}>
-                      <TableCell className="font-semibold text-zinc-900 dark:text-zinc-100">
-                        {s.name}
-                      </TableCell>
-                      <TableCell className="font-mono text-xs">{s.slug}</TableCell>
-                      <TableCell className="max-w-[200px] truncate" title={s.address || "-"}>
-                        {s.address || "-"}
-                      </TableCell>
-                      <TableCell>
-                        {s.latitude !== null && s.longitude !== null ? (
-                          <span className="text-xs font-mono">
-                            {s.latitude.toFixed(6)}, {s.longitude.toFixed(6)}
-                          </span>
-                        ) : (
-                          <Badge variant="outline" className="text-zinc-500 font-normal">
-                            Not Set
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-xs font-mono">{s.radiusMeters} meters</TableCell>
-                      <TableCell className="text-xs">
-                        {WEEKDAYS.find((wd) => wd.value === s.weekStartDay)?.label || "Monday"}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={isPending}
-                          onClick={() => handleToggleActive(s.id, !s.isActive)}
-                          className={cn(
-                            "text-[10px] font-bold px-2 py-0.5 h-6 rounded-full shadow-none transition-all",
-                            s.isActive
-                              ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900"
-                              : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border-zinc-200 dark:border-zinc-800"
-                          )}
-                        >
-                          {s.isActive ? "Active" : "Inactive"}
-                        </Button>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleEditClick(s)}
-                            className="h-8 w-8 p-0"
-                            title="Edit studio"
-                          >
-                            <Edit2 className="size-3.5 text-zinc-500 hover:text-zinc-900" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={isPending}
-                            onClick={() => handleDeleteStudio(s)}
-                            className="h-8 w-8 p-0 text-red-650 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/20"
-                            title="Delete studio"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+      <TableCard
+        title="Branch Studio List"
+        description="Active physical branch studios for GPS geofence presence validation."
+        icon={Building2}
+      >
+          <DataTable<Studio>
+            data={sortedAndFilteredStudios}
+            rowKey={(s) => s.id}
+            emptyTitle="No studio data found."
+            columns={[
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("name")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Studio Name <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                className: "font-semibold text-zinc-900 dark:text-zinc-100",
+                cell: (s) => s.name,
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("slug")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Slug <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                className: "font-mono text-xs",
+                cell: (s) => s.slug,
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("address")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Address & Location <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                className: "max-w-[200px] truncate",
+                cell: (s) => <span title={s.address || "-"}>{s.address || "-"}</span>,
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("geofence")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Geofence Coordinates <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                cell: (s) =>
+                  s.latitude !== null && s.longitude !== null ? (
+                    <span className="text-xs font-mono">
+                      {s.latitude.toFixed(6)}, {s.longitude.toFixed(6)}
+                    </span>
+                  ) : (
+                    <Badge variant="outline" className="text-zinc-500 font-normal">
+                      Not Set
+                    </Badge>
+                  ),
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("radius")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Radius <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                className: "text-xs font-mono",
+                cell: (s) => `${s.radiusMeters} meters`,
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("weekStart")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Start Day <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                className: "text-xs",
+                cell: (s) => WEEKDAYS.find((wd) => wd.value === s.weekStartDay)?.label || "Monday",
+              },
+              {
+                header: (
+                  <button type="button" onClick={() => handleSort("isActive")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                    Status <ArrowUpDown className="size-3 text-zinc-400" />
+                  </button>
+                ),
+                cell: (s) => (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isPending}
+                    onClick={() => handleToggleActive(s.id, !s.isActive)}
+                    className={cn(
+                      "text-[10px] font-bold px-2 py-0.5 h-6 rounded-full shadow-none transition-all",
+                      s.isActive
+                        ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900"
+                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border-zinc-200 dark:border-zinc-800"
+                    )}
+                  >
+                    {isPending && pendingAction?.id === s.id && pendingAction.kind === "toggle" ? (
+                      <LoadingSpinner size={12} className="mr-1" />
+                    ) : null}
+                    {s.isActive ? "Active" : "Inactive"}
+                  </Button>
+                ),
+              },
+              {
+                header: "Action",
+                headClassName: "text-right",
+                className: "text-right",
+                cell: (s) => (
+                  <div className="flex justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleEditClick(s)}
+                      className="h-8 w-8 p-0"
+                      title="Edit studio"
+                    >
+                      <Edit2 className="size-3.5 text-zinc-500 hover:text-zinc-900" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() => handleDeleteStudio(s)}
+                      className="h-8 w-8 p-0 text-red-650 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/20"
+                      title="Delete studio"
+                    >
+                      {isPending && pendingAction?.id === s.id && pendingAction.kind === "delete" ? (
+                        <LoadingSpinner size={14} />
+                      ) : (
+                        <Trash2 className="size-3.5" />
+                      )}
+                    </Button>
+                  </div>
+                ),
+              },
+            ] satisfies DataTableColumn<Studio>[]}
+          />
+      </TableCard>
 
       {/* Add Studio Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
@@ -690,7 +679,7 @@ export function StudiosClient({ initialStudios }: Props) {
               className="w-full flex items-center gap-1.5 justify-center text-xs h-9 shadow-none border border-zinc-200 dark:border-zinc-800"
             >
               {addGpsLoading ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <LoadingSpinner size={14} />
               ) : (
                 <Navigation className="size-3.5 text-blue-600 dark:text-blue-400" />
               )}
@@ -746,9 +735,9 @@ export function StudiosClient({ initialStudios }: Props) {
               <Button type="button" variant="outline" onClick={() => setAddOpen(false)} disabled={isPending}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save Studio"}
-              </Button>
+              <SubmitButton pending={isPending} loadingText="Saving...">
+                Save Studio
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -837,7 +826,7 @@ export function StudiosClient({ initialStudios }: Props) {
               className="w-full flex items-center gap-1.5 justify-center text-xs h-9 shadow-none border border-zinc-200 dark:border-zinc-800"
             >
               {editGpsLoading ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <LoadingSpinner size={14} />
               ) : (
                 <Navigation className="size-3.5 text-blue-600 dark:text-blue-400" />
               )}
@@ -893,9 +882,9 @@ export function StudiosClient({ initialStudios }: Props) {
               <Button type="button" variant="outline" onClick={() => setEditOpen(false)} disabled={isPending}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save Changes"}
-              </Button>
+              <SubmitButton pending={isPending} loadingText="Saving...">
+                Save Changes
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>

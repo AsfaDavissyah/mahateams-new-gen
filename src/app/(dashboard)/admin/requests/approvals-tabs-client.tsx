@@ -2,25 +2,28 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  ATTENDANCE_STATUS_LABEL,
+  ATTENDANCE_STATUS_STYLE,
+  REQUEST_STATUS_LABEL,
+  REQUEST_STATUS_STYLE,
+  REQUEST_TYPE_LABEL,
+  REQUEST_TYPE_STYLE,
+} from "@/lib/labels";
+import { formatDate } from "@/lib/dates";
+import {
   CheckCircle2,
   XCircle,
   ArrowUpDown,
-  Search,
   ClipboardList,
   FileText,
   Eye,
-  X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SubmitButton } from "@/components/shared/form/submit-button";
+import { EmptyState } from "@/components/shared/feedback/empty-state";
+import { SearchInput } from "@/components/shared/filters/search-input";
+import { TableCard } from "@/components/shared/card/table-card";
 import {
   Table,
   TableBody,
@@ -100,74 +103,16 @@ type Props = {
   defaultTab: string;
 };
 
-const requestTypeLabel: Record<string, string> = {
-  PERMISSION: "Permission",
-  SICK: "Sick",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Annual Leave",
-  WFH: "WFH",
-};
+const statusLabel = ATTENDANCE_STATUS_LABEL;
+const statusColor = ATTENDANCE_STATUS_STYLE;
 
-const requestTypeColor: Record<string, string> = {
-  PERMISSION: "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
-  SICK: "bg-violet-100 text-violet-800 dark:bg-violet-950/40 dark:text-violet-300",
-  DISPENSATION: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-  LEAVE: "bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300",
-  WFH: "bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300",
-};
+const requestTypeLabel = REQUEST_TYPE_LABEL;
 
-const requestStatusLabel: Record<string, string> = {
-  PENDING: "Pending",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-  CANCELLED: "Cancelled",
-};
+const requestTypeColor = REQUEST_TYPE_STYLE;
 
-const requestStatusColor: Record<string, string> = {
-  PENDING: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900",
-  APPROVED: "bg-emerald-100 text-emerald-800 border-emerald-250 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900",
-  REJECTED: "bg-red-100 text-red-800 border-red-250 dark:bg-red-950/50 dark:text-red-300 dark:border-red-900",
-  CANCELLED: "bg-zinc-100 text-zinc-800 border-zinc-250 dark:bg-zinc-900/50 dark:text-zinc-300 dark:border-zinc-800",
-};
+const requestStatusLabel = REQUEST_STATUS_LABEL;
 
-const statusLabel: Record<string, string> = {
-  PRESENT: "Present",
-  ON_TIME: "On Time",
-  LATE: "Late",
-  WFH: "WFH",
-  PERMISSION: "Permission",
-  SICK: "Sick",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Annual Leave",
-  ALPHA: "Alpha",
-  HOLIDAY: "Holiday",
-  OFF_DAY: "Off Day",
-};
-
-const statusColor: Record<string, string> = {
-  PRESENT: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-  ON_TIME: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-  LATE: "bg-orange-100 text-orange-800 dark:bg-orange-950/40 dark:text-orange-300",
-  WFH: "bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300",
-  PERMISSION: "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
-  SICK: "bg-violet-100 text-violet-800 dark:bg-violet-950/40 dark:text-violet-300",
-  DISPENSATION: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-  LEAVE: "bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300",
-  ALPHA: "bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300",
-  HOLIDAY: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-  OFF_DAY: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-};
-
-function formatDate(date: Date | string | null | undefined) {
-  if (!date) return "-";
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(date));
-}
-
+const requestStatusColor = REQUEST_STATUS_STYLE;
 
 export function ApprovalsTabsClient({
   currentUser,
@@ -400,36 +345,19 @@ export function ApprovalsTabsClient({
 
       {/* ────────────────── TAB 1: REQUESTS ────────────────── */}
       <TabsContent value="requests" className="space-y-6 min-w-0 w-full max-w-full">
-        <div className="flex max-w-sm mb-4 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
-          <Input
-            value={searchReq}
-            onChange={(e) => setSearchReq(e.target.value)}
-            placeholder="Search full name..."
-            className="pl-9 pr-8"
-          />
-          {searchReq && (
-            <button
-              type="button"
-              onClick={() => setSearchReq("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          className="max-w-sm mb-4"
+          value={searchReq}
+          onChange={setSearchReq}
+          onClear={() => setSearchReq("")}
+          placeholder="Search full name..."
+        />
 
-        <Card className="shadow-none rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900/90">
-          <CardHeader className="border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 pb-4">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-zinc-50">
-              <ClipboardList className="size-5 text-blue-600 dark:text-blue-400" />
-              Pending Leave Requests ({sortedAndFilteredPendingReq.length})
-            </CardTitle>
-            <CardDescription className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              List of leave, sick, dispensation, leave exchange, or WFH requests awaiting your review.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+        <TableCard
+          title={`Pending Leave Requests (${sortedAndFilteredPendingReq.length})`}
+          description="List of leave, sick, dispensation, leave exchange, or WFH requests awaiting your review."
+          icon={ClipboardList}
+        >
             <div className="overflow-x-auto min-w-0 w-full max-w-full">
               <Table>
                 <TableHeader>
@@ -462,9 +390,9 @@ export function ApprovalsTabsClient({
                 <TableBody>
                   {sortedAndFilteredPendingReq.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="h-24 text-center text-sm text-zinc-500">
-                        No pending leave requests at this time.
-                      </TableCell>
+                      <TableCell colSpan={7} className="p-0">
+                      <EmptyState title="No pending leave requests at this time." />
+                    </TableCell>
                     </TableRow>
                   ) : (
                     sortedAndFilteredPendingReq.map((req) => {
@@ -572,27 +500,27 @@ export function ApprovalsTabsClient({
                                   <form action={reviewRequestAction} method="POST">
                                     <input type="hidden" name="requestId" value={req.id} />
                                     <input type="hidden" name="action" value="APPROVE" />
-                                    <Button
-                                      type="submit"
+                                    <SubmitButton
                                       size="sm"
+                                      icon={<CheckCircle2 className="size-3" />}
+                                      loadingText="Approving..."
                                       className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] h-8 cursor-pointer"
                                     >
-                                      <CheckCircle2 className="size-3 mr-1" />
                                       Approve
-                                    </Button>
+                                    </SubmitButton>
                                   </form>
                                   <form action={reviewRequestAction} method="POST">
                                     <input type="hidden" name="requestId" value={req.id} />
                                     <input type="hidden" name="action" value="REJECT" />
-                                    <Button
-                                      type="submit"
+                                    <SubmitButton
                                       size="sm"
                                       variant="destructive"
+                                      icon={<XCircle className="size-3" />}
+                                      loadingText="Rejecting..."
                                       className="text-[11px] h-8 cursor-pointer"
                                     >
-                                      <XCircle className="size-3 mr-1" />
                                       Reject
-                                    </Button>
+                                    </SubmitButton>
                                   </form>
                                 </>
                               ) : (
@@ -609,21 +537,14 @@ export function ApprovalsTabsClient({
                 </TableBody>
               </Table>
             </div>
-          </CardContent>
-        </Card>
+        </TableCard>
 
         {/* RIWAYAT PERSETUJUAN IZIN */}
-        <Card className="shadow-none rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900/90">
-          <CardHeader className="border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 pb-4">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-zinc-50">
-              <FileText className="size-5 text-zinc-600 dark:text-zinc-400" />
-              Leave Request Approval History ({sortedAndFilteredHistoryReq.length})
-            </CardTitle>
-            <CardDescription className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              List of leave requests that have been approved, rejected, or cancelled.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+        <TableCard
+          title={`Leave Request Approval History (${sortedAndFilteredHistoryReq.length})`}
+          description="List of leave requests that have been approved, rejected, or cancelled."
+          icon={FileText}
+        >
             <div className="overflow-x-auto min-w-0 w-full max-w-full">
               <Table>
                 <TableHeader>
@@ -666,12 +587,9 @@ export function ApprovalsTabsClient({
                 <TableBody>
                   {sortedAndFilteredHistoryReq.length === 0 ? (
                     <TableRow>
-                      <TableCell
-                        colSpan={9}
-                        className="h-24 text-center text-sm text-zinc-500"
-                      >
-                        No leave request history found.
-                      </TableCell>
+                      <TableCell colSpan={9} className="p-0">
+                        <EmptyState title="No leave request history found." />
+                    </TableCell>
                     </TableRow>
                   ) : (
                     sortedAndFilteredHistoryReq.map((req) => (
@@ -771,14 +689,14 @@ export function ApprovalsTabsClient({
                                 }
                               }}>
                                 <input type="hidden" name="requestId" value={req.id} />
-                                <Button
-                                  type="submit"
+                                <SubmitButton
                                   size="sm"
                                   variant="ghost"
+                                  loadingText="Deleting..."
                                   className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-7 px-2 cursor-pointer"
                                 >
                                   Delete
-                                </Button>
+                                </SubmitButton>
                               </form>
                             )}
                           </div>
@@ -789,42 +707,24 @@ export function ApprovalsTabsClient({
                 </TableBody>
               </Table>
             </div>
-          </CardContent>
-        </Card>
+        </TableCard>
       </TabsContent>
 
       {/* ────────────────── TAB 2: CORRECTIONS ────────────────── */}
       <TabsContent value="corrections" className="space-y-6 min-w-0 w-full max-w-full">
-        <div className="flex max-w-sm mb-4 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400" />
-          <Input
-            value={searchCorr}
-            onChange={(e) => setSearchCorr(e.target.value)}
-            placeholder="Search full name..."
-            className="pl-9 pr-8"
-          />
-          {searchCorr && (
-            <button
-              type="button"
-              onClick={() => setSearchCorr("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          className="max-w-sm mb-4"
+          value={searchCorr}
+          onChange={setSearchCorr}
+          onClear={() => setSearchCorr("")}
+          placeholder="Search full name..."
+        />
 
-        <Card className="shadow-none rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900/90">
-          <CardHeader className="border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 pb-4">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-zinc-50">
-              <ClipboardList className="size-5 text-amber-600 dark:text-amber-400" />
-              Pending Attendance Corrections ({sortedAndFilteredPendingCorr.length})
-            </CardTitle>
-            <CardDescription className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              List of past attendance correction requests awaiting your review.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+        <TableCard
+          title={`Pending Attendance Corrections (${sortedAndFilteredPendingCorr.length})`}
+          description="List of past attendance correction requests awaiting your review."
+          icon={ClipboardList}
+        >
             <div className="overflow-x-auto min-w-0 w-full max-w-full">
               <Table>
                 <TableHeader>
@@ -852,9 +752,9 @@ export function ApprovalsTabsClient({
                 <TableBody>
                   {sortedAndFilteredPendingCorr.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="h-24 text-center text-sm text-zinc-500">
-                        No pending attendance corrections at this time.
-                      </TableCell>
+                      <TableCell colSpan={6} className="p-0">
+                        <EmptyState title="No pending attendance corrections at this time." />
+                    </TableCell>
                     </TableRow>
                   ) : (
                     sortedAndFilteredPendingCorr.map((corr) => {
@@ -1010,27 +910,27 @@ export function ApprovalsTabsClient({
                                   <form action={reviewCorrectionAction} method="POST">
                                     <input type="hidden" name="correctionId" value={corr.id} />
                                     <input type="hidden" name="action" value="APPROVE" />
-                                    <Button
-                                      type="submit"
+                                    <SubmitButton
                                       size="sm"
+                                      icon={<CheckCircle2 className="size-3" />}
+                                      loadingText="Approving..."
                                       className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] h-8 cursor-pointer"
                                     >
-                                      <CheckCircle2 className="size-3 mr-1" />
                                       Approve
-                                    </Button>
+                                    </SubmitButton>
                                   </form>
                                   <form action={reviewCorrectionAction} method="POST">
                                     <input type="hidden" name="correctionId" value={corr.id} />
                                     <input type="hidden" name="action" value="REJECT" />
-                                    <Button
-                                      type="submit"
+                                    <SubmitButton
                                       size="sm"
                                       variant="destructive"
+                                      icon={<XCircle className="size-3" />}
+                                      loadingText="Rejecting..."
                                       className="text-[11px] h-8 cursor-pointer"
                                     >
-                                      <XCircle className="size-3 mr-1" />
                                       Reject
-                                    </Button>
+                                    </SubmitButton>
                                   </form>
                                 </>
                               ) : (
@@ -1047,21 +947,14 @@ export function ApprovalsTabsClient({
                 </TableBody>
               </Table>
             </div>
-          </CardContent>
-        </Card>
+        </TableCard>
 
         {/* RIWAYAT PERSETUJUAN KOREKSI */}
-        <Card className="shadow-none rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900/90">
-          <CardHeader className="border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 pb-4">
-            <CardTitle className="flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-zinc-50">
-              <FileText className="size-5 text-zinc-600 dark:text-zinc-400" />
-              Attendance Correction History ({sortedAndFilteredHistoryCorr.length})
-            </CardTitle>
-            <CardDescription className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              List of processed attendance correction requests.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+        <TableCard
+          title={`Attendance Correction History (${sortedAndFilteredHistoryCorr.length})`}
+          description="List of processed attendance correction requests."
+          icon={FileText}
+        >
             <div className="overflow-x-auto min-w-0 w-full max-w-full">
               <Table>
                 <TableHeader>
@@ -1099,11 +992,8 @@ export function ApprovalsTabsClient({
                 <TableBody>
                   {sortedAndFilteredHistoryCorr.length === 0 ? (
                     <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="h-24 text-center text-sm text-zinc-500"
-                      >
-                        No correction history found.
+                      <TableCell colSpan={8} className="p-0">
+                        <EmptyState title="No correction history found." />
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -1252,14 +1142,14 @@ export function ApprovalsTabsClient({
                                 }
                               }}>
                                 <input type="hidden" name="correctionId" value={corr.id} />
-                                <Button
-                                  type="submit"
+                                <SubmitButton
                                   size="sm"
                                   variant="ghost"
+                                  loadingText="Deleting..."
                                   className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-7 px-2 cursor-pointer"
                                 >
                                   Delete
-                                </Button>
+                                </SubmitButton>
                               </form>
                             )}
                           </div>
@@ -1270,8 +1160,7 @@ export function ApprovalsTabsClient({
                 </TableBody>
               </Table>
             </div>
-          </CardContent>
-        </Card>
+        </TableCard>
       </TabsContent>
     </Tabs>
   );

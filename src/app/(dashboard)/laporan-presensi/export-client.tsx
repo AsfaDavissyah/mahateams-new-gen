@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ATTENDANCE_STATUS_LABEL } from "@/lib/labels";
+import { formatDate } from "@/lib/dates";
 import * as XLSX from "xlsx";
 
 type RecordItem = {
@@ -33,32 +35,10 @@ type Props = {
   monthLabel: string;
 };
 
-const STATUS_LABELS: Record<string, string> = {
-  PRESENT: "Present",
-  ON_TIME: "On Time",
-  LATE: "Late",
-  WFH: "WFH",
-  PERMISSION: "Permission",
-  SICK: "Sick",
-  DISPENSATION: "Dispensation",
-  LEAVE: "Replacement Day",
-  ALPHA: "Alpha",
-  HOLIDAY: "Holiday",
-  OFF_DAY: "Off Day",
-};
+const STATUS_LABELS = ATTENDANCE_STATUS_LABEL;
 
 export function AttendanceReportExportClient({ records, monthLabel }: Props) {
   const [exporting, setExporting] = useState(false);
-
-  function formatDate(dStr: string) {
-    const d = new Date(dStr);
-    return new Intl.DateTimeFormat("en-US", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(d);
-  }
 
   function formatTime(tStr: string | null) {
     if (!tStr) return "-";
