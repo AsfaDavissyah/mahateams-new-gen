@@ -195,66 +195,69 @@ export function CorrectionRecordPicker({
           }
         }}
       >
-        <PopoverTrigger asChild>
-          <div
-            role="button"
-            tabIndex={0}
-            className={cn(
-              "w-full min-h-11 h-auto px-3 py-2 rounded-lg border bg-white dark:bg-zinc-950 text-left text-sm flex items-center justify-between gap-2 transition-all cursor-pointer shadow-xs",
-              open
-                ? "border-zinc-950 dark:border-zinc-300 ring-2 ring-zinc-950/10 dark:ring-zinc-300/10"
-                : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700",
-              disabled && "opacity-50 cursor-not-allowed pointer-events-none"
-            )}
-          >
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="flex size-7 items-center justify-center rounded-md bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 shrink-0">
-                <CalendarIcon className="size-4 text-zinc-600 dark:text-zinc-400" />
-              </div>
+        <PopoverTrigger
+          nativeButton={false}
+          render={
+            <div
+              role="button"
+              tabIndex={0}
+              className={cn(
+                "w-full min-h-11 h-auto px-3 py-2 rounded-lg border bg-white dark:bg-zinc-950 text-left text-sm flex items-center justify-between gap-2 transition-all cursor-pointer shadow-xs",
+                open
+                  ? "border-zinc-950 dark:border-zinc-300 ring-2 ring-zinc-950/10 dark:ring-zinc-300/10"
+                  : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700",
+                disabled && "opacity-50 cursor-not-allowed pointer-events-none"
+              )}
+            />
+          }
+        >
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="flex size-7 items-center justify-center rounded-md bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 shrink-0">
+              <CalendarIcon className="size-4 text-zinc-600 dark:text-zinc-400" />
+            </div>
 
-              {selectedRecord && selectedDate ? (
-                <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                  <span className="font-semibold text-zinc-900 dark:text-zinc-100 text-sm whitespace-nowrap">
-                    {format(selectedDate, "EEE, dd MMM yyyy")}
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className={cn(
-                      "text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap leading-tight",
-                      statusColor[selectedRecord.status] ?? "bg-zinc-100 text-zinc-700"
-                    )}
-                  >
-                    {statusLabel[selectedRecord.status] ?? selectedRecord.status}
-                  </Badge>
-                </div>
-              ) : (
-                <span className="text-zinc-400 dark:text-zinc-500 text-xs sm:text-sm">
-                  Select Attendance Date from Calendar...
+            {selectedRecord && selectedDate ? (
+              <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                <span className="font-semibold text-zinc-900 dark:text-zinc-100 text-sm whitespace-nowrap">
+                  {format(selectedDate, "EEE, dd MMM yyyy")}
                 </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {selectedRecord && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelectRecord("");
-                  }}
-                  className="p-1 rounded-md text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
-                  title="Clear selection"
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    "text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap leading-tight",
+                    statusColor[selectedRecord.status] ?? "bg-zinc-100 text-zinc-700"
+                  )}
                 >
-                  <X className="size-3.5" />
-                </button>
-              )}
-              <span className="text-xs text-zinc-400 font-medium hidden sm:inline">Choose</span>
-            </div>
+                  {statusLabel[selectedRecord.status] ?? selectedRecord.status}
+                </Badge>
+              </div>
+            ) : (
+              <span className="text-zinc-400 dark:text-zinc-500 text-xs sm:text-sm">
+                Select Attendance Date from Calendar...
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            {selectedRecord && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectRecord("");
+                }}
+                className="p-1 rounded-md text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                title="Clear selection"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+            <span className="text-xs text-zinc-400 font-medium hidden sm:inline">Choose</span>
           </div>
         </PopoverTrigger>
 
         {/* Compact Popover - Matches input width on mobile, standard 350px on desktop */}
-        <PopoverContent align="start" sideOffset={6} className="w-[var(--trigger-width)] sm:w-auto p-0 z-50 border-0 shadow-2xl">
+        <PopoverContent align="start" sideOffset={6} className="w-[var(--anchor-width)] sm:w-auto p-0 z-50 border-0 shadow-2xl">
           <Card className="w-full sm:w-[350px] overflow-hidden border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 sm:p-3.5 shadow-xl">
             <CardContent className="flex flex-col gap-2.5 p-0">
               {/* Header Info */}

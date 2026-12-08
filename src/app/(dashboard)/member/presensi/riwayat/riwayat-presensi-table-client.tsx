@@ -468,15 +468,17 @@ export function RiwayatPresensiClient({
 
           {/* Month Popover Picker */}
           <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className="flex items-center justify-center gap-1.5 px-3 py-1 text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 min-w-[140px] rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer"
-              >
-                <CalendarIcon className="size-3.5 text-zinc-400" />
-                <span>{monthLabel}</span>
-                {isPending && <Loader2 className="size-3 animate-spin text-zinc-400 ml-0.5" />}
-              </button>
+            <PopoverTrigger
+              render={
+                <button
+                  type="button"
+                  className="flex items-center justify-center gap-1.5 px-3 py-1 text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 min-w-[140px] rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer"
+                />
+              }
+            >
+              <CalendarIcon className="size-3.5 text-zinc-400" />
+              <span>{monthLabel}</span>
+              {isPending && <Loader2 className="size-3 animate-spin text-zinc-400 ml-0.5" />}
             </PopoverTrigger>
             <PopoverContent align="center" sideOffset={6} className="w-64 p-3 z-50">
               <div className="flex flex-col gap-3">
