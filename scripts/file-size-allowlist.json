@@ -23,7 +23,6 @@
     "app/(dashboard)/member/presensi/actions.ts",
     "app/(dashboard)/member/presensi/page.tsx",
     "app/(dashboard)/member/presensi/riwayat/page.tsx",
-    "app/(dashboard)/member/presensi/riwayat/riwayat-presensi-table-client.tsx",
     "app/(dashboard)/member/requests/actions.ts",
     "app/(dashboard)/member/requests/page.tsx",
     "app/(dashboard)/member/requests/request-form-client.tsx",
