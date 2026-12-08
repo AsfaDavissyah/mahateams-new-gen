@@ -36,7 +36,7 @@ Distribusi per file:
 | 2 | `member/page.tsx`, `personal-work-calendar-client.tsx`, `ui/calendar-presets.tsx` |
 | 1 | 5 file lain |
 
-Catatan: `ui/popover.tsx` dan `ui/calendar-presets.tsx` adalah **vendored shadcn**. Kalau memperbaikinya berarti keluar dari upstream, dokumentasikan di ADR — jangan diam-diam diubah.
+Catatan: `ui/calendar-presets.tsx` adalah kode lokal yang perlu migrasi ke `render` prop, sedangkan `ui/popover.tsx` dikembalikan ke primitif resmi shadcn `@base-ui/react/popover` (tidak mempertahankan custom `asChild` wrapper) sehingga 7 temuan ESLint-nya hilang tanpa perlu ADR khusus.
 
 ---
 

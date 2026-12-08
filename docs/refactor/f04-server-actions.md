@@ -50,7 +50,7 @@ revalidateAttendance()  revalidateSchedules()  revalidateRoles()
 revalidateSettings()    revalidatePayslips()   revalidatePickets()
 ```
 
-Self-path → `refresh()` dari `next/cache`, bukan `revalidatePath` (docs `07-mutating-data.md` § Refresh data).
+Self-path → `refresh()` dari `next/cache`, bukan `revalidatePath` (docs `07-mutating-data.md` § Refresh data). Semua `revalidatePath` (termasuk `member/presensi/*`) dipusatkan di `src/lib/revalidate.ts`.
 
 ### 4. Split file action > 150 baris
 
@@ -78,10 +78,10 @@ const dashboardPath = getDashboardPath(currentUser.role);
 
 `member/schedules/page.tsx:12` punya versi lokal (nol argumen) yang tumpang tindih dengan `lib/attendance-report.ts:71` (`month: string`). Satukan ke versi lib.
 
-### 7. Form pakai `useActionState`
+### 7. Form pakai `useActionState` (selektif)
 
 Return shape: `{ ok: boolean, code?: string, fieldErrors?: Record<string, string> }`.
-Pertahankan `redirect` untuk sukses — itu sudah benar dan mendukung progressive enhancement.
+Terapkan selektif untuk form yang sedang direfactor atau butuh field-level error. Pertahankan form `redirect` untuk sukses yang sudah stabil — itu mendukung progressive enhancement.
 
 ### 8. Hasil action besar → balikin field yang dikonsumsi saja (rule `server-serialization`)
 

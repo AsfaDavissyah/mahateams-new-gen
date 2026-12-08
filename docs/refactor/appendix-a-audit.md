@@ -195,7 +195,7 @@ Diagnosis pakai skill `vercel-react-best-practices` (70 rules, Vercel Engineerin
 | Props dashboard bloat | `server-serialization` | `AdminDashboardClient` terima `data` utuh + `currentUser` utuh | F5.5, F4 §8 |
 | Polling notif 30s | `client-swr-dedup` | `notification-bell-client.tsx:37` — ±1.500 req/user/hari | F11 §6 |
 | QR card font 168 KB/response | `server-hoist-static-io` | `lib/fonts/geist-base64.ts` (168.044 byte) di-embed per response | F11 §7 |
-| nol `React.cache()` | `server-cache-react` | belum dibutuhkan (1 call/request); pasang hanya saat ada dedup nyata | F11 §8 |
+| nol `React.cache()` | `server-cache-react` | `getCurrentUser()` dipanggil berulang lintas layout + page; wajib dibungkus `React.cache()` | `refactor/f01-f04-nextjs-dal` |
 | Sequential awaits sisa | `async-parallel` | `login/page.tsx:61+` (3 query berurutan); `piket/page.tsx` punya dependency beneran, biarkan | F4 §9 |
 
 ### Hipotesis penyebab spike (belum terbukti — wajib verifikasi dulu)
@@ -205,4 +205,4 @@ Diagnosis pakai skill `vercel-react-best-practices` (70 rules, Vercel Engineerin
 3. Deploy/perubahan sisi Vercel di sekitar tanggal spike: **verifikasi** via tab Deployments.
 4. Aktivitas organik per-user: dianggap tidak berubah (kandidat 1 ditolak Ouronii — libur/semester dihitung hari kerja sama).
 
-**Aturan:** jangan eksekusi optimasi payload (F5.5/F4 §8) sebelum hipotesis diverifikasi via Observability — biar tidak mengoptimalkan hal yang salah. `robots.txt` (F11 §5) murah dan wajib terlepas dari hasil verifikasi.
+**Aturan:** slim props (`F5.5`) diterapkan langsung saat F6–F7 menyentuh `admin/page.tsx` dan `member/page.tsx` (tetap ukur payload RSC sebelum/sesudah). Optimasi lanjutan di F11 tetap diverifikasi via Observability dulu. `robots.txt` (F11 §5) murah dan wajib terlepas dari hasil verifikasi.

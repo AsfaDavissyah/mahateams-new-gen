@@ -60,6 +60,11 @@ Lampiran:
 | 7 | Zod → **ditolak**, pakai helper hand-rolled | final |
 | 8 | `noUncheckedIndexedAccess` → ditunda ke fase terpisah | final |
 | 9 | `public/robots.txt` → `User-agent: *` + `Disallow: /` (app full-authed; konteks spike FDT, lihat [F11](./f11-performance.md) §5) | final |
+| 10 | `useActionState` + `{ ok, code, fieldErrors }` selektif untuk form yang direfactor/butuh field error; form `redirect` stabil dipertahankan | final |
+| 11 | `ui/popover.tsx` kembali ke primitif resmi `@base-ui/react/popover` + migrasi `asChild` → `render` prop | final |
+| 12 | Aturan `shadcn` (`semantic tokens`, `data-icon`, `flex gap-*`, `next/link`) diterapkan pada `components/shared/` dan file yang disentuh F6–F7 | final |
+| 13 | `proxy.ts` matcher mencakup semua 12 prefix dashboard (termasuk `/settings`, `/calendar`, `/piket`, `/notifications`, `/checkout`, `/payslip`) | final |
+| 14 | `getCurrentUser()` dibungkus `React.cache()`; polling notif F11 tanpa dependency `swr` | final |
 
 ## Non-Goals
 

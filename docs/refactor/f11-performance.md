@@ -51,9 +51,8 @@ Ukur dulu. Jangan bikin polling hanya karena khawatir.
 `notification-bell-client.tsx:37` poll `getUnreadCountAction` tiap **30 detik** — ±1.500 request/user/hari kerja. Kena CDN Requests + Function Invocations (bukan FDT besar, response-nya cuma angka), tapi penggali kuota saat user aktif naik.
 
 Gabungkan dengan keputusan §4: ukur dulu, lalu tentukan —
-- interval dinaikkan ke 2–5 menit, atau
-- refresh on `visibilitychange`/focus (rule `client-event-listeners`), atau
-- SWR dengan `refreshInterval` + `revalidateOnFocus` (rule `client-swr-dedup`).
+- interval dinaikkan ke 2–5 menit + pause saat tab hidden, dan
+- refresh on `visibilitychange`/focus (rule `client-event-listeners`), tanpa menambah dependency `swr` (sesuai Non-Goals `README.md`).
 
 ### 7. Cache QR card per qrUid (rule `server-hoist-static-io`, `js-cache-function-results`)
 
@@ -63,7 +62,7 @@ Evaluasi juga response header `Cache-Control` untuk endpoint ini — konten beru
 
 ### 8. `React.cache()` untuk dedup per-request
 
-Audit des 2026: nol pemakaian `cache()`. Untuk sekarang OK — tiap DAL function dipanggil 1× per request. Tambahkan `cache()` hanya kalau ada DAL function yang mulai dipanggil dari 2 tempat dalam satu request (mis. `getActiveStudios` di layout + page). Jangan pasang spekulatif.
+`getCurrentUser()` di `src/lib/auth.ts` **wajib** dibungkus `cache()` dari `react` karena dipanggil berulang per request di `(dashboard)/layout.tsx`, sub-layout role, dan `page.tsx`. Untuk fungsi DAL lain, tambahkan `cache()` hanya saat terbukti dipanggil lebih dari 1× per request.
 
 ---
 
