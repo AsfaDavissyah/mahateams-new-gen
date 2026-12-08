@@ -6,7 +6,6 @@
     "app/(dashboard)/admin/corrections/actions.ts",
     "app/(dashboard)/admin/page.tsx",
     "app/(dashboard)/admin/requests/actions.ts",
-    "app/(dashboard)/admin/requests/approvals-tabs-client.tsx",
     "app/(dashboard)/admin/requests/page.tsx",
     "app/(dashboard)/calendar/actions.ts",
     "app/(dashboard)/calendar/calendar-event-form-client.tsx",
