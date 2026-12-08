@@ -2,7 +2,6 @@
   "overrides": [
     "app/(auth)/login/actions.ts",
     "app/(auth)/login/page.tsx",
-    "app/(dashboard)/admin/admin-dashboard-client.tsx",
     "app/(dashboard)/admin/corrections/actions.ts",
     "app/(dashboard)/admin/page.tsx",
     "app/(dashboard)/admin/requests/actions.ts",
