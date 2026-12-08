@@ -3,14 +3,7 @@
 import React, { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FormDialog } from "@/components/shared/form/form-dialog";
 import { Label } from "@/components/ui/label";
@@ -20,7 +13,6 @@ import { createPayslip, deletePayslip, bulkGeneratePayslipsAction, updatePayslip
 import { Plus, Trash2, Printer, FileText, Pencil, RefreshCw, ArrowUpDown } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
-import { EmptyState } from "@/components/shared/feedback/empty-state";
 
 type Member = {
   id: string;
@@ -534,83 +526,75 @@ export function PayslipClient({
                 {studioMembers.length} active Team in {studio.name}. {sortedStudioPayslips.length} payslips have been published.
               </div>
               <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-950">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead onClick={() => handleSort("name")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                <div className="flex items-center gap-1">
-                  Member Name <ArrowUpDown className="size-3 text-zinc-400" />
-                </div>
-              </TableHead>
-              <TableHead onClick={() => handleSort("period")} className="cursor-pointer select-none hover:bg-zinc-50 dark:hover:bg-zinc-900/50">
-                <div className="flex items-center gap-1">
-                  Period <ArrowUpDown className="size-3 text-zinc-400" />
-                </div>
-              </TableHead>
-              <TableHead className="text-right">Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sortedStudioPayslips.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={3} className="p-0">
-                    <EmptyState title="No payslips have been published yet." />
-                  </TableCell>
-              </TableRow>
-            ) : (
-              sortedStudioPayslips.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell className="font-medium text-zinc-950 dark:text-zinc-50">
-                    {p.user.name}
-                  </TableCell>
-                  <TableCell>
-                    {MONTH_NAMES[p.month - 1]} {p.year}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      {p.pdfDataUrl ? (
-                        <Button
-                          size="icon"
-                          variant="outline"
-                          title="View PDF"
-                          onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
-                        >
-                          <FileText className="size-4" />
-                        </Button>
-                      ) : null}
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        title="Edit Payslip"
-                        onClick={() => handleOpenEdit(p)}
-                      >
-                        <Pencil className="size-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        title="Print Payslip"
-                        onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
-                      >
-                        <Printer className="size-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
-                        title="Delete Payslip"
-                        onClick={() => handleDelete(p.id)}
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+                <DataTable<Payslip>
+                  data={sortedStudioPayslips}
+                  rowKey={(p) => p.id}
+                  emptyTitle="No payslips have been published yet."
+                  columns={[
+                    {
+                      header: (
+                        <button type="button" onClick={() => handleSort("name")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                          Member Name <ArrowUpDown className="size-3 text-zinc-400" />
+                        </button>
+                      ),
+                      className: "font-medium text-zinc-950 dark:text-zinc-50",
+                      cell: (p) => p.user.name,
+                    },
+                    {
+                      header: (
+                        <button type="button" onClick={() => handleSort("period")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
+                          Period <ArrowUpDown className="size-3 text-zinc-400" />
+                        </button>
+                      ),
+                      cell: (p) => `${MONTH_NAMES[p.month - 1]} ${p.year}`,
+                    },
+                    {
+                      header: "Action",
+                      headClassName: "text-right",
+                      className: "text-right",
+                      cell: (p) => (
+                        <div className="flex items-center justify-end gap-2">
+                          {p.pdfDataUrl ? (
+                            <Button
+                              size="icon"
+                              variant="outline"
+                              title="View PDF"
+                              onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
+                            >
+                              <FileText className="size-4" />
+                            </Button>
+                          ) : null}
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            title="Edit Payslip"
+                            onClick={() => handleOpenEdit(p)}
+                          >
+                            <Pencil className="size-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            title="Print Payslip"
+                            onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
+                          >
+                            <Printer className="size-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
+                            title="Delete Payslip"
+                            onClick={() => handleDelete(p.id)}
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                      ),
+                    },
+                  ] satisfies DataTableColumn<Payslip>[]}
+                />
+              </div>
             </TabsContent>
           );
         })}
