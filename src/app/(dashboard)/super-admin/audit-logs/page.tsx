@@ -14,7 +14,7 @@ export default async function AuditLogsPage({
 }: {
   searchParams: Promise<{ actorId?: string; entity?: string; search?: string }>;
 }) {
-  const user = await requireUser();
+  await requireUser();
   const params = await searchParams;
 
   const filterActorId = params.actorId || "";

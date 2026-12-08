@@ -8,12 +8,6 @@ import {
   Home,
 } from "lucide-react";
 import type { Prisma } from "@/generated/prisma/client";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/components/ui/card";
 import { AttendanceReportExportClient } from "./export-client";
 import { LaporanPresensiTabsClient } from "./laporan-presensi-tabs-client";
 import {
@@ -220,7 +214,6 @@ export default async function AttendanceReportPage({
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {metrics.map((metric) => {
-          const Icon = metric.icon;
           const targetUrl = `/laporan-presensi/detail?metric=${metric.metricKey}&from=${toKey(range.start)}&to=${toKey(range.endExclusive)}&studio=${studioScope}`;
 
           return (
