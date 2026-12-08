@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { AttendanceTableBodyClient } from "./attendance-table-body-client";
 import { FileText, Home, ArrowUpDown, Search, X } from "lucide-react";
 import { getMood } from "@/lib/moods";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TableCard } from "@/components/shared/card/table-card";
 import { Badge } from "@/components/ui/badge";
 import { AttendanceDetailDialog, type DetailRecord } from "./attendance-detail-dialog";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
@@ -306,18 +306,11 @@ export function LaporanPresensiTabsClient({
         </div>
 
         <TabsContent value="attendance-log">
-          <Card className="shadow-none">
-            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-                  <FileText className="size-5 text-blue-700 dark:text-blue-400" />
-                  Attendance Details
-                </CardTitle>
-                <CardDescription className="text-zinc-500 dark:text-zinc-400">
-                  Detailed list of check-in and check-out logs for team members.
-                </CardDescription>
-              </div>
-
+          <TableCard
+            title="Attendance Details"
+            description="Detailed list of check-in and check-out logs for team members."
+            icon={FileText}
+            action={
               <div className="flex flex-wrap items-end gap-3">
                 <div className="grid gap-1.5">
                   <label htmlFor="report-range" className="text-xs font-medium text-muted-foreground">
@@ -359,8 +352,8 @@ export function LaporanPresensiTabsClient({
                   </button>
                 )}
               </div>
-            </CardHeader>
-            <CardContent className="p-0">
+            }
+          >
               <div className="overflow-x-auto min-w-0 w-full max-w-full">
                 <Table>
                 <TableHeader>
@@ -417,7 +410,6 @@ export function LaporanPresensiTabsClient({
                 />
               </Table>
             </div>
-          </CardContent>
           {sortedRecords.length > attendancePageSize && (
             <div className="flex flex-col gap-2 border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
               <span>
@@ -430,21 +422,15 @@ export function LaporanPresensiTabsClient({
               </div>
             </div>
           )}
-        </Card>
+        </TableCard>
       </TabsContent>
 
       <TabsContent value="journals">
-        <Card className="shadow-none">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
-              <Home className="size-5 text-sky-700 dark:text-sky-400" />
-              Daily Work Journal (WFO & WFH)
-            </CardTitle>
-            <CardDescription className="text-zinc-500 dark:text-zinc-400">
-              Manage morning work plans and end-of-day reports of team members (Team & Intern).
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
+        <TableCard
+          title="Daily Work Journal (WFO & WFH)"
+          description="Manage morning work plans and end-of-day reports of team members (Team & Intern)."
+          icon={Home}
+        >
             <div className="overflow-x-auto min-w-0 w-full max-w-full">
               <Table>
                 <TableHeader>
@@ -505,7 +491,6 @@ export function LaporanPresensiTabsClient({
                 </TableBody>
               </Table>
             </div>
-          </CardContent>
             {journalRecords.length > journalPageSize && (
               <div className="flex flex-col gap-2 border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
                 <span>
@@ -518,7 +503,7 @@ export function LaporanPresensiTabsClient({
                 </div>
               </div>
             )}
-          </Card>
+          </TableCard>
         </TabsContent>
       </Tabs>
 
