@@ -9,13 +9,7 @@ import { SearchInput } from "@/components/shared/filters/search-input";
 import { Label } from "@/components/ui/label";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { TableCard } from "@/components/shared/card/table-card";
 import {
   Table,
   TableBody,
@@ -468,15 +462,11 @@ export function StudiosClient({ initialStudios }: Props) {
         </Button>
       </div>
 
-      <Card className="shadow-none">
-        <CardHeader>
-          <CardTitle className="text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-            <Building2 className="size-5 text-blue-700 dark:text-blue-400" />
-            Branch Studio List
-          </CardTitle>
-          <CardDescription>Active physical branch studios for GPS geofence presence validation.</CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
+      <TableCard
+        title="Branch Studio List"
+        description="Active physical branch studios for GPS geofence presence validation."
+        icon={Building2}
+      >
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
@@ -596,8 +586,7 @@ export function StudiosClient({ initialStudios }: Props) {
               </TableBody>
             </Table>
           </div>
-        </CardContent>
-      </Card>
+      </TableCard>
 
       {/* Add Studio Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
