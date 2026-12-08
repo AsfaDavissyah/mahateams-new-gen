@@ -11,7 +11,7 @@ import { getMood } from "@/lib/moods";
 import { TableCard } from "@/components/shared/card/table-card";
 import { Badge } from "@/components/ui/badge";
 import { AttendanceDetailDialog, type DetailRecord } from "./attendance-detail-dialog";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { RangePicker } from "@/components/shared/filters/range-picker";
 import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance-report";
 
 
@@ -65,7 +65,8 @@ export function LaporanPresensiTabsClient({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const updateRangeFilter = ({ from, to }: { from: string; to: string }) => {
+  const updateRangeFilter = ({ from, to }: { from?: string; to?: string }) => {
+    if (!from || !to) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set("from", from);
     params.set("to", to);
@@ -316,8 +317,9 @@ export function LaporanPresensiTabsClient({
                   <label htmlFor="report-range" className="text-xs font-medium text-muted-foreground">
                     Period
                   </label>
-                  <DateRangePicker
-                    value={{ from: initialFrom, to: initialTo }}
+                  <RangePicker
+                    from={initialFrom}
+                    to={initialTo}
                     onChange={updateRangeFilter}
                   />
                 </div>

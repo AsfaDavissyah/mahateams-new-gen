@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { RangePicker } from "@/components/shared/filters/range-picker";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getMood } from "@/lib/moods";
@@ -602,9 +602,12 @@ export function AttendanceDetailDialog({
                 </div>
 
                 {detailScope === "MONTH" && (
-                  <DateRangePicker
-                    value={detailRange}
-                    onChange={setDetailRange}
+                  <RangePicker
+                    from={detailRange.from}
+                    to={detailRange.to}
+                    onChange={({ from, to }) => {
+                      if (from && to) setDetailRange({ from, to });
+                    }}
                     align="end"
                   />
                 )}

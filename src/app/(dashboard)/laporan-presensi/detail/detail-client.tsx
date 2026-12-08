@@ -40,7 +40,7 @@ import {
   ATTENDANCE_STATUS_COLOR,
   ATTENDANCE_STATUS_LABEL,
 } from "@/lib/attendance-report";
-import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { RangePicker } from "@/components/shared/filters/range-picker";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import type { MetricType } from "./page";
 
@@ -420,11 +420,13 @@ export function DetailStatisticClient({
                   <label htmlFor="filter-range-from" className="text-xs font-medium text-muted-foreground">
                     Periode
                   </label>
-                  <DateRangePicker
-                    value={{ from: rangeFrom, to: rangeTo }}
-                    onChange={({ from, to }) =>
-                      updateParams({ from, to })
-                    }
+                  <RangePicker
+                    from={rangeFrom}
+                    to={rangeTo}
+                    onChange={({ from, to }) => {
+                      if (!from || !to) return;
+                      updateParams({ from, to });
+                    }}
                   />
                 </div>
               )}
