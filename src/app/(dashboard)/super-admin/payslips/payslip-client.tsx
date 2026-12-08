@@ -1,57 +1,17 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FormDialog } from "@/components/shared/form/form-dialog";
-import { SubmitButton } from "@/components/shared/form/submit-button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { useState, useTransition } from "react";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { createPayslip, deletePayslip, bulkGeneratePayslipsAction, updatePayslipAction, deleteAllPayslipsAction } from "./actions";
-import { Plus, Trash2, Printer, FileText, Pencil, RefreshCw, ArrowUpDown } from "lucide-react";
-import { Combobox } from "@/components/ui/combobox";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
-
-type Member = {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  defaultStudioId: string | null;
-  defaultStudio: { id: string; name: string } | null;
-};
-
-type Studio = {
-  id: string;
-  name: string;
-};
-
-type Payslip = {
-  id: string;
-  month: number;
-  year: number;
-  basicSalary: number;
-  allowances: number;
-  deductions: number;
-  netSalary: number;
-  notes: string | null;
-  pdfFileName: string | null;
-  pdfDataUrl: string | null;
-  createdAt: Date;
-  user: {
-    name: string;
-    email: string;
-    defaultStudioId: string | null;
-  };
-};
-
-const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December"
-];
+import { deleteAllPayslipsAction, deletePayslip } from "./actions";
+import type { Member, Payslip, Studio } from "./_components/payslip-types";
+import { PayslipBulkDialog } from "./_components/payslip-bulk-dialog";
+import { PayslipCreateDialog } from "./_components/payslip-create-dialog";
+import { PayslipEditDialog } from "./_components/payslip-edit-dialog";
+import { PayslipTableTab } from "./_components/payslip-table-tab";
 
 export function PayslipClient({
   initialPayslips,
@@ -64,12 +24,13 @@ export function PayslipClient({
 }) {
   const [payslips, setPayslips] = useState<Payslip[]>(initialPayslips);
   const [activeStudioId, setActiveStudioId] = useState(studios[0]?.id ?? "");
-  const [isOpen, setIsOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
-
-  // Sorting State
   const [sortField, setSortField] = useState<string>("name");
   const [sortAsc, setSortAsc] = useState<boolean>(true);
+  const [isDeleteAllPending, startDeleteAllTransition] = useTransition();
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingPayslip, setEditingPayslip] = useState<Payslip | null>(null);
+  const [editRevision, setEditRevision] = useState(0);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleSort = (field: string) => {
     if (sortField === field) {
@@ -80,15 +41,9 @@ export function PayslipClient({
     }
   };
 
-  // Bulk Dialog State
-  const [isBulkOpen, setIsBulkOpen] = useState(false);
-  const [bulkMonth, setBulkMonth] = useState(new Date().getMonth() + 1);
-  const [bulkYear, setBulkYear] = useState(new Date().getFullYear());
-  const [isBulkPending, startBulkTransition] = useTransition();
-  const [isDeleteAllPending, startDeleteAllTransition] = useTransition();
+  const activeStudioName = studios.find((s) => s.id === activeStudioId)?.name ?? "Studio Terpilih";
 
-  const handleDeleteAll = async () => {
-    const activeStudioName = studios.find((s) => s.id === activeStudioId)?.name ?? "Studio Terpilih";
+  const handleDeleteAll = () => {
     if (!confirm(`Apakah Anda yakin ingin menghapus SEMUA slip gaji untuk studio ${activeStudioName}? Tindakan ini tidak dapat dibatalkan!`)) {
       return;
     }
@@ -106,198 +61,19 @@ export function PayslipClient({
     });
   };
 
-  // Edit Dialog State
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [editingPayslip, setEditingPayslip] = useState<Payslip | null>(null);
-  const [editNotes, setEditNotes] = useState("");
-  const [editPdfFile, setEditPdfFile] = useState<File | null>(null);
-  const [isEditPending, startEditTransition] = useTransition();
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  const handleBulkGenerate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const activeStudioName = studios.find((s) => s.id === activeStudioId)?.name ?? "Selected Studio";
-    if (!confirm(`Are you sure you want to generate default payslips for all TEAM staff in studio ${activeStudioName} for ${MONTH_NAMES[bulkMonth - 1]} ${bulkYear}?`)) {
-      return;
-    }
-
-    startBulkTransition(async () => {
-      try {
-        const res = await bulkGeneratePayslipsAction(bulkMonth, bulkYear, activeStudioId);
-        toast.success(`Success! ${res.generatedCount} new payslips successfully generated.`);
-        setIsBulkOpen(false);
-        window.location.reload();
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to generate bulk payslips.");
-      }
-    });
-  };
-
-  const handleOpenEdit = (p: Payslip) => {
-    setEditingPayslip(p);
-    setEditNotes(p.notes || "");
-    setEditPdfFile(null);
-    setIsEditOpen(true);
-  };
-
-  const handleEdit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingPayslip) return;
-
-    startEditTransition(async () => {
-      try {
-        let pdfData: { name: string; type: string; dataUrl: string } | null = null;
-        if (editPdfFile) {
-          if (editPdfFile.type !== "application/pdf") {
-            toast.error("Payslip file must be a PDF.");
-            return;
-          }
-          if (editPdfFile.size > 2 * 1024 * 1024) {
-            toast.error("Maximum PDF size is 2MB.");
-            return;
-          }
-          const dataUrl = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result));
-            reader.onerror = () => reject(new Error("Failed to read PDF file."));
-            reader.readAsDataURL(editPdfFile);
-          });
-          pdfData = {
-            name: editPdfFile.name,
-            type: editPdfFile.type,
-            dataUrl,
-          };
-        }
-
-        const updated = await updatePayslipAction(editingPayslip.id, {
-          basicSalary: editingPayslip.basicSalary,
-          allowances: editingPayslip.allowances,
-          deductions: editingPayslip.deductions,
-          notes: editNotes,
-          pdfFile: pdfData,
-        });
-
-        setPayslips(
-          payslips.map((p) => {
-            if (p.id === editingPayslip.id) {
-              return {
-                ...p,
-                basicSalary: updated.basicSalary,
-                allowances: updated.allowances,
-                deductions: updated.deductions,
-                netSalary: updated.netSalary,
-                notes: updated.notes,
-                pdfFileName: updated.pdfFileName,
-                pdfDataUrl: updated.pdfDataUrl,
-              };
-            }
-            return p;
-          })
-        );
-
-        toast.success("Payslip successfully updated.");
-        setIsEditOpen(false);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to update payslip.");
-      }
-    });
-  };
-
-  // Form State
-  const [selectedMemberId, setSelectedMemberId] = useState("");
-  const [month, setMonth] = useState(new Date().getMonth() + 1);
-  const [year, setYear] = useState(new Date().getFullYear());
-  const [notes, setNotes] = useState("");
-  const [pdfFile, setPdfFile] = useState<File | null>(null);
-
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedMemberId) {
-      toast.error("Please select a member first.");
-      return;
-    }
-    if (!pdfFile) {
-      toast.error("PDF payslip must be uploaded.");
-      return;
-    }
-    if (pdfFile.type !== "application/pdf") {
-      toast.error("Payslip file must be a PDF.");
-      return;
-    }
-    if (pdfFile.size > 2 * 1024 * 1024) {
-      toast.error("Maximum PDF size is 2MB.");
-      return;
-    }
-
-    startTransition(async () => {
-      try {
-        const dataUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(new Error("Failed to read PDF file."));
-          reader.readAsDataURL(pdfFile);
-        });
-
-        const newPayslip = await createPayslip({
-          userId: selectedMemberId,
-          month,
-          year,
-          basicSalary: 0,
-          allowances: 0,
-          deductions: 0,
-          notes,
-          pdfFile: {
-            name: pdfFile.name,
-            type: pdfFile.type,
-            dataUrl,
-          },
-        });
-
-        const member = members.find((m) => m.id === selectedMemberId);
-        const addedPayslip: Payslip = {
-          ...newPayslip,
-          user: {
-            name: member?.name || "",
-            email: member?.email || "",
-            defaultStudioId: member?.defaultStudioId ?? null,
-          },
-        };
-
-        setPayslips([addedPayslip, ...payslips]);
-        toast.success("Payslip successfully sent to member.");
-        setIsOpen(false);
-        // Reset form
-        setSelectedMemberId("");
-        setNotes("");
-        setPdfFile(null);
-      } catch (err) {
-        const errMsg = err instanceof Error ? err.message : "Failed to create payslip.";
-        toast.error(errMsg);
-      }
-    });
-  };
-
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this payslip?")) return;
     setDeletingId(id);
-
     try {
       await deletePayslip(id);
       setPayslips(payslips.filter((p) => p.id !== id));
       toast.success("Payslip successfully deleted.");
     } catch (err) {
-      const errMsg = err instanceof Error ? err.message : "Failed to delete payslip.";
-      toast.error(errMsg);
+      toast.error(err instanceof Error ? err.message : "Failed to delete payslip.");
     } finally {
       setDeletingId(null);
     }
   };
-
-  const activeStudioMembers = members.filter((m) => m.defaultStudioId === activeStudioId);
-  const memberOptions = activeStudioMembers.map((m) => ({
-    value: m.id,
-    label: m.name,
-  }));
 
   const activeStudioPayslipsCount = payslips.filter((p) => p.user.defaultStudioId === activeStudioId).length;
 
@@ -330,356 +106,51 @@ export function PayslipClient({
                 disabled={isDeleteAllPending}
                 className="flex items-center gap-2"
               >
-                {isDeleteAllPending ? (
-                  <LoadingSpinner size={16} />
-                ) : (
-                  <Trash2 className="size-4" />
-                )}
+                {isDeleteAllPending ? <LoadingSpinner size={16} /> : <Trash2 className="size-4" />}
                 Delete All
               </Button>
             )}
 
-            {/* Dialog Bulk Generate */}
-            <Button
-              variant="outline"
-              onClick={() => setIsBulkOpen(true)}
-              className="flex items-center gap-2 border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
-            >
-              <RefreshCw className="size-4" />
-              Bulk Generate
-            </Button>
-            <FormDialog
-              open={isBulkOpen}
-              onOpenChange={setIsBulkOpen}
-              title="Bulk Generate Payslips"
-              description="Create bulk empty payslips for a specific period for all active TEAM staff in this studio."
-              footer={
-                <>
-                  <Button type="button" variant="outline" onClick={() => setIsBulkOpen(false)} disabled={isBulkPending}>
-                    Batal
-                  </Button>
-                  <SubmitButton
-                    form="bulk-payslip-form"
-                    pending={isBulkPending}
-                    loadingText="Memproses..."
-                    className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
-                  >
-                    Generate
-                  </SubmitButton>
-                </>
-              }
-            >
-                <form id="bulk-payslip-form" onSubmit={handleBulkGenerate} className="space-y-4 py-2">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="bulkMonth">Month</Label>
-                      <select
-                        id="bulkMonth"
-                        className="w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-950 dark:focus:ring-zinc-100"
-                        value={bulkMonth}
-                        onChange={(e) => setBulkMonth(Number(e.target.value))}
-                      >
-                        {MONTH_NAMES.map((name, i) => (
-                          <option key={i} value={i + 1}>
-                            {name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="bulkYear">Tahun</Label>
-                      <select
-                        id="bulkYear"
-                        className="w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-950 dark:focus:ring-zinc-100"
-                        value={bulkYear}
-                        onChange={(e) => setBulkYear(Number(e.target.value))}
-                      >
-                        {[bulkYear - 1, bulkYear, bulkYear + 1].map((y) => (
-                          <option key={y} value={y}>
-                            {y}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                </form>
-            </FormDialog>
+            <PayslipBulkDialog
+              activeStudioId={activeStudioId}
+              activeStudioName={activeStudioName}
+            />
 
-            {/* Dialog Buat Slip Gaji */}
-            <Button
-              className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 flex items-center gap-2"
-              onClick={() => setIsOpen(true)}
-            >
-              <Plus className="size-4" />
-              Create Payslip
-            </Button>
-            <FormDialog
-              open={isOpen}
-              onOpenChange={setIsOpen}
-              title="Create New Payslip"
-              description="Enter payslip details for the team member in this studio. The member will receive an automatic notification."
-              footer={
-                <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setIsOpen(false)}
-                    disabled={isPending}
-                  >
-                    Cancel
-                  </Button>
-                  <SubmitButton
-                    form="create-payslip-form"
-                    pending={isPending}
-                    loadingText="Sending..."
-                    className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
-                  >
-                    Send Payslip
-                  </SubmitButton>
-                </>
-              }
-            >
-                <form id="create-payslip-form" onSubmit={handleCreate} className="space-y-4 py-2">
-                  <div className="space-y-2">
-                    <Label>Select Member</Label>
-                    <Combobox
-                      options={memberOptions}
-                      value={selectedMemberId}
-                      onChange={setSelectedMemberId}
-                      placeholder="Select Member..."
-                      searchPlaceholder="Search member..."
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="month">Month</Label>
-                      <select
-                        id="month"
-                        className="w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-950 dark:focus:ring-zinc-100"
-                        value={month}
-                        onChange={(e) => setMonth(Number(e.target.value))}
-                      >
-                        {MONTH_NAMES.map((name, i) => (
-                          <option key={i} value={i + 1}>
-                            {name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="year">Year</Label>
-                      <select
-                        id="year"
-                        className="w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-950 dark:focus:ring-zinc-100"
-                        value={year}
-                        onChange={(e) => setYear(Number(e.target.value))}
-                      >
-                        {[year - 1, year, year + 1].map((y) => (
-                          <option key={y} value={y}>
-                            {y}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="notes">Notes (Optional)</Label>
-                    <Textarea
-                      id="notes"
-                      placeholder="e.g. Performance bonus, lateness 3x"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      rows={2}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="pdfFile">Upload Payslip PDF</Label>
-                    <Input
-                      id="pdfFile"
-                      type="file"
-                      accept="application/pdf"
-                      onChange={(e) => setPdfFile(e.target.files?.[0] ?? null)}
-                    />
-                    <p className="text-xs text-zinc-500">PDF max 2MB. File will appear on My Payslip page.</p>
-                  </div>
-                </form>
-            </FormDialog>
+            <PayslipCreateDialog
+              members={members}
+              activeStudioId={activeStudioId}
+              onCreated={(added) => setPayslips([added, ...payslips])}
+            />
           </div>
         </div>
-        {studios.map((studio) => {
-          const studioMembers = members.filter((member) => member.defaultStudioId === studio.id);
-          const rawStudioPayslips = payslips.filter((payslip) => payslip.user.defaultStudioId === studio.id);
-          
-          const sortedStudioPayslips = [...rawStudioPayslips].sort((a, b) => {
-            let aVal: string | number = "";
-            let bVal: string | number = "";
 
-            if (sortField === "name") {
-              aVal = a.user.name.toLowerCase();
-              bVal = b.user.name.toLowerCase();
-            } else if (sortField === "period") {
-              aVal = a.year * 100 + a.month;
-              bVal = b.year * 100 + b.month;
-            }
-
-            if (aVal < bVal) return sortAsc ? -1 : 1;
-            if (aVal > bVal) return sortAsc ? 1 : -1;
-            return 0;
-          });
-
-          return (
-            <TabsContent key={studio.id} value={studio.id}>
-              <div className="mb-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/30 dark:text-zinc-300">
-                {studioMembers.length} active Team in {studio.name}. {sortedStudioPayslips.length} payslips have been published.
-              </div>
-              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-950">
-                <DataTable<Payslip>
-                  data={sortedStudioPayslips}
-                  rowKey={(p) => p.id}
-                  emptyTitle="No payslips have been published yet."
-                  columns={[
-                    {
-                      header: (
-                        <button type="button" onClick={() => handleSort("name")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
-                          Member Name <ArrowUpDown className="size-3 text-zinc-400" />
-                        </button>
-                      ),
-                      className: "font-medium text-zinc-950 dark:text-zinc-50",
-                      cell: (p) => p.user.name,
-                    },
-                    {
-                      header: (
-                        <button type="button" onClick={() => handleSort("period")} className="flex items-center gap-1 cursor-pointer select-none hover:text-zinc-950 dark:hover:text-zinc-50">
-                          Period <ArrowUpDown className="size-3 text-zinc-400" />
-                        </button>
-                      ),
-                      cell: (p) => `${MONTH_NAMES[p.month - 1]} ${p.year}`,
-                    },
-                    {
-                      header: "Action",
-                      headClassName: "text-right",
-                      className: "text-right",
-                      cell: (p) => (
-                        <div className="flex items-center justify-end gap-2">
-                          {p.pdfDataUrl ? (
-                            <Button
-                              size="icon"
-                              variant="outline"
-                              title="View PDF"
-                              onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
-                            >
-                              <FileText className="size-4" />
-                            </Button>
-                          ) : null}
-                          <Button
-                            size="icon"
-                            variant="outline"
-                            title="Edit Payslip"
-                            onClick={() => handleOpenEdit(p)}
-                          >
-                            <Pencil className="size-4" />
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="outline"
-                            title="Print Payslip"
-                            onClick={() => window.open(`/payslip/${p.id}`, "_blank")}
-                          >
-                            <Printer className="size-4" />
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="outline"
-                            disabled={deletingId === p.id}
-                            className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
-                            title="Delete Payslip"
-                            onClick={() => handleDelete(p.id)}
-                          >
-                            {deletingId === p.id ? <LoadingSpinner size={16} /> : <Trash2 className="size-4" />}
-                          </Button>
-                        </div>
-                      ),
-                    },
-                  ] satisfies DataTableColumn<Payslip>[]}
-                />
-              </div>
-            </TabsContent>
-          );
-        })}
+        {studios.map((studio) => (
+          <PayslipTableTab
+            key={studio.id}
+            studio={studio}
+            members={members}
+            payslips={payslips}
+            sortField={sortField}
+            sortAsc={sortAsc}
+            deletingId={deletingId}
+            onSort={handleSort}
+            onEdit={(p) => {
+              setEditingPayslip(p);
+              setEditRevision((r) => r + 1);
+              setIsEditOpen(true);
+            }}
+            onDelete={handleDelete}
+          />
+        ))}
       </Tabs>
 
-      {/* Dialog Edit Slip Gaji */}
-      <FormDialog
+      <PayslipEditDialog
+        key={editingPayslip ? `${editingPayslip.id}-${editRevision}` : "empty"}
         open={isEditOpen}
         onOpenChange={setIsEditOpen}
-        title="Edit Payslip"
-        description="Modify salary details, notes, or payslip PDF attachment for the team member."
-        footer={
-          editingPayslip ? (
-            <>
-              <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)} disabled={isEditPending}>
-                Cancel
-              </Button>
-              <SubmitButton
-                form="edit-payslip-form"
-                pending={isEditPending}
-                loadingText="Saving..."
-                className="bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950"
-              >
-                Save
-              </SubmitButton>
-            </>
-          ) : undefined
-        }
-      >
-          {editingPayslip && (
-            <form id="edit-payslip-form" onSubmit={handleEdit} className="space-y-4 py-2">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-zinc-500">Member Name</p>
-                <p className="text-sm font-bold text-zinc-900 dark:text-zinc-50">{editingPayslip.user.name}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-zinc-500">Period</p>
-                <p className="text-sm font-medium text-zinc-850 dark:text-zinc-200">
-                  {MONTH_NAMES[editingPayslip.month - 1]} {editingPayslip.year}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="editNotes">Notes (Optional)</Label>
-                <Textarea
-                  id="editNotes"
-                  placeholder="Payslip notes"
-                  value={editNotes}
-                  onChange={(e) => setEditNotes(e.target.value)}
-                  rows={2}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="editPdfFile">Upload/Replace Payslip PDF</Label>
-                <Input
-                  id="editPdfFile"
-                  type="file"
-                  accept="application/pdf"
-                  onChange={(e) => setEditPdfFile(e.target.files?.[0] ?? null)}
-                />
-                {editingPayslip.pdfFileName ? (
-                  <p className="text-[10px] text-zinc-500">
-                    Current file: <span className="font-semibold">{editingPayslip.pdfFileName}</span>
-                  </p>
-                ) : (
-                  <p className="text-[10px] text-amber-600 dark:text-amber-500 font-semibold">
-                    No payslip PDF attached yet (status: Draft).
-                  </p>
-                )}
-              </div>
-            </form>
-          )}
-      </FormDialog>
+        payslip={editingPayslip}
+        onUpdated={(updated) => setPayslips(payslips.map((p) => (p.id === updated.id ? updated : p)))}
+      />
     </div>
   );
 }
