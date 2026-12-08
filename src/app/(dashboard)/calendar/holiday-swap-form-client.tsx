@@ -3,14 +3,7 @@
 import { useState, useTransition } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FormDialog } from "@/components/shared/form/form-dialog";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/shared/form/form-field";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
@@ -91,14 +84,22 @@ export function HolidaySwapFormClient({ studios, monthKey }: Props) {
         Swap Holiday
       </Button>
 
-      <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Swap / Transfer Holiday</DialogTitle>
-            <DialogDescription>
-              Transfer a national holiday to another date for the selected studio.
-            </DialogDescription>
-          </DialogHeader>
+      <FormDialog
+        open={open}
+        onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}
+        title="Swap / Transfer Holiday"
+        description="Transfer a national holiday to another date for the selected studio."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} disabled={isPending}>
+              {isPending ? <LoadingSpinner size={16} /> : "Process Swap"}
+            </Button>
+          </>
+        }
+      >
 
           <div className="grid gap-4 py-2">
             {/* Studio */}
@@ -159,17 +160,7 @@ export function HolidaySwapFormClient({ studios, monthKey }: Props) {
             {error && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</p>}
             {success && <p className="rounded-md bg-emerald-50 border border-emerald-200 px-3 py-2 text-sm text-emerald-700">{success}</p>}
           </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} disabled={isPending}>
-              {isPending ? <LoadingSpinner size={16} /> : "Process Swap"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      </FormDialog>
     </>
   );
 }

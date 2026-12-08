@@ -3,14 +3,7 @@
 import { useState, useTransition } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { FormDialog } from "@/components/shared/form/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormField } from "@/components/shared/form/form-field";
@@ -163,16 +156,52 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
         </Button>
       )}
 
-      <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
-        <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>{mode === "edit" ? "Edit Calendar Event" : "Add Calendar Event"}</DialogTitle>
-          <DialogDescription>
-            {mode === "edit"
-              ? "Modify the details of this event."
-              : "Add a national holiday, joint leave, or studio event."}
-          </DialogDescription>
-        </DialogHeader>
+      <FormDialog
+        open={open}
+        onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}
+        title={mode === "edit" ? "Edit Calendar Event" : "Add Calendar Event"}
+        description={
+          mode === "edit"
+            ? "Modify the details of this event."
+            : "Add a national holiday, joint leave, or studio event."
+        }
+        footer={
+          <div className="flex w-full flex-wrap items-center justify-end gap-2">
+            {mode === "edit" && (
+              <>
+                {!deleteConfirm ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-red-650 hover:text-red-700 hover:bg-red-50 mr-auto"
+                    onClick={() => setDeleteConfirm(true)}
+                    disabled={isPending}
+                  >
+                    <Trash2 className="size-3.5" />
+                    Delete
+                  </Button>
+                ) : (
+                  <div className="flex items-center gap-2 mr-auto">
+                    <span className="text-xs text-red-650 font-medium">Are you sure?</span>
+                    <Button variant="destructive" size="sm" onClick={handleDelete} disabled={isPending}>
+                      {isPending ? <LoadingSpinner size={14} /> : "Delete"}
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setDeleteConfirm(false)}>
+                      Cancel
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} disabled={isPending}>
+              {isPending ? <LoadingSpinner size={16} /> : mode === "edit" ? "Save" : "Add"}
+            </Button>
+          </div>
+        }
+      >
 
         <div className="grid gap-4 py-2">
           {/* Type */}
@@ -294,43 +323,7 @@ export function CalendarEventFormClient({ studios, monthKey, existingEvent, mode
 
           {error && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</p>}
         </div>
-
-        <DialogFooter className="flex flex-wrap gap-2">
-          {mode === "edit" && (
-            <>
-              {!deleteConfirm ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-red-650 hover:text-red-700 hover:bg-red-50 mr-auto"
-                  onClick={() => setDeleteConfirm(true)}
-                  disabled={isPending}
-                >
-                  <Trash2 className="size-3.5" />
-                  Delete
-                </Button>
-              ) : (
-                <div className="flex items-center gap-2 mr-auto">
-                  <span className="text-xs text-red-650 font-medium">Are you sure?</span>
-                  <Button variant="destructive" size="sm" onClick={handleDelete} disabled={isPending}>
-                    {isPending ? <LoadingSpinner size={14} /> : "Delete"}
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => setDeleteConfirm(false)}>
-                    Cancel
-                  </Button>
-                </div>
-              )}
-            </>
-          )}
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
-            Cancel
-          </Button>
-          <Button onClick={handleSubmit} disabled={isPending}>
-            {isPending ? <LoadingSpinner size={16} /> : mode === "edit" ? "Save" : "Add"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-      </Dialog>
+      </FormDialog>
     </>
   );
 }
