@@ -119,15 +119,17 @@ export function DateRangePicker({
   };
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          className="font-normal"
-        >
-          <CalendarIcon className="size-4 text-muted-foreground" />
-          {formatShort(value.from)} – {formatShort(value.to)}
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            className="font-normal"
+          />
+        }
+      >
+        <CalendarIcon className="size-4 text-muted-foreground" />
+        {formatShort(value.from)} – {formatShort(value.to)}
       </PopoverTrigger>
       <PopoverContent className="w-auto p-3" align={align}>
         <div className="flex gap-3">

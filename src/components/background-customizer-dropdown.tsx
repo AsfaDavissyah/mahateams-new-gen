@@ -79,19 +79,21 @@ export function BackgroundCustomizerDropdown() {
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-9 rounded-lg border border-zinc-200 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors relative"
-          title="Custom Background Style"
-        >
-          <Palette className="size-4 text-purple-600 dark:text-purple-400" />
-          {currentConfig.type !== "default" && (
-            <span className="absolute top-1 right-1 size-2 rounded-full bg-purple-500 ring-2 ring-white dark:ring-zinc-900" />
-          )}
-          <span className="sr-only">Customize Background</span>
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-9 rounded-lg border border-zinc-200 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors relative"
+            title="Custom Background Style"
+          />
+        }
+      >
+        <Palette className="size-4 text-purple-600 dark:text-purple-400" />
+        {currentConfig.type !== "default" && (
+          <span className="absolute top-1 right-1 size-2 rounded-full bg-purple-500 ring-2 ring-white dark:ring-zinc-900" />
+        )}
+        <span className="sr-only">Customize Background</span>
       </PopoverTrigger>
 
       <PopoverContent

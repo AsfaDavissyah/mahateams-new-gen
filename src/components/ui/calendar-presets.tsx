@@ -259,29 +259,32 @@ export function CalendarPresetsDatePicker({
     <Popover open={open} onOpenChange={setOpen}>
       <input type="hidden" id={id ? `${id}-start` : "startDate"} name="startDate" value={startDate} />
       <input type="hidden" id={id ? `${id}-end` : "endDate"} name="endDate" value={endDate || startDate} />
-      <PopoverTrigger asChild>
-        <div
-          role="button"
-          tabIndex={0}
-          className={cn(
-            "flex h-9 w-full items-center justify-between rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-1 text-sm shadow-xs transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 dark:focus-visible:ring-zinc-300 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer select-none",
-            !startDate && "text-zinc-500 dark:text-zinc-400"
-          )}
-        >
-          <span className="truncate font-normal">{displayLabel}</span>
-          <div className="flex items-center gap-1 ml-2 shrink-0">
-            {startDate && (
-              <button
-                type="button"
-                onClick={handleClear}
-                title="Clear date selection"
-                className="p-0.5 rounded-full text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-              >
-                <X className="size-3.5" />
-              </button>
+      <PopoverTrigger
+        nativeButton={false}
+        render={
+          <div
+            role="button"
+            tabIndex={0}
+            className={cn(
+              "flex h-9 w-full items-center justify-between rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-1 text-sm shadow-xs transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 dark:focus-visible:ring-zinc-300 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer select-none",
+              !startDate && "text-zinc-500 dark:text-zinc-400"
             )}
-            <CalendarIcon className="size-4 text-zinc-500 dark:text-zinc-400" />
-          </div>
+          />
+        }
+      >
+        <span className="truncate font-normal">{displayLabel}</span>
+        <div className="flex items-center gap-1 ml-2 shrink-0">
+          {startDate && (
+            <button
+              type="button"
+              onClick={handleClear}
+              title="Clear date selection"
+              className="p-0.5 rounded-full text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
+          <CalendarIcon className="size-4 text-zinc-500 dark:text-zinc-400" />
         </div>
       </PopoverTrigger>
       <PopoverContent align="start" className="p-0 overflow-hidden w-auto z-50">
