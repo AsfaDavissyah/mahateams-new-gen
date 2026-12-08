@@ -35,7 +35,6 @@
     "app/(dashboard)/settings/help-dialogs-settings-client.tsx",
     "app/(dashboard)/settings/profile-settings-client.tsx",
     "app/(dashboard)/settings/workday-settings-client.tsx",
-    "app/(dashboard)/super-admin/archived-accounts/archived-accounts-client.tsx",
     "app/(dashboard)/super-admin/page.tsx",
     "app/(dashboard)/super-admin/payslips/actions.ts",
     "app/(dashboard)/super-admin/placements/actions.ts",
