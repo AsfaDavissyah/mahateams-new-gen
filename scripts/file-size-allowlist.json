@@ -23,7 +23,6 @@
     "app/(dashboard)/member/schedules/page.tsx",
     "app/(dashboard)/payslip/[id]/page.tsx",
     "app/(dashboard)/piket/actions.ts",
-    "app/(dashboard)/piket/picket-board-client.tsx",
     "app/(dashboard)/roles/actions.ts",
     "app/(dashboard)/roles/page.tsx",
     "app/(dashboard)/schedules/actions.ts",

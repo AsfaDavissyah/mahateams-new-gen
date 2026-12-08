@@ -1,110 +1,54 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { CalendarRange, UserCheck, HelpCircle } from "lucide-react";
+import { useState } from "react";
+import { CalendarRange, HelpCircle, UserCheck } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { SectionCard } from "@/components/shared/card/section-card";
-import { Badge } from "@/components/ui/badge";
-import { FormDialog } from "@/components/shared/form/form-dialog";
-import { Button } from "@/components/ui/button";
-import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
-import { toast } from "sonner";
-import { updateUserPicketDayAction } from "./actions";
 import { getMood } from "@/lib/moods";
-
-type Member = {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  memberStatus: string;
-  picketDay: string | null;
-  defaultStudioId: string | null;
-  defaultStudio?: {
-    id: string;
-    name: string;
-  } | null;
-  currentMood?: string;
-};
+import {
+  PICKET_DAYS,
+  PicketEditDialog,
+  type PicketMember,
+} from "./_components/picket-edit-dialog";
 
 type Props = {
-  members: Member[];
+  members: PicketMember[];
   isManager: boolean;
 };
 
-const DAYS = [
-  { key: "SENIN", label: "Monday" },
-  { key: "SELASA", label: "Tuesday" },
-  { key: "RABU", label: "Wednesday" },
-  { key: "KAMIS", label: "Thursday" },
-  { key: "JUMAT", label: "Friday" },
-  { key: "SABTU", label: "Saturday" },
-  { key: "MINGGU", label: "Sunday" },
-];
-
 export function PicketBoardClient({ members, isManager }: Props) {
-  const [isPending, startTransition] = useTransition();
-
-  // Dialog Edit State
   const [editOpen, setEditOpen] = useState(false);
-  const [editingMember, setEditingMember] = useState<Member | null>(null);
-  const [selectedDays, setSelectedDays] = useState<string[]>([]);
+  const [editingMember, setEditingMember] = useState<PicketMember | null>(null);
+  const [editRevision, setEditRevision] = useState(0);
 
-  // Group members by picketDay (split by comma since one member can have multiple days)
-  const grouped = DAYS.reduce((acc, day) => {
-    acc[day.key] = members.filter((m) => {
-      if (!m.picketDay) return false;
-      const days = m.picketDay.split(",").map(d => d.trim().toUpperCase());
-      return days.includes(day.key);
-    });
-    return acc;
-  }, {} as Record<string, Member[]>);
+  const grouped = PICKET_DAYS.reduce(
+    (acc, day) => {
+      acc[day.key] = members.filter((m) => {
+        if (!m.picketDay) return false;
+        return m.picketDay
+          .split(",")
+          .map((d) => d.trim().toUpperCase())
+          .includes(day.key);
+      });
+      return acc;
+    },
+    {} as Record<string, PicketMember[]>,
+  );
 
   const unscheduled = members.filter((m) => !m.picketDay || m.picketDay.trim() === "");
 
-  const handleOpenEdit = (member: Member) => {
+  const handleOpenEdit = (member: PicketMember) => {
     setEditingMember(member);
-    if (member.picketDay && member.picketDay.trim() !== "") {
-      setSelectedDays(member.picketDay.split(",").map(d => d.trim().toUpperCase()));
-    } else {
-      setSelectedDays([]);
-    }
+    setEditRevision((r) => r + 1);
     setEditOpen(true);
-  };
-
-  const handleToggleDayCheckbox = (dayKey: string) => {
-    if (!editingMember) return;
-
-    if (selectedDays.includes(dayKey)) {
-      setSelectedDays(selectedDays.filter(d => d !== dayKey));
-    } else {
-      setSelectedDays([...selectedDays, dayKey]);
-    }
-  };
-
-  const handleSavePicketDays = () => {
-    if (!editingMember) return;
-    const newValue = selectedDays.length > 0 ? selectedDays.join(",") : null;
-
-    startTransition(async () => {
-      try {
-        const res = await updateUserPicketDayAction(editingMember.id, newValue);
-        if (res.success) {
-          toast.success(`Picket schedule for ${editingMember.name} updated successfully.`);
-          setEditOpen(false);
-          setEditingMember(null);
-        }
-      } catch (err: unknown) {
-        toast.error(err instanceof Error ? err.message : "Failed to update picket schedule.");
-      }
-    });
   };
 
   return (
     <div className="space-y-6">
-      {/* 📅 Weekly Picket Board */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4">
-        {DAYS.map((day) => {
+        {PICKET_DAYS.map((day) => {
           const list = grouped[day.key] || [];
           return (
             <Card key={day.key} className="shadow-none border border-zinc-200 dark:border-zinc-800 flex flex-col h-full min-h-[300px]">
@@ -151,100 +95,63 @@ export function PicketBoardClient({ members, isManager }: Props) {
         })}
       </div>
 
-      {/* ⚠️ Unscheduled Staff List */}
       <SectionCard
         title="Unscheduled Staff"
         description="List of active staff members who are not assigned to any weekly picket days."
         icon={CalendarRange}
       >
-          {unscheduled.length === 0 ? (
-            <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg p-3 border border-zinc-150 dark:border-zinc-800/80">
-              <UserCheck className="size-4 text-emerald-600" />
-              <span>All active staff have been scheduled for routine picket duties.</span>
-            </div>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {unscheduled.map((m) => (
-                <div
-                  key={m.id}
-                  onClick={isManager ? () => handleOpenEdit(m) : undefined}
-                  className={`inline-flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs transition-colors ${
-                    isManager ? "cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900/40" : ""
-                  }`}
-                  title={isManager ? "Click to assign picket days" : undefined}
-                >
-                  <span className="text-sm select-none" title={getMood(m.currentMood).label}>
-                    {getMood(m.currentMood).emoji}
-                  </span>
-                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">{m.name}</span>
-                  <Badge variant="outline" className="text-[9px] px-1 py-0">
-                    {m.memberStatus === "INTERN" ? "Intern" : "Team"}
-                  </Badge>
-                  {isManager && (
-                    <Button
-                      variant="secondary"
-                      size="icon"
-                      onClick={(e) => {
-                        e.stopPropagation(); // Avoid double triggering
-                        handleOpenEdit(m);
-                      }}
-                      className="h-5 w-5 rounded bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 ml-1"
-                      title="Assign Picket Day"
-                    >
-                      +
-                    </Button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+        {unscheduled.length === 0 ? (
+          <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-900/50 rounded-lg p-3 border border-zinc-150 dark:border-zinc-800/80">
+            <UserCheck className="size-4 text-emerald-600" />
+            <span>All active staff have been scheduled for routine picket duties.</span>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {unscheduled.map((m) => (
+              <div
+                key={m.id}
+                onClick={isManager ? () => handleOpenEdit(m) : undefined}
+                className={`inline-flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 py-1.5 text-xs transition-colors ${
+                  isManager ? "cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900/40" : ""
+                }`}
+                title={isManager ? "Click to assign picket days" : undefined}
+              >
+                <span className="text-sm select-none" title={getMood(m.currentMood).label}>
+                  {getMood(m.currentMood).emoji}
+                </span>
+                <span className="font-semibold text-zinc-900 dark:text-zinc-100">{m.name}</span>
+                <Badge variant="outline" className="text-[9px] px-1 py-0">
+                  {m.memberStatus === "INTERN" ? "Intern" : "Team"}
+                </Badge>
+                {isManager && (
+                  <Button
+                    variant="secondary"
+                    size="icon"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenEdit(m);
+                    }}
+                    className="h-5 w-5 rounded bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 ml-1"
+                    title="Assign Picket Day"
+                  >
+                    +
+                  </Button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </SectionCard>
 
-      {/* 📝 Dialog Edit Hari Piket */}
-      <FormDialog
+      <PicketEditDialog
+        key={editingMember ? `${editingMember.id}-${editRevision}` : "empty-picket"}
         open={editOpen}
-        onOpenChange={setEditOpen}
-        title="Manage Staff Picket Days"
-        description={`Set picket days for ${editingMember?.name ?? ""} (Studio ${editingMember?.defaultStudio?.name ?? "-"}).`}
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setEditOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSavePicketDays}
-              disabled={isPending}
-              className="bg-blue-700 hover:bg-blue-800 text-white"
-            >
-              {isPending && <LoadingSpinner size={14} />}
-              {isPending ? "Saving..." : "Save Schedule"}
-            </Button>
-          </>
-        }
-      >
-
-          <div className="py-4 space-y-3">
-            <p className="text-xs text-zinc-500 mb-1">
-              Select picket days as required by the studio.
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              {DAYS.map((day) => (
-                <label
-                  key={day.key}
-                  className="flex items-center gap-3 p-2 rounded-lg border border-zinc-200 dark:border-zinc-850 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 cursor-pointer text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedDays.includes(day.key)}
-                    onChange={() => handleToggleDayCheckbox(day.key)}
-                    className="h-4 w-4 rounded border-zinc-300 dark:border-zinc-700 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span>{day.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-      </FormDialog>
+        onOpenChange={(v) => {
+          setEditOpen(v);
+          if (!v) setEditingMember(null);
+        }}
+        member={editingMember}
+      />
     </div>
   );
 }
