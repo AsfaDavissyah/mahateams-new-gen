@@ -32,7 +32,6 @@
     "app/(dashboard)/roles/actions.ts",
     "app/(dashboard)/roles/page.tsx",
     "app/(dashboard)/schedules/actions.ts",
-    "app/(dashboard)/schedules/schedules-client.tsx",
     "app/(dashboard)/settings/actions.ts",
     "app/(dashboard)/settings/help-dialogs-settings-client.tsx",
     "app/(dashboard)/settings/profile-settings-client.tsx",
