@@ -11,6 +11,7 @@ import {
   timeToMinutes,
 } from "@/lib/attendance-time";
 import { prisma } from "@/lib/prisma";
+import { findLatestMissedCheckoutRecord } from "@/lib/missed-checkout-notify";
 import { claimAlphaAsWfhCheckIn } from "@/lib/wfh-check-in";
 import { isExtraWorkday } from "@/lib/workday-balance";
 import { getActivePlacementStudioId, revalidatePersonalAttendance } from "./_shared";
@@ -70,20 +71,6 @@ export async function submitWfhAttendanceAction(formData: FormData) {
   const isCheckIn = !existingRecord || !existingRecord.checkInAt;
 
   if (isCheckIn) {
-    const unfinishedRecord = await prisma.attendanceRecord.findFirst({
-      where: {
-        userId: currentUser.id,
-        checkInAt: { not: null },
-        checkOutAt: null,
-        attendanceDate: { lt: attendanceDate },
-      },
-      select: { id: true },
-    });
-
-    if (unfinishedRecord) {
-      redirect(`${dashboardPath}?error=missing-checkout`);
-    }
-
     // Check-in WFH
     const wfhPlan = String(formData.get("wfhPlan") ?? "").trim();
     if (!wfhPlan) {
@@ -102,8 +89,9 @@ export async function submitWfhAttendanceAction(formData: FormData) {
       });
     });
 
+    const missedRecord = await findLatestMissedCheckoutRecord(currentUser.id, attendanceDate);
     revalidatePersonalAttendance(currentUser.role);
-    redirect("/member/mood");
+    redirect(missedRecord ? `/member/mood?missedRecordId=${missedRecord.id}` : "/member/mood");
   } else {
     // Check-out WFH
     if (existingRecord.checkInAt && existingRecord.checkOutAt) {

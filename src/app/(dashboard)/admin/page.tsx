@@ -3,7 +3,7 @@ import { ConfettiTrigger } from "@/components/confetti-trigger";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/feedback/page-skeleton";
-import { attendanceErrorMessages, attendanceSuccessMessages } from "@/lib/attendance-messages";
+import { attendanceErrorMessages, attendanceSuccessMessages, attendanceWarningMessages } from "@/lib/attendance-messages";
 import { isBirthdayToday } from "@/lib/attendance-time";
 import { requireUser } from "@/lib/auth";
 import { AdminDashboardContent } from "./_components/admin-dashboard-content";
@@ -25,7 +25,11 @@ export default async function AdminDashboardPage({
         title="Admin Dashboard"
         description={`Hello ${currentUser.name}. This page contains your personal attendance and studio operational modules.`}
       />
-      <ToastNotificationListener successMessages={attendanceSuccessMessages} errorMessages={attendanceErrorMessages} />
+      <ToastNotificationListener
+        successMessages={attendanceSuccessMessages}
+        errorMessages={attendanceErrorMessages}
+        warningMessages={attendanceWarningMessages}
+      />
       {isBirthday && (
         <>
           <ConfettiTrigger preset="fireworks" storageKey="user_birthday_confetti" />

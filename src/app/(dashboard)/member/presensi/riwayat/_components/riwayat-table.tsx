@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
 import {
   type AttendanceRecordItem,
   formatDate,
@@ -73,7 +74,14 @@ export function RiwayatTable({
                     </TableCell>
                     <TableCell className="text-xs text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                       {record.checkInAt ? (
-                        <span className="font-mono">{formatTime(record.checkInAt)} - {formatTime(record.checkOutAt)}</span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono">{formatTime(record.checkInAt)} - {formatTime(record.checkOutAt)}</span>
+                          {isMissedCheckout(record) && (
+                            <Badge variant="outline" className="text-[10px] font-semibold px-1.5 py-0 border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+                              {MISSED_CHECKOUT_LABEL}
+                            </Badge>
+                          )}
+                        </div>
                       ) : (
                         <span className="text-zinc-400 italic">No check-in</span>
                       )}

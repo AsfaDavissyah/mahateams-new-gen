@@ -14,6 +14,7 @@ import {
 } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { prisma } from "@/lib/prisma";
+import { findLatestMissedCheckoutRecord } from "@/lib/missed-checkout-notify";
 import { isExtraWorkday } from "@/lib/workday-balance";
 
 type QrUser = {
@@ -100,28 +101,7 @@ export async function attendWithQrFlow(
   const attendanceDate = dateOnlyFromKey(todayKey);
   const dayOfWeek = getDayOfWeek(todayKey);
 
-  // 2. Validasi check-out hari lampau yang belum selesai
-  const unfinishedRecord = await prisma.attendanceRecord.findFirst({
-    where: {
-      userId: user.id,
-      checkInAt: { not: null },
-      checkOutAt: null,
-      attendanceDate: { lt: attendanceDate },
-    },
-    select: {
-      attendanceDate: true,
-    },
-  });
-
-  if (unfinishedRecord) {
-    return completeQrAuthentication({
-      success: true,
-      warning: `You did not check out on the previous work day (${formatDate(unfinishedRecord.attendanceDate)}). Please submit an attendance correction in your dashboard.`,
-      redirectUrl: getDashboardPath(user.role),
-    });
-  }
-
-  // 3. Ambil data jadwal, aturan libur, pengajuan, dan status kehadiran hari ini
+  // 2. Ambil data jadwal, aturan libur, pengajuan, dan status kehadiran hari ini
   const [personalSchedule, weeklyRule, holiday, replacementWorkday, approvedRequest, existingRecord, policy, studio] = await Promise.all([
     prisma.personalWorkSchedule.findUnique({
       where: {
@@ -340,14 +320,22 @@ export async function attendWithQrFlow(
       },
     });
 
+    const missedRecord = await findLatestMissedCheckoutRecord(user.id, attendanceDate);
     const successMsg = status === "LATE"
       ? `WFO Check-in successful (${lateMinutes} mins late).`
       : "WFO Check-in successful (On Time).";
 
     return completeQrAuthentication({
       success: true,
-      message: successMsg,
-      redirectUrl: "/member/mood",
+      ...(missedRecord
+        ? {
+            warning: `${successMsg} Reminder: You missed check-out on ${formatDate(missedRecord.attendanceDate)}. You can submit a correction later.`,
+            redirectUrl: `/member/mood?missedRecordId=${missedRecord.id}`,
+          }
+        : {
+            message: successMsg,
+            redirectUrl: "/member/mood",
+          }),
     });
   } else {
     // Check-out WFO

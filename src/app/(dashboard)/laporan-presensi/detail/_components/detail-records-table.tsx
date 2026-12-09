@@ -10,6 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ATTENDANCE_STATUS_COLOR, ATTENDANCE_STATUS_LABEL } from "@/lib/attendance-report";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
 import type { DetailAttendanceRecord } from "./detail-config";
 
 /** Table of attendance detail records matching active filters. */
@@ -89,7 +90,14 @@ export function DetailRecordsTable({ records }: { records: DetailAttendanceRecor
                     </span>
                   ) : null}
                 </div>
-                <div className="text-zinc-600 dark:text-zinc-400">Out: {checkOutTime}</div>
+                <div className="text-zinc-600 dark:text-zinc-400">
+                  Out:{" "}
+                  {isMissedCheckout(r) ? (
+                    <span className="font-semibold text-amber-600 dark:text-amber-400">{MISSED_CHECKOUT_LABEL}</span>
+                  ) : (
+                    checkOutTime
+                  )}
+                </div>
               </TableCell>
               <TableCell className="text-xs min-w-[200px] max-w-md whitespace-pre-wrap break-words">
                 {r.wfhPlan && (

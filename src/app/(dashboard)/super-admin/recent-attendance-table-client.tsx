@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { ChevronDown, ChevronUp, BookOpen, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
 
 type SerializedRecord = {
   id: string;
@@ -103,7 +104,15 @@ export function RecentAttendanceTableClient({ records, statusColor, statusLabel 
                 </Badge>
               </TableCell>
               <TableCell className="font-mono text-xs">{formatTime(item.checkInAt)}</TableCell>
-              <TableCell className="font-mono text-xs">{formatTime(item.checkOutAt)}</TableCell>
+              <TableCell className="font-mono text-xs">
+                {isMissedCheckout(item) ? (
+                  <span className="font-sans font-semibold text-amber-600 dark:text-amber-400">
+                    {MISSED_CHECKOUT_LABEL}
+                  </span>
+                ) : (
+                  formatTime(item.checkOutAt)
+                )}
+              </TableCell>
             </TableRow>
 
             {/* Collapsible WFH/WFO details */}

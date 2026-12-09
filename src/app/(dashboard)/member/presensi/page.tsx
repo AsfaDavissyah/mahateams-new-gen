@@ -38,7 +38,6 @@ const successMessages: Record<string, string> = {
 const errorMessages: Record<string, string> = {
   qr: "QR Card is invalid or deactivated.",
   studio: "Placement studio not found.",
-  "missing-checkout": "You have not checked out on the previous day. Please submit an attendance correction.",
   mode: "Invalid work mode or status for WFO attendance today.",
   alpha: "Attendance cutoff time has passed. Marked as Alpha.",
   "location-required": "GPS / Location is required to verify WFO attendance.",

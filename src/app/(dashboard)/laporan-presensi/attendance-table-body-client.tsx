@@ -4,6 +4,7 @@ import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { getMood } from "@/lib/moods";
 import { formatDate } from "@/lib/dates";
+import { isMissedCheckout, MISSED_CHECKOUT_HINT, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
 import type { DetailRecord } from "./attendance-detail-dialog";
 
 type Props = {
@@ -79,7 +80,19 @@ export function AttendanceTableBodyClient({
               </Badge>
             </TableCell>
             <TableCell>{formatTime(record.checkInAt)}</TableCell>
-            <TableCell>{formatTime(record.checkOutAt)}</TableCell>
+            <TableCell>
+              {isMissedCheckout(record) ? (
+                <Badge
+                  variant="outline"
+                  title={MISSED_CHECKOUT_HINT}
+                  className="text-[10px] font-semibold border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300"
+                >
+                  {MISSED_CHECKOUT_LABEL}
+                </Badge>
+              ) : (
+                formatTime(record.checkOutAt)
+              )}
+            </TableCell>
           </TableRow>
         );
       })}

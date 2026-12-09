@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { getJakartaDateKey } from "@/lib/attendance-time";
+import { notifyMissedCheckoutRecords } from "@/lib/missed-checkout-notify";
 
 export const dynamic = "force-dynamic";
 
@@ -165,62 +166,15 @@ export async function GET(request: Request) {
     }
   }
 
-  // ─── Auto Check-out for Forgotten Check-outs (Only if isEvening is true) ───
-  let autoCheckOutCount = 0;
-
-  if (isEvening) {
-    // Find all attendance records for today that have check-in but no check-out
-    const activeRecords = await prisma.attendanceRecord.findMany({
-      where: {
-        attendanceDate: todayDate,
-        checkInAt: { not: null },
-        checkOutAt: null,
-      },
-      select: {
-        id: true,
-        ownerStudioId: true,
-        userId: true,
-      },
-    });
-
-    for (const record of activeRecords) {
-      // Get the active checkout policy for this studio
-      const policy = await prisma.attendancePolicy.findFirst({
-        where: { studioId: record.ownerStudioId, isActive: true },
-        select: { checkOutTime: true },
-      });
-
-      const checkoutTime = policy?.checkOutTime ?? "17:00";
-      const [h, m] = checkoutTime.split(":").map(Number);
-
-      const autoCheckOutTime = new Date(`${todayKey}T00:00:00.000Z`);
-      autoCheckOutTime.setUTCHours(h - 7, m, 0, 0); // Convert Jakarta time to UTC
-
-      await prisma.attendanceRecord.update({
-        where: { id: record.id },
-        data: {
-          checkOutAt: autoCheckOutTime,
-          updatedAt: new Date(),
-        },
-      });
-
-      // Create a notification for the member
-      await prisma.notification.create({
-        data: {
-          userId: record.userId,
-          title: "Auto Check-out",
-          message: `The system detected that you did not check out today. You have been automatically checked out at ${checkoutTime} WIB.`,
-        },
-      });
-
-      autoCheckOutCount++;
-    }
-  }
+  // ─── Non-blocking Missed Check-out Notifications (Only if isEvening is true) ───
+  const missedCheckOutCount = isEvening
+    ? await notifyMissedCheckoutRecords(todayKey)
+    : 0;
 
   return Response.json({
     success: true,
     notificationsCreated,
     emailsSent,
-    autoCheckOutCount,
+    missedCheckOutCount,
   });
 }

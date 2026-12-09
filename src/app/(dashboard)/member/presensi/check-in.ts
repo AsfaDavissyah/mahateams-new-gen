@@ -13,6 +13,7 @@ import {
   timeToMinutes,
 } from "@/lib/attendance-time";
 import { prisma } from "@/lib/prisma";
+import { findLatestMissedCheckoutRecord } from "@/lib/missed-checkout-notify";
 import {
   calculateDistance,
   isUniqueConstraintError,
@@ -215,22 +216,6 @@ export async function submitWfoAttendanceAction(formData: FormData) {
     });
   }
 
-  if (!existingRecord || !existingRecord.checkInAt) {
-    const unfinishedRecord = await prisma.attendanceRecord.findFirst({
-      where: {
-        userId: currentUser.id,
-        checkInAt: { not: null },
-        checkOutAt: null,
-        attendanceDate: { lt: attendanceDate },
-      },
-      select: { id: true },
-    });
-
-    if (unfinishedRecord) {
-      redirect("/member/presensi?error=missing-checkout");
-    }
-  }
-
   const scheduledMinutes = timeToMinutes(policy?.checkInTime, "08:00");
   const graceMinutes = policy?.graceMinutes ?? 10;
   const currentMinutes = getJakartaMinutes(now);
@@ -330,6 +315,7 @@ export async function submitWfoAttendanceAction(formData: FormData) {
     }
   }
 
+  const missedRecord = await findLatestMissedCheckoutRecord(currentUser.id, attendanceDate);
   revalidatePersonalAttendance(currentUser.role);
-  redirect("/member/mood");
+  redirect(missedRecord ? `/member/mood?missedRecordId=${missedRecord.id}` : "/member/mood");
 }

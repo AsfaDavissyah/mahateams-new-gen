@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { MetricType } from "../page";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
 
 export type DetailAttendanceRecord = {
   id: string;
@@ -214,7 +215,11 @@ export function exportDetailCsv(params: {
     r.workMode,
     r.status,
     r.checkInAt ? new Date(r.checkInAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "-",
-    r.checkOutAt ? new Date(r.checkOutAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "-",
+    isMissedCheckout(r)
+      ? MISSED_CHECKOUT_LABEL
+      : r.checkOutAt
+        ? new Date(r.checkOutAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        : "-",
     r.lateMinutes ?? 0,
     `"${(r.wfhPlan || r.moodNote || "").replace(/"/g, '""')}"`,
     `"${r.ownerStudio?.name || "-"}"`,

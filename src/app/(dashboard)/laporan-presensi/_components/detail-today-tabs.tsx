@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type DetailRecord, formatDetailTime, formatDetailTimestamp } from "./detail-dialog-helpers";
 import { DetailLocationTab } from "./detail-location";
+import { isMissedCheckout, MISSED_CHECKOUT_HINT, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
 
 export function DetailTodayTabs({
   record,
@@ -46,7 +47,14 @@ export function DetailTodayTabs({
                 <span className="text-[10px] font-bold uppercase tracking-wider">Check-out</span>
                 <Clock className="size-4 text-blue-600 dark:text-blue-500" />
               </div>
-              <span className="mt-2 block text-xl font-bold text-blue-600 dark:text-blue-400">{formatDetailTime(record.checkOutAt)}</span>
+              {isMissedCheckout(record) ? (
+                <div className="mt-2">
+                  <span className="block text-sm font-bold text-amber-600 dark:text-amber-400">{MISSED_CHECKOUT_LABEL}</span>
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{MISSED_CHECKOUT_HINT}</span>
+                </div>
+              ) : (
+                <span className="mt-2 block text-xl font-bold text-blue-600 dark:text-blue-400">{formatDetailTime(record.checkOutAt)}</span>
+              )}
             </div>
             <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 p-4 flex flex-col justify-between shadow-sm col-span-2 sm:col-span-1">
               <div className="flex items-center justify-between text-zinc-400 dark:text-zinc-500">

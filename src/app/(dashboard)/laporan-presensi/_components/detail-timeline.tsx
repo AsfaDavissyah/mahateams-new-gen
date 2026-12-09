@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { type DetailRecord, formatDetailDate, formatDetailTime } from "./detail-dialog-helpers";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
 
 export function DetailTimeline({
   historyRecords,
@@ -50,7 +51,14 @@ export function DetailTimeline({
                 {historyRecords.slice((historyPage - 1) * pageSize, historyPage * pageSize).map((item) => (
                   <TableRow key={item.id} className="border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-900/60">
                     <TableCell className="text-xs font-medium text-zinc-900 dark:text-zinc-100">{formatDetailDate(item.attendanceDate)}</TableCell>
-                    <TableCell className="text-xs font-medium text-zinc-700 dark:text-zinc-300">{formatDetailTime(item.checkInAt)} - {formatDetailTime(item.checkOutAt)}</TableCell>
+                    <TableCell className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      {formatDetailTime(item.checkInAt)} -{" "}
+                      {isMissedCheckout(item) ? (
+                        <span className="text-amber-600 dark:text-amber-400 font-semibold">{MISSED_CHECKOUT_LABEL}</span>
+                      ) : (
+                        formatDetailTime(item.checkOutAt)
+                      )}
+                    </TableCell>
                     <TableCell>
                       <Badge className={`text-[10px] font-semibold uppercase ${statusColor[item.status] ?? "bg-zinc-100 text-zinc-800"}`}>
                         {statusLabel[item.status] ?? item.status.replace("_", " ")}

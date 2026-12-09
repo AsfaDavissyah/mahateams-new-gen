@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { getMood } from "@/lib/moods";
 import { cn } from "@/lib/utils";
+import { isMissedCheckout, MISSED_CHECKOUT_HINT, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
 import {
   type AttendanceRecordItem,
   formatFullDate,
@@ -79,6 +80,10 @@ export function RiwayatDetailSheet({
                   <p className="text-base font-extrabold text-zinc-900 dark:text-zinc-100 font-mono mt-1">{formatTime(record.checkOutAt)}</p>
                   {record.earlyCheckoutMinutes > 0 ? (
                     <span className="text-[10px] text-orange-600 dark:text-orange-400 font-semibold mt-0.5 block">{record.earlyCheckoutMinutes} mins early</span>
+                  ) : isMissedCheckout(record) ? (
+                    <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5 block">
+                      {MISSED_CHECKOUT_LABEL} ({MISSED_CHECKOUT_HINT})
+                    </span>
                   ) : (
                     <span className="text-[10px] text-zinc-400 mt-0.5 block">{record.checkOutAt ? "Completed" : "Not checked out"}</span>
                   )}

@@ -5,6 +5,7 @@ import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ATTENDANCE_STATUS_LABEL } from "@/lib/labels";
 import { formatDate } from "@/lib/dates";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
 import * as XLSX from "xlsx";
 
 type RecordItem = {
@@ -64,7 +65,7 @@ export function AttendanceReportExportClient({ records, monthLabel }: Props) {
         "Work Mode": r.workMode,
         "Status": STATUS_LABELS[r.status] || r.status,
         "Check-in": formatTime(r.checkInAt),
-        "Check-out": formatTime(r.checkOutAt),
+        "Check-out": isMissedCheckout(r) ? MISSED_CHECKOUT_LABEL : formatTime(r.checkOutAt),
         "Late Minutes": r.lateMinutes > 0 ? `${r.lateMinutes} minutes` : "-",
       }));
 
