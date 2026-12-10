@@ -15,4 +15,4 @@ export type {
   ScheduleItem,
   CalendarEventItem,
   AttendanceItem,
-} from "./fetch-data";
+} from "./_components/schedule-types";

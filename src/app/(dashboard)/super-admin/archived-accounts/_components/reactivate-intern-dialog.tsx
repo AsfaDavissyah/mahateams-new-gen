@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/shared/form/form-dialog";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { formatDate as formatSimpleDate } from "@/lib/dates";
-import { restoreAccountAction, type RestoreAccountOptions } from "../actions";
+import { restoreAccountAction } from "../actions";
+import type { RestoreAccountOptions } from "./archived-account-types";
 import type { ArchivedUser } from "./archived-accounts-table-card";
 import { InternExtendDateField, getFutureDateKey } from "./intern-extend-date-field";
 

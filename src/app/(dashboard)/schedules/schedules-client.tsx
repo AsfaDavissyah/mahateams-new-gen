@@ -9,8 +9,8 @@ import {
   resetMonthScheduleAction,
   resetWfoScheduleAction,
   setWfhScheduleAction,
-  type ScheduleDataResponse,
 } from "./actions";
+import type { ScheduleDataResponse } from "./_components/schedule-types";
 import { ScheduleKpiStrip } from "./_components/schedule-kpi-strip";
 import { ScheduleToolbar } from "./_components/schedule-toolbar";
 import { ScheduleGrid } from "./_components/schedule-grid";

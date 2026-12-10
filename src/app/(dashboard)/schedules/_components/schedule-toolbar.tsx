@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Separator } from "@/components/ui/separator";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { cn } from "@/lib/utils";
-import type { ScheduleUser } from "../actions";
+import type { ScheduleUser } from "./schedule-types";
 import { ScheduleBulkActions } from "./schedule-bulk-actions";
 
 const MONTH_NAMES = [

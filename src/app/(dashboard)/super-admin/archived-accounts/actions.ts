@@ -4,11 +4,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidateArchivedAccounts, revalidateRoles } from "@/lib/revalidate";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
-
-export type RestoreAccountOptions =
-  | { actionType: "DIRECT" }
-  | { actionType: "EXTEND_INTERNSHIP"; newEndDate: string }
-  | { actionType: "PROMOTE_TO_TEAM" };
+import type { RestoreAccountOptions } from "./_components/archived-account-types";
 
 export async function restoreAccountAction(userId: string, options: RestoreAccountOptions = { actionType: "DIRECT" }) {
   const actor = await requireAnyRole(["SUPER_ADMIN"]);

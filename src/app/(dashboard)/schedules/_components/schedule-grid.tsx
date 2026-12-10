@@ -4,7 +4,7 @@ import { Building2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { dayLabels } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
-import type { ScheduleUser } from "../actions";
+import type { ScheduleUser } from "./schedule-types";
 
 const EVENT_COLORS: Record<string, string> = {
   NATIONAL_HOLIDAY: "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200/60 dark:border-rose-900/60",
