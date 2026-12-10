@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 export const dynamic = "force-dynamic";
 
 export default async function PayslipsPage() {
-  const actor = await requireUser();
+  await requireUser();
   
   const [initialPayslips, members, studios] = await Promise.all([
     getPayslips(),

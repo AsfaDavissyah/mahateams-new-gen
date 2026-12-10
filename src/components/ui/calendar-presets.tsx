@@ -64,10 +64,10 @@ export function CalendarPresetsDatePicker({
   // Track whether the user has clicked start date and is currently picking end date
   const [isSelectingRange, setIsSelectingRange] = React.useState(false);
 
-  // Sync rangeState with prop changes when popover opens
-  React.useEffect(() => {
-    if (open) {
-      setIsSelectingRange(false);
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (disabled && nextOpen) return;
+    setIsSelectingRange(false);
+    if (nextOpen) {
       if (startDate) {
         try {
           const from = parseISO(startDate);
@@ -79,10 +79,9 @@ export function CalendarPresetsDatePicker({
       } else {
         setRangeState(undefined);
       }
-    } else {
-      setIsSelectingRange(false);
     }
-  }, [open, startDate, endDate]);
+    setOpen(nextOpen);
+  };
 
   const selectedFromDate = React.useMemo(() => {
     if (rangeState?.from) return rangeState.from;
@@ -256,17 +255,20 @@ export function CalendarPresetsDatePicker({
   );
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <input type="hidden" id={id ? `${id}-start` : "startDate"} name="startDate" value={startDate} />
       <input type="hidden" id={id ? `${id}-end` : "endDate"} name="endDate" value={endDate || startDate} />
       <PopoverTrigger
+        disabled={disabled}
         nativeButton={false}
         render={
           <div
             role="button"
-            tabIndex={0}
+            tabIndex={disabled ? -1 : 0}
+            aria-disabled={disabled}
             className={cn(
-              "flex h-9 w-full items-center justify-between rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-1 text-sm shadow-xs transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 dark:focus-visible:ring-zinc-300 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer select-none",
+              "flex h-9 w-full items-center justify-between rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-1 text-sm shadow-xs transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-950 dark:focus-visible:ring-zinc-300 select-none",
+              disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
               !startDate && "text-zinc-500 dark:text-zinc-400"
             )}
           />

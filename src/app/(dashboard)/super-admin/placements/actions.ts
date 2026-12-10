@@ -13,11 +13,22 @@ type PlacementInput = {
   reason?: string | null;
 };
 
+type PlacementRecord = Prisma.PlacementGetPayload<{
+  include: {
+    user: { select: { id: true; name: true; email: true } };
+    studio: { select: { id: true; name: true } };
+  };
+}>;
+
 type ActionResult = {
   success: boolean;
   error?: string;
-  placement?: any;
+  placement?: PlacementRecord;
 };
+
+function getPlacementErrorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error ? err.message : fallback;
+}
 
 function parseDate(str: string): Date {
   return new Date(`${str}T00:00:00.000Z`);
@@ -105,8 +116,8 @@ export async function createPlacementAction(input: PlacementInput): Promise<Acti
     revalidateRoles();
     revalidateSchedules();
     return { success: true, placement: newPlacement };
-  } catch (err: any) {
-    return { success: false, error: err?.message || "Failed to create placement." };
+  } catch (err: unknown) {
+    return { success: false, error: getPlacementErrorMessage(err, "Failed to create placement.") };
   }
 }
 
@@ -179,8 +190,8 @@ export async function updatePlacementAction(id: string, input: PlacementInput): 
     revalidateRoles();
     revalidateSchedules();
     return { success: true, placement: updatedPlacement };
-  } catch (err: any) {
-    return { success: false, error: err?.message || "Failed to update placement." };
+  } catch (err: unknown) {
+    return { success: false, error: getPlacementErrorMessage(err, "Failed to update placement.") };
   }
 }
 
@@ -227,7 +238,7 @@ export async function updatePlacementStatusAction(
     revalidateRoles();
     revalidateSchedules();
     return { success: true, placement: updatedPlacement };
-  } catch (err: any) {
-    return { success: false, error: err?.message || "Failed to update placement status." };
+  } catch (err: unknown) {
+    return { success: false, error: getPlacementErrorMessage(err, "Failed to update placement status.") };
   }
 }

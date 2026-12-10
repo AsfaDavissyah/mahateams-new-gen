@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 export const dynamic = "force-dynamic";
 
 export default async function StudiosPage() {
-  const currentUser = await requireUser();
+  await requireUser();
 
   const studios = await getAllStudios();
 

@@ -2,7 +2,7 @@
 // File-size budget enforcement — lihat docs/refactor/README.md § Budget Baris.
 // Gagal kalau ada file melebihi budget dan tidak terdaftar di allowlist.
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");

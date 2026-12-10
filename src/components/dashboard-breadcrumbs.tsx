@@ -38,7 +38,6 @@ export function DashboardBreadcrumbs() {
       : pathSegments[0] === "admin"
         ? "admin"
         : "member";
-  const rootHref = `/${dashboardBase}`;
 
   const filteredSegments = pathSegments.filter(
     (segment, index) => !(index === 0 && segment === dashboardBase)
