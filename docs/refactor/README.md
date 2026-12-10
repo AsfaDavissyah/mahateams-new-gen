@@ -37,7 +37,7 @@ Update kolom status setiap fase selesai. Branch per fase mengikuti tabel di bawa
 | [F8](./f08-loading-error.md) | Loading / error / not-found | `refactor/f08-loading-error` | ✅ selesai | `6f7ffb7` |
 | [F9](./f09-lint-gate.md) | Gate kualitas kode | `refactor/f09-lint-gate` | ✅ selesai | `598fabf` |
 | [F10](./f10-testing.md) | Test | `refactor/f10-testing` | ⬜ belum | — |
-| [F11](./f11-performance.md) | Performa | `refactor/f11-performance` | ⬜ belum | — |
+| [F11](./f11-performance.md) | Performa | `refactor/f11-performance` | ✅ selesai | `372a4a5` |
 | [F12](./f12-docs-adr.md) | Docs, ADR, cleanup | `refactor/f12-docs` | ⬜ belum | — |
 
 Lampiran:
