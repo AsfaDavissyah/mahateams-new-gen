@@ -1,5 +1,5 @@
 import type { AttendanceSummary } from "@/lib/attendance-report";
-import type { PersonalCalendarMonthData } from "@/app/(dashboard)/member/calendar-actions";
+import type { PersonalCalendarMonthData } from "@/lib/calendar";
 import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 
 export type AdminDashboardData = {

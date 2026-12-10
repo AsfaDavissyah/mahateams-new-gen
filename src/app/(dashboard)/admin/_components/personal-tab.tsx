@@ -12,7 +12,7 @@ import { SubmitButton } from "@/components/shared/form/submit-button";
 import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
 import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
 import { cn } from "@/lib/utils";
-import type { PersonalCalendarMonthData } from "@/app/(dashboard)/member/calendar-actions";
+import type { PersonalCalendarMonthData } from "@/lib/calendar";
 import { createPersonalQrCredentialAction } from "@/app/(dashboard)/member/presensi/actions";
 import type { AdminDashboardData } from "./admin-dashboard-types";
 import { ApprovalsSummaryCard } from "./approvals-summary-card";

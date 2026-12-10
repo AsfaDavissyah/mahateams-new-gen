@@ -11,11 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { cn } from "@/lib/utils";
-import { dateOnly, formatDateKey } from "@/lib/calendar";
-import {
-  PersonalCalendarMonthData,
-  fetchPersonalWorkCalendarMonthAction,
-} from "@/app/(dashboard)/member/calendar-actions";
+import { dateOnly, formatDateKey, type PersonalCalendarMonthData } from "@/lib/calendar";
+import { fetchPersonalWorkCalendarMonthAction } from "@/app/(dashboard)/member/calendar-actions";
 import { ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 
 const MONTH_NAMES = [

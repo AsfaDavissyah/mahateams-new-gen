@@ -1,12 +1,8 @@
 "use server";
 
 import { requireUser } from "@/lib/auth";
-import {
-  getPersonalWorkCalendarMonthData,
-  type PersonalCalendarMonthData,
-} from "@/data/calendar";
-
-export type { PersonalCalendarMonthData };
+import { getPersonalWorkCalendarMonthData } from "@/data/calendar";
+import type { PersonalCalendarMonthData } from "@/lib/calendar";
 
 export async function fetchPersonalWorkCalendarMonthAction({
   monthKey,

@@ -74,6 +74,33 @@ export type IndonesianHoliday = {
   isCutiBersama: boolean;
 };
 
+export type PersonalCalendarMonthData = {
+  monthKey: string;
+  monthLabel: string;
+  year: number;
+  monthIndex: number;
+  leadingBlankDays: number;
+  days: { dateKey: string; dayNumber: number }[];
+  schedules: { workDateKey: string; workMode: string; note: string | null }[];
+  attendanceRecords: {
+    attendanceDateKey: string;
+    status: string;
+    workMode: string;
+    isManualCorrection: boolean;
+  }[];
+  calendarEvents: {
+    id: string;
+    title: string;
+    type: string;
+    startDate: string;
+    endDate: string;
+  }[];
+  apiHolidays: IndonesianHoliday[];
+  picketDays: string[];
+  weeklyOffDays: number[];
+  weeklyOptionalDays: number[];
+};
+
 type HolidayApiItem = {
   date: string;
   description: string;
