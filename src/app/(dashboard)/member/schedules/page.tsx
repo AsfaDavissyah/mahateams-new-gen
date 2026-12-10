@@ -14,8 +14,6 @@ import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { formatDate as formatUtcDate } from "@/lib/dates";
 
-export const dynamic = "force-dynamic";
-
 function formatDate(date: Date) {
   return formatUtcDate(date, true);
 }

@@ -9,8 +9,6 @@ import { getDailySignals } from "@/lib/daily-signals";
 import { MOODS } from "@/lib/moods";
 import { TeamMoodSections } from "./_components/mood-card";
 
-export const dynamic = "force-dynamic";
-
 export default async function TeamMoodPage() {
   const currentUser = await requireUser();
   const targetStudioId = await getActivePlacementStudioId(currentUser.id, currentUser.defaultStudioId);

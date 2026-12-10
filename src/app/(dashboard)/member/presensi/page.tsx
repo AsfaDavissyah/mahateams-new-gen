@@ -15,8 +15,6 @@ import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/card/section-card";
 import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
 
-export const dynamic = "force-dynamic";
-
 const statusLabel = ATTENDANCE_STATUS_LABEL;
 const statusColor = ATTENDANCE_STATUS_STYLE;
 

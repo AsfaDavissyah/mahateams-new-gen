@@ -33,8 +33,6 @@ import { getJakartaDateKey } from "@/lib/attendance-time";
 import { CorrectionFormClient } from "./correction-form-client";
 import { getHelpRules, getMaxCorrectionDays } from "@/lib/default-help-rules";
 
-export const dynamic = "force-dynamic";
-
 import { AttachmentViewer } from "@/components/attachment-viewer";
 import { formatDate } from "@/lib/dates";
 import { SectionCard } from "@/components/shared/card/section-card";

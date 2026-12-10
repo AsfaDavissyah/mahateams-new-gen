@@ -4,8 +4,6 @@ import { getPersonalAttendanceHistory } from "@/data/attendance-history";
 import { RiwayatPresensiClient } from "./riwayat-presensi-table-client";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 const JAKARTA_TIME_ZONE = "Asia/Jakarta";
 
 function getJakartaYearMonth(date = new Date()) {

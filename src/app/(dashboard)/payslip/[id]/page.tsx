@@ -5,8 +5,6 @@ import { ArrowLeft, Terminal } from "lucide-react";
 import Link from "next/link";
 import { PrintButton } from "./print-button";
 
-export const dynamic = "force-dynamic";
-
 const MONTH_NAMES = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni",
   "Juli", "Agustus", "September", "Oktober", "November", "Desember"

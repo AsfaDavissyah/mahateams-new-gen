@@ -8,8 +8,6 @@ import { isBirthdayToday } from "@/lib/attendance-time";
 import { requireUser } from "@/lib/auth";
 import { MemberDashboardContent } from "./_components/member-dashboard-content";
 
-export const dynamic = "force-dynamic";
-
 export default async function MemberDashboardPage({
   searchParams,
 }: {

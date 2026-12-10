@@ -5,8 +5,6 @@ import { parseMonthKey, formatMonthLabel } from "@/lib/calendar";
 import { LaporanWfhClient } from "./laporan-wfh-client";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 // Generate range of recent months for filter dropdown
 function getMonthOptions() {
   const options = [];

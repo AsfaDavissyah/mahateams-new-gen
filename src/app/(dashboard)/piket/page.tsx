@@ -7,8 +7,6 @@ import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { PicketBoardClient } from "./picket-board-client";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 export default async function PicketPage({
   searchParams,
 }: {

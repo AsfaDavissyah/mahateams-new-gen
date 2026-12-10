@@ -14,8 +14,6 @@ import {
 import { dedupeCalendarEvents, isApiHolidayCoveredByDbEvent } from "@/lib/calendar-events";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 function prevMonthKey(year: number, monthIndex: number) {
   const d = new Date(Date.UTC(year, monthIndex - 1, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;

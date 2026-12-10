@@ -3,8 +3,6 @@ import { getAllStudios } from "@/data/payslips";
 import { StudiosClient } from "./studios-client";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 export default async function StudiosPage() {
   await requireUser();
 

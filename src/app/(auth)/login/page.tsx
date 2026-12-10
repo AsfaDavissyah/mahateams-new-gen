@@ -21,8 +21,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 
-export const dynamic = "force-dynamic";
-
 const errorMessages: Record<string, string> = {
   "invalid": "Invalid email or password.",
   "need-presence": "Dashboard access locked. Please scan your QR attendance card or submit an approved request for today.",

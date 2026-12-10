@@ -33,8 +33,6 @@ import { PageHeader } from "@/components/shared/page-header";
 import { formatDate } from "@/lib/dates";
 import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL, REQUEST_TYPE_STYLE } from "@/lib/labels";
 
-export const dynamic = "force-dynamic";
-
 const requestTypeLabel = REQUEST_TYPE_LABEL;
 
 const requestTypeColor = REQUEST_TYPE_STYLE;

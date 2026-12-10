@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import Link from "next/link";
 import { Bell, Check, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
@@ -11,72 +11,32 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getUnreadCountAction, markNotificationReadAction, markAllNotificationsReadAction } from "./actions";
-import Link from "next/link";
-
-type NotificationItem = {
-  id: string;
-  title: string;
-  message: string;
-  readAt: string | null;
-  createdAt: string;
-};
+import {
+  useNotificationBell,
+  type NotificationBellItem,
+} from "./_components/use-notification-bell";
 
 type Props = {
-  initialNotifications: NotificationItem[];
+  initialNotifications: NotificationBellItem[];
   initialUnreadCount: number;
 };
 
 export function NotificationBellClient({ initialNotifications, initialUnreadCount }: Props) {
-  const [open, setOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
-  const [isPending, startTransition] = useTransition();
-  const [pendingTarget, setPendingTarget] = useState<string | null>(null);
-
-  // Periodically poll unread count (every 30s)
-  useEffect(() => {
-    const interval = setInterval(async () => {
-      try {
-        const count = await getUnreadCountAction();
-        setUnreadCount(count);
-      } catch {}
-    }, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  function handleMarkRead(id: string) {
-    setPendingTarget(id);
-    startTransition(async () => {
-      try {
-        await markNotificationReadAction(id);
-        setNotifications((prev) =>
-          prev.map((n) => (n.id === id ? { ...n, readAt: new Date().toISOString() } : n))
-        );
-        setUnreadCount((c) => Math.max(0, c - 1));
-      } catch {} finally {
-        setPendingTarget(null);
-      }
-    });
-  }
-
-  function handleMarkAllRead() {
-    setPendingTarget("all");
-    startTransition(async () => {
-      try {
-        await markAllNotificationsReadAction();
-        setNotifications((prev) => prev.map((n) => ({ ...n, readAt: new Date().toISOString() })));
-        setUnreadCount(0);
-      } catch {} finally {
-        setPendingTarget(null);
-      }
-    });
-  }
+  const {
+    open,
+    unreadCount,
+    notifications,
+    isPending,
+    pendingTarget,
+    handleOpenChange,
+    handleMarkRead,
+    handleMarkAllRead,
+  } = useNotificationBell(initialNotifications, initialUnreadCount);
 
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => handleOpenChange(true)}
         className="relative rounded-full p-2 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
         aria-label="Notifications"
       >
@@ -88,7 +48,7 @@ export function NotificationBellClient({ initialNotifications, initialUnreadCoun
         )}
       </button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="max-w-md">
           <DialogHeader className="flex-row items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
             <div>
@@ -154,7 +114,7 @@ export function NotificationBellClient({ initialNotifications, initialUnreadCoun
           <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex justify-center">
             <Link
               href="/notifications"
-              onClick={() => setOpen(false)}
+              onClick={() => handleOpenChange(false)}
               className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline"
             >
               View All Notifications

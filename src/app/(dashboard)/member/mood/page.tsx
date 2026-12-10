@@ -11,8 +11,6 @@ import { formatDate } from "@/lib/dates";
 import { findLatestMissedCheckoutRecord } from "@/lib/missed-checkout-notify";
 import { MoodClient } from "./mood-client";
 
-export const dynamic = "force-dynamic";
-
 export default async function MemberMoodPage() {
   const currentUser = await requireUser();
 

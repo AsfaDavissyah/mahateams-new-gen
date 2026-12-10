@@ -8,8 +8,6 @@ import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
 import { QrLoginScanner } from "@/app/(auth)/login/qr-login-scanner";
 
-export const dynamic = "force-dynamic";
-
 export default async function CheckoutPage() {
   const currentUser = await requireUser();
 

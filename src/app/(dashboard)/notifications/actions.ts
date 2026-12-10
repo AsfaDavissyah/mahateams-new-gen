@@ -1,6 +1,7 @@
 "use server";
 
 import { getCurrentUser } from "@/lib/auth";
+import { getUnreadNotifications } from "@/data/notifications";
 import { prisma } from "@/lib/prisma";
 import { revalidateNotifications } from "@/lib/revalidate";
 
@@ -14,6 +15,15 @@ export async function getUnreadCountAction() {
       readAt: null,
     },
   });
+}
+
+export async function getUnreadBellStateAction() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return { unreadNotifications: [], unreadCount: 0 };
+  }
+
+  return getUnreadNotifications(user.id);
 }
 
 export async function markNotificationReadAction(id: string) {

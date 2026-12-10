@@ -10,8 +10,6 @@ import { ApprovalsTabsClient } from "./approvals-tabs-client";
 import { ToastNotificationListener } from "@/components/toast-notification-listener";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 const successMessages: Record<string, string> = {
   approve: "Approval action processed successfully.",
   reject: "Rejection action processed successfully.",

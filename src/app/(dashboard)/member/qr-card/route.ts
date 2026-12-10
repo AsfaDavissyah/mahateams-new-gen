@@ -2,6 +2,17 @@ import QRCode from "qrcode";
 import { requireAnyRole, getDashboardPath } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { GEIST_FONT_BASE64 } from "@/lib/fonts/geist-base64";
+import {
+  buildQrCardEtag,
+  buildQrCardVersionHash,
+  getCachedQrCardBinary,
+  getCachedQrCardSvg,
+  isIfNoneMatchHit,
+  setCachedQrCardBinary,
+  setCachedQrCardSvg,
+  type QrCardBinaryFormat,
+  type QrCardFormat,
+} from "@/lib/qr-card-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -49,9 +60,121 @@ function formatNameLines(fullName: string): string[] {
   return [line1, line2];
 }
 
+async function buildQrCardSvg(input: {
+  qrUid: string;
+  issuedAtLabel: string;
+  name: string;
+  email: string;
+  studioName: string;
+}): Promise<string> {
+  const qrSvg = await QRCode.toString(input.qrUid, {
+    type: "svg",
+    margin: 1,
+    width: 260,
+    errorCorrectionLevel: "M",
+  });
+  const nameLines = formatNameLines(input.name);
+  const email = escapeXml(input.email);
+  const studio = escapeXml(input.studioName);
+  const qrUid = escapeXml(input.qrUid);
+
+  const fontStyleDef = `<defs>
+    <style type="text/css">
+      @font-face {
+        font-family: 'GeistFont';
+        src: url('data:font/ttf;charset=utf-8;base64,${GEIST_FONT_BASE64}');
+        font-weight: normal;
+        font-style: normal;
+      }
+      text {
+        font-family: 'GeistFont', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      }
+    </style>
+  </defs>`;
+
+  const nameSvgMarkup = nameLines.length > 1
+    ? `<text x="350" y="165" fill="#71717a" font-size="13" font-weight="700">NAME</text>
+  <text x="350" y="193" fill="#18181b" font-size="22" font-weight="700">${escapeXml(nameLines[0])}</text>
+  <text x="350" y="219" fill="#18181b" font-size="22" font-weight="700">${escapeXml(nameLines[1])}</text>
+  <text x="350" y="247" fill="#71717a" font-size="13" font-weight="700">EMAIL</text>
+  <text x="350" y="271" fill="#27272a" font-size="16">${email}</text>
+  <text x="350" y="301" fill="#71717a" font-size="13" font-weight="700">QR UID</text>
+  <text x="350" y="325" fill="#09090b" font-size="19" font-weight="700">${qrUid}</text>
+  <text x="350" y="360" fill="#71717a" font-size="13">Active since ${escapeXml(input.issuedAtLabel)}</text>`
+    : `<text x="350" y="174" fill="#71717a" font-size="13" font-weight="700">NAME</text>
+  <text x="350" y="202" fill="#18181b" font-size="26" font-weight="700">${escapeXml(nameLines[0])}</text>
+  <text x="350" y="235" fill="#71717a" font-size="13" font-weight="700">EMAIL</text>
+  <text x="350" y="262" fill="#27272a" font-size="17">${email}</text>
+  <text x="350" y="295" fill="#71717a" font-size="13" font-weight="700">QR UID</text>
+  <text x="350" y="322" fill="#09090b" font-size="20" font-weight="700">${qrUid}</text>
+  <text x="350" y="360" fill="#71717a" font-size="13">Active since ${escapeXml(input.issuedAtLabel)}</text>`;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="460" viewBox="0 0 720 460">
+  ${fontStyleDef}
+  <rect width="720" height="460" rx="28" fill="#ffffff"/>
+  <rect x="24" y="24" width="672" height="412" rx="24" fill="#f8fafc" stroke="#d4d4d8"/>
+  <rect x="48" y="48" width="624" height="76" rx="18" fill="#09090b"/>
+  <text x="76" y="86" fill="#ffffff" font-size="24" font-weight="700" dominant-baseline="middle">${studio}</text>
+  <g transform="translate(54 150)">
+    ${qrSvg.replace("<svg", '<svg x="0" y="0"')}
+  </g>
+  ${nameSvgMarkup}
+</svg>`;
+}
+
+async function getOrRenderRasterQrCard(
+  svg: string,
+  versionHash: string,
+  format: QrCardBinaryFormat,
+  etag: string
+): Promise<Response> {
+  const filename = format === "jpeg" ? "kolega-qr-card.jpg" : "kolega-qr-card.png";
+  const contentType = format === "jpeg" ? "image/jpeg" : "image/png";
+  const cached = getCachedQrCardBinary(versionHash, format);
+
+  if (cached) {
+    return new Response(new Uint8Array(cached), {
+      headers: {
+        "Content-Type": contentType,
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "private, no-cache",
+        ETag: etag,
+      },
+    });
+  }
+
+  try {
+    const sharpModule = await import("sharp");
+    const sharp = sharpModule.default;
+    const pipeline = sharp(Buffer.from(svg));
+    const buffer = format === "jpeg" ? await pipeline.jpeg().toBuffer() : await pipeline.png().toBuffer();
+    const bytes = new Uint8Array(buffer);
+    setCachedQrCardBinary(versionHash, format, bytes);
+
+    return new Response(new Uint8Array(bytes), {
+      headers: {
+        "Content-Type": contentType,
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "private, no-cache",
+        ETag: etag,
+      },
+    });
+  } catch (e) {
+    console.warn(`Sharp ${format.toUpperCase()} conversion unavailable on serverless runtime:`, e);
+    return new Response(svg, {
+      headers: {
+        "Content-Type": "image/svg+xml",
+        "Content-Disposition": 'attachment; filename="kolega-qr-card.svg"',
+        "Cache-Control": "private, no-store",
+      },
+    });
+  }
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const format = searchParams.get("format") ?? "html";
+  const format = (searchParams.get("format") ?? "html") as QrCardFormat;
   const embed = searchParams.get("embed") === "1";
 
   if (!["html", "svg", "png", "jpeg"].includes(format)) {
@@ -78,64 +201,36 @@ export async function GET(request: Request) {
     return new Response("QR Card is not active.", { status: 404 });
   }
 
-  const qrSvg = await QRCode.toString(credential.qrUid, {
-    type: "svg",
-    margin: 1,
-    width: 260,
-    errorCorrectionLevel: "M",
-  });
-  const issuedAt = new Intl.DateTimeFormat("en-US", {
+  const issuedAtLabel = new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",
     timeZone: "Asia/Jakarta",
   }).format(credential.issuedAt);
-  const nameLines = formatNameLines(currentUser.name);
-  const email = escapeXml(currentUser.email);
-  const studio = escapeXml(currentUser.defaultStudio?.name ?? "No studio assigned");
-  const qrUid = escapeXml(credential.qrUid);
+  const studioName = currentUser.defaultStudio?.name ?? "No studio assigned";
+  const cardInput = {
+    qrUid: credential.qrUid,
+    issuedAtLabel,
+    name: currentUser.name,
+    email: currentUser.email,
+    studioName,
+  };
+  const versionHash = buildQrCardVersionHash(cardInput);
+  const etag = buildQrCardEtag(versionHash, format, embed);
 
-  const fontStyleDef = `<defs>
-    <style type="text/css">
-      @font-face {
-        font-family: 'GeistFont';
-        src: url('data:font/ttf;charset=utf-8;base64,${GEIST_FONT_BASE64}');
-        font-weight: normal;
-        font-style: normal;
-      }
-      text {
-        font-family: 'GeistFont', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-      }
-    </style>
-  </defs>`;
+  if (isIfNoneMatchHit(request.headers.get("if-none-match"), etag)) {
+    return new Response(null, {
+      status: 304,
+      headers: {
+        "Cache-Control": "private, no-cache",
+        ETag: etag,
+      },
+    });
+  }
 
-  const nameSvgMarkup = nameLines.length > 1
-    ? `<text x="350" y="165" fill="#71717a" font-size="13" font-weight="700">NAME</text>
-  <text x="350" y="193" fill="#18181b" font-size="22" font-weight="700">${escapeXml(nameLines[0])}</text>
-  <text x="350" y="219" fill="#18181b" font-size="22" font-weight="700">${escapeXml(nameLines[1])}</text>
-  <text x="350" y="247" fill="#71717a" font-size="13" font-weight="700">EMAIL</text>
-  <text x="350" y="271" fill="#27272a" font-size="16">${email}</text>
-  <text x="350" y="301" fill="#71717a" font-size="13" font-weight="700">QR UID</text>
-  <text x="350" y="325" fill="#09090b" font-size="19" font-weight="700">${qrUid}</text>
-  <text x="350" y="360" fill="#71717a" font-size="13">Active since ${escapeXml(issuedAt)}</text>`
-    : `<text x="350" y="174" fill="#71717a" font-size="13" font-weight="700">NAME</text>
-  <text x="350" y="202" fill="#18181b" font-size="26" font-weight="700">${escapeXml(nameLines[0])}</text>
-  <text x="350" y="235" fill="#71717a" font-size="13" font-weight="700">EMAIL</text>
-  <text x="350" y="262" fill="#27272a" font-size="17">${email}</text>
-  <text x="350" y="295" fill="#71717a" font-size="13" font-weight="700">QR UID</text>
-  <text x="350" y="322" fill="#09090b" font-size="20" font-weight="700">${qrUid}</text>
-  <text x="350" y="360" fill="#71717a" font-size="13">Active since ${escapeXml(issuedAt)}</text>`;
-
-  const svg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="460" viewBox="0 0 720 460">
-  ${fontStyleDef}
-  <rect width="720" height="460" rx="28" fill="#ffffff"/>
-  <rect x="24" y="24" width="672" height="412" rx="24" fill="#f8fafc" stroke="#d4d4d8"/>
-  <rect x="48" y="48" width="624" height="76" rx="18" fill="#09090b"/>
-  <text x="76" y="86" fill="#ffffff" font-size="24" font-weight="700" dominant-baseline="middle">${studio}</text>
-  <g transform="translate(54 150)">
-    ${qrSvg.replace("<svg", '<svg x="0" y="0"')}
-  </g>
-  ${nameSvgMarkup}
-</svg>`;
+  let svg = getCachedQrCardSvg(versionHash);
+  if (!svg) {
+    svg = await buildQrCardSvg(cardInput);
+    setCachedQrCardSvg(versionHash, svg);
+  }
 
   if (format === "html") {
     if (embed) {
@@ -182,7 +277,8 @@ export async function GET(request: Request) {
       `, {
         headers: {
           "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "no-store",
+          "Cache-Control": "private, no-cache",
+          ETag: etag,
         },
       });
     }
@@ -436,6 +532,8 @@ export async function GET(request: Request) {
     `, {
       headers: {
         "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "private, no-cache",
+        ETag: etag,
       }
     });
   }
@@ -445,58 +543,15 @@ export async function GET(request: Request) {
       headers: {
         "Content-Type": "image/svg+xml",
         "Content-Disposition": 'attachment; filename="kolega-qr-card.svg"',
-        "Cache-Control": "private, no-store",
+        "Cache-Control": "private, no-cache",
+        ETag: etag,
       }
     });
   }
 
   if (format === "jpeg") {
-    try {
-      const sharpModule = await import("sharp");
-      const sharp = sharpModule.default;
-      const imagePipeline = sharp(Buffer.from(svg));
-      const image = await imagePipeline.jpeg().toBuffer();
-
-      return new Response(new Uint8Array(image), {
-        headers: {
-          "Content-Type": "image/jpeg",
-          "Content-Disposition": 'attachment; filename="kolega-qr-card.jpg"',
-          "Cache-Control": "private, no-store",
-        },
-      });
-    } catch (e) {
-      console.warn("Sharp JPEG conversion unavailable on serverless runtime:", e);
-      return new Response(svg, {
-        headers: {
-          "Content-Type": "image/svg+xml",
-          "Content-Disposition": 'attachment; filename="kolega-qr-card.svg"',
-          "Cache-Control": "private, no-store",
-        },
-      });
-    }
+    return getOrRenderRasterQrCard(svg, versionHash, "jpeg", etag);
   }
 
-  try {
-    const sharpModule = await import("sharp");
-    const sharp = sharpModule.default;
-    const imagePipeline = sharp(Buffer.from(svg));
-    const image = await imagePipeline.png().toBuffer();
-
-    return new Response(new Uint8Array(image), {
-      headers: {
-        "Content-Type": "image/png",
-        "Content-Disposition": 'attachment; filename="kolega-qr-card.png"',
-        "Cache-Control": "private, no-store",
-      },
-    });
-  } catch (e) {
-    console.warn("Sharp PNG conversion unavailable on serverless runtime:", e);
-    return new Response(svg, {
-      headers: {
-        "Content-Type": "image/svg+xml",
-        "Content-Disposition": 'attachment; filename="kolega-qr-card.svg"',
-        "Cache-Control": "private, no-store",
-      },
-    });
-  }
+  return getOrRenderRasterQrCard(svg, versionHash, "png", etag);
 }

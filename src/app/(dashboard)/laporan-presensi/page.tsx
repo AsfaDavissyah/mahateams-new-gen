@@ -4,8 +4,6 @@ import { PageSkeleton } from "@/components/shared/feedback/page-skeleton";
 import { requireUser } from "@/lib/auth";
 import { LaporanPresensiContent } from "./_components/laporan-presensi-content";
 
-export const dynamic = "force-dynamic";
-
 export default async function AttendanceReportPage({
   searchParams,
 }: {

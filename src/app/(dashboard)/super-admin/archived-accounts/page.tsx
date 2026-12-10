@@ -3,8 +3,6 @@ import { getArchivedAccounts } from "@/data/payslips";
 import { ArchivedAccountsClient } from "./archived-accounts-client";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 export default async function ArchivedAccountsPage() {
   await requireUser();
 

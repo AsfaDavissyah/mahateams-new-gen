@@ -9,8 +9,6 @@ import {
 import { RolesClient } from "./roles-client";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 async function getRoleData(actor: Awaited<ReturnType<typeof requireUser>>) {
   await ensureAnnualLeaveForActiveTeams();
 

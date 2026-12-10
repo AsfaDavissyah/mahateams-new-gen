@@ -17,8 +17,6 @@ import {
 import { DetailStatisticClient } from "./detail-client";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 export type MetricType =
   | "TOTAL"
   | "ON_TIME"

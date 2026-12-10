@@ -3,8 +3,6 @@ import { getPlacementsAdminData } from "@/data/placements";
 import { PlacementsClient } from "./placements-client";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 export default async function PlacementsPage() {
   await requireUser();
 

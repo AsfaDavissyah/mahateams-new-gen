@@ -5,8 +5,6 @@ import { PageSkeleton } from "@/components/shared/feedback/page-skeleton";
 import { requireUser } from "@/lib/auth";
 import { SuperAdminContent } from "./_components/super-admin-content";
 
-export const dynamic = "force-dynamic";
-
 export default async function SuperAdminDashboardPage({
   searchParams,
 }: {

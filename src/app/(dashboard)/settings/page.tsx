@@ -8,8 +8,6 @@ import { getHelpRules } from "@/lib/default-help-rules";
 import { SettingsTocLayout } from "./settings-toc-layout";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 export default async function SettingsPage() {
   const user = await requireUser();
   const isSuperAdmin = user.role === "SUPER_ADMIN";

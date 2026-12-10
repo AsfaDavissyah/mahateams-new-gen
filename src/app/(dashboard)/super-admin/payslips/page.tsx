@@ -3,8 +3,6 @@ import { getPayslips, getMembers, getPayslipStudios } from "./actions";
 import { PayslipClient } from "./payslip-client";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const dynamic = "force-dynamic";
-
 export default async function PayslipsPage() {
   await requireUser();
   
