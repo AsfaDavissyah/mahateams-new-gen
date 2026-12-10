@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { CACHE_TAGS, expireTag } from "@/lib/cache-tags";
 
 export function getCurrentAnnualLeaveYear(now = new Date()) {
   return Number(
@@ -31,6 +32,8 @@ export async function ensureAnnualLeaveForUser<
       annualLeaveYear: currentYear,
     },
   });
+
+  expireTag(CACHE_TAGS.userSession(user.id));
 
   return {
     ...user,

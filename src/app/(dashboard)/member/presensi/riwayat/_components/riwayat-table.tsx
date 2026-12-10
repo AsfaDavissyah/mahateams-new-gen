@@ -99,7 +99,7 @@ export function RiwayatTable({
                     <TableCell className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1.5">
                         {isEligible && (
-                          <Link href={`/member/corrections?recordId=${record.id}`} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-7 px-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40")} title="Submit correction for this record">
+                          <Link href={`/member/corrections?recordId=${record.id}`} prefetch={false} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-7 px-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40")} title="Submit correction for this record">
                             <FileEdit className="size-3 mr-1" />
                             <span>Correct</span>
                           </Link>

@@ -38,7 +38,9 @@ export async function getSuperAdminDashboardData(
     recentAttendance,
     picketToday,
     rawDailyTrend,
-    workDayBalanceUsers,
+    debtAgg,
+    surplusCount,
+    settledCount,
   ] = await Promise.all([
     prisma.studio.findMany({
       where: {
@@ -72,6 +74,7 @@ export async function getSuperAdminDashboardData(
       },
     }),
     prisma.attendanceRecord.findMany({
+      take: 100,
       where: {
         attendanceDate: todayDate,
       },
@@ -114,25 +117,24 @@ export async function getSuperAdminDashboardData(
       },
     }),
     getRawDailyTrendAllStudios(trendStart),
-    prisma.user.findMany({
-      where: {
-        role: { not: "SUPER_ADMIN" },
-        accountStatus: "ACTIVE",
-      },
-      select: {
-        workDayBalance: true,
-      },
+    prisma.user.aggregate({
+      where: { role: { not: "SUPER_ADMIN" }, accountStatus: "ACTIVE", workDayBalance: { lt: 0 } },
+      _count: { _all: true },
+      _sum: { workDayBalance: true },
+    }),
+    prisma.user.count({
+      where: { role: { not: "SUPER_ADMIN" }, accountStatus: "ACTIVE", workDayBalance: { gt: 0 } },
+    }),
+    prisma.user.count({
+      where: { role: { not: "SUPER_ADMIN" }, accountStatus: "ACTIVE", workDayBalance: 0 },
     }),
   ]);
 
   const workDayBalanceSummary = {
-    debt: workDayBalanceUsers.filter((user) => user.workDayBalance < 0).length,
-    surplus: workDayBalanceUsers.filter((user) => user.workDayBalance > 0).length,
-    settled: workDayBalanceUsers.filter((user) => user.workDayBalance === 0).length,
-    totalDebtDays: workDayBalanceUsers.reduce(
-      (total, user) => total + (user.workDayBalance < 0 ? Math.abs(user.workDayBalance) : 0),
-      0
-    ),
+    debt: debtAgg._count._all,
+    surplus: surplusCount,
+    settled: settledCount,
+    totalDebtDays: Math.abs(debtAgg._sum.workDayBalance ?? 0),
   };
 
   const dailyTrend = await buildDailyTrend(rawDailyTrend);

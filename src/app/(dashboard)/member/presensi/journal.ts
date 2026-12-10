@@ -38,5 +38,5 @@ export async function saveWfoJournalAction(formData: FormData) {
     },
   });
 
-  revalidateDashboard(currentUser.role);
+  revalidateDashboard(currentUser.role, currentUser.id);
 }

@@ -69,7 +69,7 @@ export async function SuperAdminContent({ monthParam, userId, userRole }: Props)
             title="Super Admin Action Required: Pending Requests Awaiting Approval"
             description={`There are ${data.pendingRequests} global leave, sick, or WFH request(s) waiting for Super Admin review and approval.`}
             action={
-              <Button size="sm" render={<Link href="/admin/requests" />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer w-full sm:w-auto">
+              <Button size="sm" render={<Link href="/admin/requests" prefetch={false} />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer w-full sm:w-auto">
                 Review Pending Requests ({data.pendingRequests})
               </Button>
             }
@@ -83,7 +83,7 @@ export async function SuperAdminContent({ monthParam, userId, userRole }: Props)
             <HoverCard key={metric.label}>
               <HoverCardTrigger
                 render={
-                  <Link href={`/laporan-presensi/detail?metric=${metric.metricKey}&month=${currentMonthKey}&studio=all`} className="block h-full">
+                  <Link href={`/laporan-presensi/detail?metric=${metric.metricKey}&month=${currentMonthKey}&studio=all`} prefetch={false} className="block h-full">
                     <StatCard className="h-full" label={metric.label} value={metric.value.toLocaleString("en-US")} icon={metric.icon} color={metric.color} />
                   </Link>
                 }

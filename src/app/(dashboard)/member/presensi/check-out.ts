@@ -100,7 +100,7 @@ export async function finishCheckout(ctx: CheckoutContext): Promise<never> {
     return updateResult;
   });
 
-  revalidatePersonalAttendance(currentUser.role);
+  revalidatePersonalAttendance(currentUser.role, currentUser.id);
   const dashboardPath = `${getDashboardPath(currentUser.role)}/presensi`;
   if (result.count === 1) {
     redirect(`${dashboardPath}?success=checkout`);

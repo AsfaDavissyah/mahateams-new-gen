@@ -1,5 +1,7 @@
+import { unstable_cache } from "next/cache";
 import QRCode from "qrcode";
 import { requireAnyRole, getDashboardPath } from "@/lib/auth";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { prisma } from "@/lib/prisma";
 import { GEIST_FONT_BASE64 } from "@/lib/fonts/geist-base64";
 import {
@@ -183,23 +185,36 @@ export async function GET(request: Request) {
 
   const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
   const dashboardPath = getDashboardPath(currentUser.role);
-  const credential = await prisma.qrCredential.findFirst({
-    where: {
-      userId: currentUser.id,
-      status: "ACTIVE",
-    },
-    orderBy: {
-      issuedAt: "desc",
-    },
-    select: {
-      qrUid: true,
-      issuedAt: true,
-    },
-  });
+  const rawCredential = await unstable_cache(
+    async () =>
+      prisma.qrCredential.findFirst({
+        where: {
+          userId: currentUser.id,
+          status: "ACTIVE",
+        },
+        orderBy: {
+          issuedAt: "desc",
+        },
+        select: {
+          qrUid: true,
+          issuedAt: true,
+        },
+      }),
+    ["active-qr-credential", currentUser.id],
+    {
+      tags: [CACHE_TAGS.qrCard(currentUser.id), CACHE_TAGS.qrCards],
+      revalidate: 600,
+    }
+  )();
 
-  if (!credential) {
+  if (!rawCredential) {
     return new Response("QR Card is not active.", { status: 404 });
   }
+
+  const credential = {
+    qrUid: rawCredential.qrUid,
+    issuedAt: new Date(rawCredential.issuedAt),
+  };
 
   const issuedAtLabel = new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",

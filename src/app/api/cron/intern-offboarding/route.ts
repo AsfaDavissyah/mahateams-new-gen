@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
+import { CACHE_TAGS, expireTagFromHandler } from "@/lib/cache-tags";
 
 export const dynamic = "force-dynamic";
 
@@ -213,6 +214,10 @@ export async function GET(request: Request) {
       }
 
       autoDeactivatedCount++;
+    }
+
+    if (autoDeactivatedCount > 0 || warningNotificationsSent > 0 || finalNotificationsSent > 0) {
+      expireTagFromHandler(CACHE_TAGS.userSessions, CACHE_TAGS.notificationsAll);
     }
 
     return Response.json({

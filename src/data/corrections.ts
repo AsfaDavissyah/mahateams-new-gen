@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
+import { attachUrls } from "@/data/attachments";
 import { prisma } from "@/lib/prisma";
 
 const REQUEST_TYPES = ["PERMISSION", "SICK", "DISPENSATION", "LEAVE", "WFH"] as const;
@@ -18,23 +19,18 @@ const userSelectFields = {
 } satisfies Prisma.UserSelect;
 
 const REQUEST_SELECT = {
-  id: true,
-  userId: true,
-  type: true,
-  status: true,
-  startDate: true,
-  endDate: true,
-  reason: true,
-  attachmentUrl: true,
-  reviewerId: true,
-  reviewedAt: true,
-  createdAt: true,
-  updatedAt: true,
+  id: true, userId: true, type: true, status: true,
+  startDate: true, endDate: true, reason: true,
+  reviewerId: true, reviewedAt: true, createdAt: true, updatedAt: true,
   user: { select: userSelectFields },
   reviewer: { select: { name: true } },
 } as const;
 
-const CORRECTION_INCLUDE = {
+const CORRECTION_SELECT = {
+  id: true, attendanceRecordId: true, requestedById: true, approvedById: true,
+  previousStatus: true, newStatus: true, proposedCheckInTime: true, proposedCheckOutTime: true,
+  wfhPlan: true, wfhReport: true, reason: true, status: true,
+  createdAt: true, updatedAt: true,
   requestedBy: { select: userSelectFields },
   attendanceRecord: { select: { attendanceDate: true } },
   approvedBy: { select: { name: true } },
@@ -57,17 +53,19 @@ export function getDualStudioFilter(
 export async function getPendingRequests(
   scope: Prisma.RequestWhereInput
 ) {
-  return prisma.request.findMany({
+  const rows = await prisma.request.findMany({
     where: { status: "PENDING", type: { in: [...REQUEST_TYPES] }, ...scope },
     orderBy: { createdAt: "desc" },
+    take: 100,
     select: REQUEST_SELECT,
   });
+  return attachUrls("request", rows);
 }
 
 export async function getHistoryRequests(
   scope: Prisma.RequestWhereInput
 ) {
-  return prisma.request.findMany({
+  const rows = await prisma.request.findMany({
     where: {
       status: { in: ["APPROVED", "REJECTED", "CANCELLED"] },
       type: { in: [...REQUEST_TYPES] },
@@ -77,27 +75,31 @@ export async function getHistoryRequests(
     take: 50,
     select: REQUEST_SELECT,
   });
+  return attachUrls("request", rows);
 }
 
 export async function getPendingCorrections(
   scope: Prisma.AttendanceCorrectionWhereInput
 ) {
-  return prisma.attendanceCorrection.findMany({
+  const rows = await prisma.attendanceCorrection.findMany({
     where: { status: "PENDING", ...scope },
     orderBy: { createdAt: "desc" },
-    include: CORRECTION_INCLUDE,
+    take: 100,
+    select: CORRECTION_SELECT,
   });
+  return attachUrls("correction", rows);
 }
 
 export async function getHistoryCorrections(
   scope: Prisma.AttendanceCorrectionWhereInput
 ) {
-  return prisma.attendanceCorrection.findMany({
+  const rows = await prisma.attendanceCorrection.findMany({
     where: { status: { in: ["APPROVED", "REJECTED"] }, ...scope },
     orderBy: { updatedAt: "desc" },
     take: 50,
-    include: CORRECTION_INCLUDE,
+    select: CORRECTION_SELECT,
   });
+  return attachUrls("correction", rows);
 }
 
 /** Attendance record minimal untuk form koreksi (dropdown tanggal). */
@@ -146,20 +148,21 @@ export async function getOwnedAttendanceRecord(
 
 /** Riwayat koreksi milik satu user + record terkait (toleran record hilang). */
 export async function getMemberCorrectionHistory(userId: string) {
-  const correctionRows = await prisma.attendanceCorrection.findMany({
+  const rawRows = await prisma.attendanceCorrection.findMany({
     where: { requestedById: userId },
     orderBy: { createdAt: "desc" },
+    take: 100,
     select: {
       id: true,
       attendanceRecordId: true,
       previousStatus: true,
       newStatus: true,
       reason: true,
-      attachmentUrl: true,
       status: true,
       approvedBy: { select: { name: true } },
     },
   });
+  const correctionRows = await attachUrls("correction", rawRows);
 
   const correctionRecordIds = [
     ...new Set(correctionRows.map((corr) => corr.attendanceRecordId)),

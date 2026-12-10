@@ -7,8 +7,7 @@ import {
   markAllNotificationsReadAction,
 } from "../actions";
 
-const POLL_INTERVAL_MS = 180_000;
-const REFRESH_THROTTLE_MS = 10_000;
+const REFRESH_COOLDOWN_MS = 300_000;
 
 export type NotificationBellItem = {
   id: string;
@@ -45,7 +44,7 @@ export function useNotificationBell(
 
   const refreshBellState = useCallback(async (force = false) => {
     const now = Date.now();
-    if (!force && now - lastFetchedAtRef.current < REFRESH_THROTTLE_MS) {
+    if (!force && now - lastFetchedAtRef.current < REFRESH_COOLDOWN_MS) {
       return;
     }
     if (inFlightRef.current) {
@@ -64,33 +63,13 @@ export function useNotificationBell(
     }
   }, []);
 
-  // Poll every 3 minutes while visible; pause in background tabs and refresh on focus/visibility
+  // Avoid background interval polling; refresh only when tab resumes after 5m cooldown or popover opens
   useEffect(() => {
     lastFetchedAtRef.current = Date.now();
-    let interval: ReturnType<typeof setInterval> | null = null;
-
-    const startPolling = () => {
-      if (interval !== null) return;
-      interval = setInterval(() => {
-        if (document.visibilityState === "visible") {
-          void refreshBellState(true);
-        }
-      }, POLL_INTERVAL_MS);
-    };
-
-    const stopPolling = () => {
-      if (interval !== null) {
-        clearInterval(interval);
-        interval = null;
-      }
-    };
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        startPolling();
         void refreshBellState();
-      } else {
-        stopPolling();
       }
     };
 
@@ -100,15 +79,10 @@ export function useNotificationBell(
       }
     };
 
-    if (document.visibilityState === "visible") {
-      startPolling();
-    }
-
     document.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("focus", handleFocus);
 
     return () => {
-      stopPolling();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("focus", handleFocus);
     };

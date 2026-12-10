@@ -93,7 +93,7 @@ export function PayslipTableTab({
               className: "text-right",
               cell: (p) => (
                 <div className="flex items-center justify-end gap-2">
-                  {p.pdfDataUrl ? (
+                  {p.hasPdf || p.pdfDataUrl ? (
                     <Button
                       size="icon"
                       variant="outline"

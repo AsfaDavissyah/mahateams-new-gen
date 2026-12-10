@@ -65,55 +65,43 @@ const PERSONAL_SELECT = {
   },
 } as const;
 
-/** Riwayat presensi personal untuk satu bulan. */
-export async function getPersonalAttendanceHistory(
-  userId: string,
-  monthStart: Date,
-  nextMonthStart: Date
-) {
-  const monthFilter = {
-    userId,
-    attendanceDate: { gte: monthStart, lt: nextMonthStart },
-  };
+export function computePersonalAttendanceStats(
+  records: ReadonlyArray<{
+    status: string;
+    workMode: string;
+    lateMinutes: number;
+    earlyCheckoutMinutes: number;
+  }>
+): PersonalAttendanceStats {
+  const total = records.length;
+  let onTime = 0;
+  let late = 0;
+  let wfh = 0;
+  let alpha = 0;
+  let leave = 0;
+  let totalLateMinutes = 0;
+  let totalEarlyMinutes = 0;
 
-  const [
-    total,
-    onTime,
-    late,
-    wfh,
-    alpha,
-    leave,
-    lateSum,
-    records,
-  ] = await Promise.all([
-    prisma.attendanceRecord.count({ where: monthFilter }),
-    prisma.attendanceRecord.count({
-      where: { ...monthFilter, status: { in: ["PRESENT", "ON_TIME", "DISPENSATION"] } },
-    }),
-    prisma.attendanceRecord.count({
-      where: { ...monthFilter, status: "LATE" },
-    }),
-    prisma.attendanceRecord.count({
-      where: { ...monthFilter, OR: [{ status: "WFH" }, { workMode: "WFH" }] },
-    }),
-    prisma.attendanceRecord.count({
-      where: { ...monthFilter, status: "ALPHA" },
-    }),
-    prisma.attendanceRecord.count({
-      where: { ...monthFilter, status: { in: ["SICK", "PERMISSION", "LEAVE"] } },
-    }),
-    prisma.attendanceRecord.aggregate({
-      where: monthFilter,
-      _sum: { lateMinutes: true, earlyCheckoutMinutes: true },
-    }),
-    prisma.attendanceRecord.findMany({
-      where: monthFilter,
-      orderBy: [{ attendanceDate: "desc" }, { createdAt: "desc" }],
-      select: PERSONAL_SELECT,
-    }),
-  ]);
+  for (const r of records) {
+    if (r.status === "PRESENT" || r.status === "ON_TIME" || r.status === "DISPENSATION") {
+      onTime++;
+    } else if (r.status === "LATE") {
+      late++;
+    } else if (r.status === "ALPHA") {
+      alpha++;
+    } else if (r.status === "SICK" || r.status === "PERMISSION" || r.status === "LEAVE") {
+      leave++;
+    }
 
-  const stats: PersonalAttendanceStats = {
+    if (r.status === "WFH" || r.workMode === "WFH") {
+      wfh++;
+    }
+
+    totalLateMinutes += r.lateMinutes ?? 0;
+    totalEarlyMinutes += r.earlyCheckoutMinutes ?? 0;
+  }
+
+  return {
     total,
     onTime,
     late,
@@ -121,9 +109,28 @@ export async function getPersonalAttendanceHistory(
     alpha,
     leave,
     onTimeRate: total > 0 ? Math.round((onTime / total) * 100) : 100,
-    totalLateMinutes: lateSum._sum.lateMinutes ?? 0,
-    totalEarlyMinutes: lateSum._sum.earlyCheckoutMinutes ?? 0,
+    totalLateMinutes,
+    totalEarlyMinutes,
   };
+}
 
-  return { records, stats };
+/** Riwayat presensi personal untuk satu bulan (1 query; statistik dihitung dari baris bulan). */
+export async function getPersonalAttendanceHistory(
+  userId: string,
+  monthStart: Date,
+  nextMonthStart: Date
+) {
+  const records = await prisma.attendanceRecord.findMany({
+    where: {
+      userId,
+      attendanceDate: { gte: monthStart, lt: nextMonthStart },
+    },
+    orderBy: [{ attendanceDate: "desc" }, { createdAt: "desc" }],
+    select: PERSONAL_SELECT,
+  });
+
+  return {
+    records,
+    stats: computePersonalAttendanceStats(records),
+  };
 }

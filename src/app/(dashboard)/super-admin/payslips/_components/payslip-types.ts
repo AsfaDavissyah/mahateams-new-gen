@@ -22,7 +22,8 @@ export type Payslip = {
   netSalary: number;
   notes: string | null;
   pdfFileName: string | null;
-  pdfDataUrl: string | null;
+  hasPdf?: boolean;
+  pdfDataUrl?: string | null;
   createdAt: Date;
   user: {
     name: string;

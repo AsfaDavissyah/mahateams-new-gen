@@ -59,7 +59,7 @@ export function StatCard({
 
   if (href) {
     return (
-      <Link href={href} className="block transition-opacity hover:opacity-80">
+      <Link href={href} prefetch={false} className="block transition-opacity hover:opacity-80">
         {body}
       </Link>
     );

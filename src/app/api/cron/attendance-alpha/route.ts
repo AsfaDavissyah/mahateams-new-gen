@@ -1,4 +1,5 @@
 import { materializeDailyAlpha } from "@/lib/attendance-alpha";
+import { CACHE_TAGS, expireTagFromHandler } from "@/lib/cache-tags";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,9 @@ export async function GET(request: Request) {
   }
 
   const result = await materializeDailyAlpha();
+  if (result.createdCount > 0) {
+    expireTagFromHandler(CACHE_TAGS.userSessions);
+  }
 
   return Response.json({ success: true, ...result });
 }

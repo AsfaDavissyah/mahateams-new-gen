@@ -1,14 +1,21 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { prisma } from "@/lib/prisma";
 
-/** Studio aktif untuk filter dropdown (sama seperti laporan-presensi). */
+/** Studio aktif untuk filter dropdown (sama seperti laporan-presensi), cached. */
 export async function getActiveStudios() {
-  return prisma.studio.findMany({
-    where: { isActive: true },
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-  });
+  return unstable_cache(
+    async () =>
+      prisma.studio.findMany({
+        where: { isActive: true },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      }),
+    ["active-studios"],
+    { tags: [CACHE_TAGS.studios], revalidate: 1800 }
+  )();
 }
 
 /** Studio scope: super admin lihat semua, admin hanya studionya. */
@@ -18,10 +25,8 @@ export async function getStudiosForScope(
 ) {
   if (isSuperAdmin) return getActiveStudios();
   if (!defaultStudioId) return [];
-  return prisma.studio.findMany({
-    where: { id: defaultStudioId, isActive: true },
-    select: { id: true, name: true },
-  });
+  const studios = await getActiveStudios();
+  return studios.filter((s) => s.id === defaultStudioId);
 }
 
 /** Members piket board: aktif, non-SUPER_ADMIN, scope studio. */

@@ -34,7 +34,7 @@ export default async function PrintablePayslipPage({
 
   const periodName = `${MONTH_NAMES[payslip.month - 1]} ${payslip.year}`;
 
-  if (payslip.pdfDataUrl) {
+  if (payslip.hasPdf) {
     return (
       <div className="min-h-screen bg-zinc-50 p-4 font-sans dark:bg-zinc-900/40 md:p-8">
         <div className="mx-auto mb-6 flex w-full max-w-5xl items-center justify-between print:hidden">
@@ -58,7 +58,7 @@ export default async function PrintablePayslipPage({
           </div>
           <iframe
             title={`Slip Gaji ${periodName}`}
-            src={payslip.pdfDataUrl}
+            src={`/api/attachments/payslip/${payslip.id}`}
             className="h-[80vh] w-full rounded-lg border border-zinc-200 dark:border-zinc-800 print:h-screen print:border-none"
           />
         </div>

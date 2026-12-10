@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { getJakartaDateKey } from "@/lib/attendance-time";
 import { notifyMissedCheckoutRecords } from "@/lib/missed-checkout-notify";
+import { CACHE_TAGS, expireTagFromHandler } from "@/lib/cache-tags";
 
 export const dynamic = "force-dynamic";
 
@@ -170,6 +171,10 @@ export async function GET(request: Request) {
   const missedCheckOutCount = isEvening
     ? await notifyMissedCheckoutRecords(todayKey)
     : 0;
+
+  if (notificationsCreated > 0 || missedCheckOutCount > 0) {
+    expireTagFromHandler(CACHE_TAGS.notificationsAll);
+  }
 
   return Response.json({
     success: true,

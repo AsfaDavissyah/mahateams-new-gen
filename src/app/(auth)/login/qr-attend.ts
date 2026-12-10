@@ -5,6 +5,7 @@
 // SETELAH user terautentikasi.
 
 import { clearSession, getDashboardPath } from "@/lib/auth";
+import { CACHE_TAGS, expireTag } from "@/lib/cache-tags";
 import {
   dateOnlyFromKey,
   getDayOfWeek,
@@ -291,6 +292,8 @@ export async function attendWithQrFlow(
         });
       });
 
+      expireTag(CACHE_TAGS.userSession(user.id));
+
       return completeQrAuthentication({
         success: true,
         warning: "Attendance cutoff time (12:00 PM) has passed. Status recorded as Alpha.",
@@ -324,6 +327,8 @@ export async function attendWithQrFlow(
     const successMsg = status === "LATE"
       ? `WFO Check-in successful (${lateMinutes} mins late).`
       : "WFO Check-in successful (On Time).";
+
+    expireTag(CACHE_TAGS.userSession(user.id));
 
     return completeQrAuthentication({
       success: true,
@@ -404,6 +409,7 @@ export async function attendWithQrFlow(
           }
         });
         await clearSession();
+        expireTag(CACHE_TAGS.userSession(user.id));
         return {
           success: true,
           message: "WFO Check-out successful.",

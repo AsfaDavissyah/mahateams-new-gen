@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { attachUrls } from "@/data/attachments";
 
 export type MemberRequestItem = {
   id: string;
@@ -30,16 +31,17 @@ export async function getAnnualLeaveBalance(userId: string): Promise<number> {
   return user?.annualLeaveBalance ?? 12;
 }
 
-/** Semua request milik satu user (history). */
+/** Semua request milik satu user (history, maks 100, tanpa menarik blob base64). */
 export async function getMemberRequests(
   userId: string
 ): Promise<MemberRequestItem[]> {
-  return prisma.request.findMany({
+  const rows = await prisma.request.findMany({
     where: {
       userId,
       type: { in: ["PERMISSION", "SICK", "DISPENSATION", "LEAVE", "WFH"] },
     },
     orderBy: { createdAt: "desc" },
+    take: 100,
     select: {
       id: true,
       type: true,
@@ -47,12 +49,13 @@ export async function getMemberRequests(
       startDate: true,
       endDate: true,
       reason: true,
-      attachmentUrl: true,
       createdAt: true,
       updatedAt: true,
       reviewer: { select: { name: true } },
     },
   });
+
+  return attachUrls("request", rows);
 }
 
 /** Studio aktif dari placement, fallback ke defaultStudioId caller. */

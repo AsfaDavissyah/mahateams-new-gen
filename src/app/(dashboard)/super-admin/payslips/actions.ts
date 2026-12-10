@@ -10,28 +10,54 @@ const MONTH_NAMES = [
   "Juli", "Agustus", "September", "Oktober", "November", "Desember"
 ];
 
+const PAYSLIP_LIST_SELECT = {
+  id: true,
+  userId: true,
+  month: true,
+  year: true,
+  basicSalary: true,
+  allowances: true,
+  deductions: true,
+  netSalary: true,
+  notes: true,
+  pdfFileName: true,
+  pdfMimeType: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+  user: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      username: true,
+      defaultStudioId: true,
+      memberStatus: true,
+    },
+  },
+} as const;
+
 export async function getPayslips() {
   await requireRole("SUPER_ADMIN");
-  
-  return prisma.payslip.findMany({
-    include: {
-      user: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          username: true,
-          defaultStudioId: true,
-          memberStatus: true,
-        }
-      }
-    },
-    orderBy: [
-      { year: "desc" },
-      { month: "desc" },
-      { createdAt: "desc" }
-    ]
+
+  const rows = await prisma.payslip.findMany({
+    take: 200,
+    select: PAYSLIP_LIST_SELECT,
+    orderBy: [{ year: "desc" }, { month: "desc" }, { createdAt: "desc" }],
   });
+
+  if (rows.length === 0) return [];
+  const withBlob = await prisma.payslip.findMany({
+    where: { id: { in: rows.map((r) => r.id) }, pdfDataUrl: { not: null } },
+    select: { id: true },
+  });
+  const pdfSet = new Set(withBlob.map((r) => r.id));
+
+  return rows.map((row) => ({
+    ...row,
+    hasPdf: pdfSet.has(row.id) || Boolean(row.pdfMimeType),
+    pdfDataUrl: null as string | null,
+  }));
 }
 
 export async function getMembers() {
@@ -129,7 +155,8 @@ export async function createPayslip(formData: {
       pdfDataUrl: formData.pdfFile?.dataUrl ?? null,
       uploadedAt: formData.pdfFile ? new Date() : null,
       status: "SENT"
-    }
+    },
+    select: PAYSLIP_LIST_SELECT,
   });
 
   // Create notification for member
@@ -143,7 +170,7 @@ export async function createPayslip(formData: {
   });
 
   revalidatePayslips();
-  return payslip;
+  return { ...payslip, hasPdf: Boolean(formData.pdfFile), pdfDataUrl: null as string | null };
 }
 
 export async function deletePayslip(id: string) {
@@ -267,7 +294,8 @@ export async function updatePayslipAction(
 
   const updated = await prisma.payslip.update({
     where: { id },
-    data
+    data,
+    select: PAYSLIP_LIST_SELECT,
   });
 
   // If a PDF is uploaded/updated, notify the user
@@ -284,7 +312,11 @@ export async function updatePayslipAction(
 
   revalidatePayslips();
 
-  return updated;
+  const hasPdf =
+    formData.pdfFile !== undefined
+      ? Boolean(formData.pdfFile)
+      : Boolean(existing.pdfDataUrl || updated.pdfMimeType);
+  return { ...updated, hasPdf, pdfDataUrl: null as string | null };
 }
 
 export async function deleteAllPayslipsAction(studioId?: string) {

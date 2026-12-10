@@ -83,77 +83,108 @@ export const DEFAULT_QR_PIN_MAX_ATTEMPTS = 10;
 export const DEFAULT_QR_PIN_WINDOW_MINUTES = 15;
 
 export async function getMaxCorrectionDays(): Promise<number> {
-  const { prisma } = await import("./prisma");
-  const setting = await prisma.systemSetting.findUnique({
-    where: { key: "max_correction_days" },
-  });
+  const { unstable_cache } = await import("next/cache");
+  const { CACHE_TAGS } = await import("./cache-tags");
 
-  if (setting && setting.value) {
-    const parsed = parseInt(setting.value, 10);
-    if (!isNaN(parsed) && parsed >= 0) {
-      return parsed;
-    }
-  }
+  return unstable_cache(
+    async () => {
+      const { prisma } = await import("./prisma");
+      const setting = await prisma.systemSetting.findUnique({
+        where: { key: "max_correction_days" },
+      });
 
-  return DEFAULT_MAX_CORRECTION_DAYS;
+      if (setting && setting.value) {
+        const parsed = parseInt(setting.value, 10);
+        if (!isNaN(parsed) && parsed >= 0) {
+          return parsed;
+        }
+      }
+
+      return DEFAULT_MAX_CORRECTION_DAYS;
+    },
+    ["system-setting-max-correction-days"],
+    { tags: [CACHE_TAGS.systemSettings], revalidate: 3600 }
+  )();
 }
 
 export async function getQrPinConfig(): Promise<{ maxAttempts: number; windowMinutes: number }> {
-  const { prisma } = await import("./prisma");
-  const [attemptsSetting, windowSetting] = await Promise.all([
-    prisma.systemSetting.findUnique({ where: { key: "qr_pin_max_attempts" } }),
-    prisma.systemSetting.findUnique({ where: { key: "qr_pin_window_minutes" } }),
-  ]);
+  const { unstable_cache } = await import("next/cache");
+  const { CACHE_TAGS } = await import("./cache-tags");
 
-  let maxAttempts = DEFAULT_QR_PIN_MAX_ATTEMPTS;
-  if (attemptsSetting?.value) {
-    const parsed = parseInt(attemptsSetting.value, 10);
-    if (!isNaN(parsed)) {
-      maxAttempts = Math.min(Math.max(parsed, 3), 20);
-    }
-  }
+  return unstable_cache(
+    async () => {
+      const { prisma } = await import("./prisma");
+      const [attemptsSetting, windowSetting] = await Promise.all([
+        prisma.systemSetting.findUnique({ where: { key: "qr_pin_max_attempts" } }),
+        prisma.systemSetting.findUnique({ where: { key: "qr_pin_window_minutes" } }),
+      ]);
 
-  let windowMinutes = DEFAULT_QR_PIN_WINDOW_MINUTES;
-  if (windowSetting?.value) {
-    const parsed = parseInt(windowSetting.value, 10);
-    if (!isNaN(parsed)) {
-      windowMinutes = Math.min(Math.max(parsed, 5), 60);
-    }
-  }
+      let maxAttempts = DEFAULT_QR_PIN_MAX_ATTEMPTS;
+      if (attemptsSetting?.value) {
+        const parsed = parseInt(attemptsSetting.value, 10);
+        if (!isNaN(parsed)) {
+          maxAttempts = Math.min(Math.max(parsed, 3), 20);
+        }
+      }
 
-  return { maxAttempts, windowMinutes };
+      let windowMinutes = DEFAULT_QR_PIN_WINDOW_MINUTES;
+      if (windowSetting?.value) {
+        const parsed = parseInt(windowSetting.value, 10);
+        if (!isNaN(parsed)) {
+          windowMinutes = Math.min(Math.max(parsed, 5), 60);
+        }
+      }
+
+      return { maxAttempts, windowMinutes };
+    },
+    ["system-setting-qr-pin-config"],
+    { tags: [CACHE_TAGS.systemSettings], revalidate: 3600 }
+  )();
 }
 
 export async function getHelpRules(studioId?: string | null) {
-  const { prisma } = await import("./prisma");
-  const maxCorrectionDays = await getMaxCorrectionDays();
-  const qrPinConfig = await getQrPinConfig();
+  const { unstable_cache } = await import("next/cache");
+  const { CACHE_TAGS } = await import("./cache-tags");
+  const scopeKey = studioId ?? "__all__";
 
-  const [settings, activePolicy] = await Promise.all([
-    prisma.systemSetting.findMany(),
-    prisma.attendancePolicy.findFirst({
-      where: {
-        isActive: true,
-        ...(studioId ? { studioId } : {}),
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-      select: {
-        checkInTime: true,
-        checkOutTime: true,
-        graceMinutes: true,
-        alphaCutoffTime: true,
-      },
-    }),
-  ]);
+  return unstable_cache(
+    async () => {
+      const { prisma } = await import("./prisma");
+      const [settings, activePolicy] = await Promise.all([
+        prisma.systemSetting.findMany(),
+        prisma.attendancePolicy.findFirst({
+          where: {
+            isActive: true,
+            ...(studioId ? { studioId } : {}),
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+          select: {
+            checkInTime: true,
+            checkOutTime: true,
+            graceMinutes: true,
+            alphaCutoffTime: true,
+          },
+        }),
+      ]);
 
-  const defaultWfoRules = buildDefaultWfoRules(activePolicy);
+      const settingsMap = new Map(settings.map((s) => [s.key, s.value]));
+      const parsedCorr = parseInt(settingsMap.get("max_correction_days") ?? "", 10);
+      const maxCorrectionDays = !isNaN(parsedCorr) && parsedCorr >= 0 ? parsedCorr : DEFAULT_MAX_CORRECTION_DAYS;
+      const parsedAttempts = parseInt(settingsMap.get("qr_pin_max_attempts") ?? "", 10);
+      const parsedWindow = parseInt(settingsMap.get("qr_pin_window_minutes") ?? "", 10);
+      const qrPinConfig = {
+        maxAttempts: !isNaN(parsedAttempts) ? Math.min(Math.max(parsedAttempts, 3), 20) : DEFAULT_QR_PIN_MAX_ATTEMPTS,
+        windowMinutes: !isNaN(parsedWindow) ? Math.min(Math.max(parsedWindow, 5), 60) : DEFAULT_QR_PIN_WINDOW_MINUTES,
+      };
 
-  const rules = {
-    rules_wfo: defaultWfoRules,
-    rules_leave_sick: DEFAULT_RULES_LEAVE_SICK,
-    rules_correction: `<div>
+      const defaultWfoRules = buildDefaultWfoRules(activePolicy);
+
+      const rules = {
+        rules_wfo: defaultWfoRules,
+        rules_leave_sick: DEFAULT_RULES_LEAVE_SICK,
+        rules_correction: `<div>
   <h4 class="font-bold text-zinc-900 dark:text-zinc-200">1. Correction Date Range</h4>
   <p class="mt-0.5">Attendance corrections are allowed for dates ranging from <b>Today (H-0) up to ${maxCorrectionDays} days ago</b>. Dates outside the ${maxCorrectionDays}-day range cannot be selected.</p>
 </div>
@@ -161,20 +192,24 @@ export async function getHelpRules(studioId?: string | null) {
   <h4 class="font-bold text-zinc-900 dark:text-zinc-200">2. Estimated Check-in/out Time</h4>
   <p class="mt-0.5">If correcting your status to physical presence (On Time or Late), you must provide the proposed check-in time (and check-out time for past days) so the system can calculate late minutes accurately.</p>
 </div>`,
-    rules_wfh_plan: DEFAULT_RULES_WFH_PLAN,
-    rules_wfh_report: DEFAULT_RULES_WFH_REPORT,
-    max_correction_days: maxCorrectionDays,
-    qr_pin_max_attempts: qrPinConfig.maxAttempts,
-    qr_pin_window_minutes: qrPinConfig.windowMinutes,
-  };
+        rules_wfh_plan: DEFAULT_RULES_WFH_PLAN,
+        rules_wfh_report: DEFAULT_RULES_WFH_REPORT,
+        max_correction_days: maxCorrectionDays,
+        qr_pin_max_attempts: qrPinConfig.maxAttempts,
+        qr_pin_window_minutes: qrPinConfig.windowMinutes,
+      };
 
-  settings.forEach((s: { key: string; value: string }) => {
-    if (s.key === "rules_wfo" && s.value) rules.rules_wfo = s.value;
-    if (s.key === "rules_leave_sick" && s.value) rules.rules_leave_sick = s.value;
-    if (s.key === "rules_correction" && s.value) rules.rules_correction = s.value;
-    if (s.key === "rules_wfh_plan" && s.value) rules.rules_wfh_plan = s.value;
-    if (s.key === "rules_wfh_report" && s.value) rules.rules_wfh_report = s.value;
-  });
+      settings.forEach((s: { key: string; value: string }) => {
+        if (s.key === "rules_wfo" && s.value) rules.rules_wfo = s.value;
+        if (s.key === "rules_leave_sick" && s.value) rules.rules_leave_sick = s.value;
+        if (s.key === "rules_correction" && s.value) rules.rules_correction = s.value;
+        if (s.key === "rules_wfh_plan" && s.value) rules.rules_wfh_plan = s.value;
+        if (s.key === "rules_wfh_report" && s.value) rules.rules_wfh_report = s.value;
+      });
 
-  return rules;
+      return rules;
+    },
+    ["help-rules", scopeKey],
+    { tags: [CACHE_TAGS.systemSettings, CACHE_TAGS.workdayRules], revalidate: 3600 }
+  )();
 }

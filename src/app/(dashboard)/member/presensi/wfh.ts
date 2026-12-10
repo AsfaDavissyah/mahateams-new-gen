@@ -90,7 +90,7 @@ export async function submitWfhAttendanceAction(formData: FormData) {
     });
 
     const missedRecord = await findLatestMissedCheckoutRecord(currentUser.id, attendanceDate);
-    revalidatePersonalAttendance(currentUser.role);
+    revalidatePersonalAttendance(currentUser.role, currentUser.id);
     redirect(missedRecord ? `/member/mood?missedRecordId=${missedRecord.id}` : "/member/mood");
   } else {
     // Check-out WFH
@@ -153,7 +153,7 @@ export async function submitWfhAttendanceAction(formData: FormData) {
       }
     });
 
-    revalidatePersonalAttendance(currentUser.role);
+    revalidatePersonalAttendance(currentUser.role, currentUser.id);
     redirect(`${dashboardPath}?success=checkout`);
   }
 }

@@ -1,9 +1,12 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ensureAnnualLeaveForUser } from "@/lib/annual-leave";
+import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { prisma } from "@/lib/prisma";
 
 const SESSION_COOKIE = "kolega_session";
@@ -115,6 +118,74 @@ export async function clearSession() {
   });
 }
 
+async function fetchCachedUserProfile(userId: string) {
+  return unstable_cache(
+    async () =>
+      prisma.user.findFirst({
+        where: {
+          id: userId,
+          accountStatus: "ACTIVE",
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          username: true,
+          role: true,
+          memberStatus: true,
+          annualLeaveYear: true,
+          workDayBalance: true,
+          defaultStudioId: true,
+          currentMood: true,
+          moodNote: true,
+          birthDate: true,
+          phoneNumber: true,
+          address: true,
+          isPinSet: true,
+          defaultStudio: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      }),
+    ["auth-user-profile", userId],
+    {
+      tags: [CACHE_TAGS.userSession(userId), CACHE_TAGS.userSessions, CACHE_TAGS.studios],
+      revalidate: 120,
+    }
+  )();
+}
+
+async function fetchCachedTodayMood(userId: string, todayKey: string) {
+  return unstable_cache(
+    async () => {
+      const todayDate = dateOnlyFromKey(todayKey);
+      return prisma.attendanceRecord.findUnique({
+        where: {
+          userId_attendanceDate: {
+            userId,
+            attendanceDate: todayDate,
+          },
+        },
+        select: {
+          mood: true,
+          moodNote: true,
+        },
+      });
+    },
+    ["auth-today-mood", userId, todayKey],
+    {
+      tags: [
+        CACHE_TAGS.userMood(userId, todayKey),
+        CACHE_TAGS.userSession(userId),
+        CACHE_TAGS.userSessions,
+      ],
+      revalidate: 120,
+    }
+  )();
+}
+
 export const getCurrentUser = cache(async function getCurrentUser() {
   const cookieStore = await cookies();
   const session = readSessionToken(cookieStore.get(SESSION_COOKIE)?.value);
@@ -123,62 +194,22 @@ export const getCurrentUser = cache(async function getCurrentUser() {
     return null;
   }
 
-  const user = await prisma.user.findFirst({
-    where: {
-      id: session.userId,
-      accountStatus: "ACTIVE",
-    },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      username: true,
-      role: true,
-      memberStatus: true,
-      annualLeaveYear: true,
-      workDayBalance: true,
-      defaultStudioId: true,
-      currentMood: true,
-      moodNote: true,
-      birthDate: true,
-      phoneNumber: true,
-      address: true,
-      isPinSet: true,
-      defaultStudio: {
-        select: {
-          name: true,
-        },
-      },
-    },
-  });
+  const todayKey = getJakartaDateKey(new Date());
+  const [rawUser, todayRecord] = await Promise.all([
+    fetchCachedUserProfile(session.userId),
+    fetchCachedTodayMood(session.userId, todayKey),
+  ]);
 
-  if (!user) {
+  if (!rawUser) {
     return null;
   }
 
-  // Fetch today's attendance record mood
-  const { dateOnlyFromKey, getJakartaDateKey } = await import("@/lib/attendance-time");
-  const todayDate = dateOnlyFromKey(getJakartaDateKey(new Date()));
-  const todayRecord = await prisma.attendanceRecord.findUnique({
-    where: {
-      userId_attendanceDate: {
-        userId: user.id,
-        attendanceDate: todayDate,
-      },
-    },
-    select: {
-      mood: true,
-      moodNote: true,
-    },
-  });
-
-  if (todayRecord?.mood) {
-    user.currentMood = todayRecord.mood;
-    user.moodNote = todayRecord.moodNote;
-  } else {
-    user.currentMood = "NEUTRAL";
-    user.moodNote = null;
-  }
+  const user = {
+    ...rawUser,
+    birthDate: rawUser.birthDate ? new Date(rawUser.birthDate) : null,
+    currentMood: todayRecord?.mood ?? "NEUTRAL",
+    moodNote: todayRecord?.mood ? todayRecord.moodNote : null,
+  };
 
   return ensureAnnualLeaveForUser(user);
 });

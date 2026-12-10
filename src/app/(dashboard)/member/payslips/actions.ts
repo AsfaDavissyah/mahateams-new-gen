@@ -5,15 +5,21 @@ import { requireUser } from "@/lib/auth";
 
 export async function getMemberPayslips() {
   const user = await requireUser();
-  
+
   return prisma.payslip.findMany({
+    take: 120,
     where: {
       userId: user.id,
       status: "SENT",
     },
-    orderBy: [
-      { year: "desc" },
-      { month: "desc" }
-    ]
+    select: {
+      id: true,
+      month: true,
+      year: true,
+      notes: true,
+      pdfFileName: true,
+      createdAt: true,
+    },
+    orderBy: [{ year: "desc" }, { month: "desc" }],
   });
 }

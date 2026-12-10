@@ -1,4 +1,4 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
 import { prisma } from "@/lib/prisma";
 import type { AppRole } from "@/lib/auth";
@@ -57,47 +57,42 @@ export type DailySignals = {
 
 export async function getTodayBirthdaySignals(user: UserContext): Promise<BirthdaySignal[]> {
   const targetStudioId = user.activeStudioId ?? user.defaultStudioId;
-  const whereClause: Prisma.UserWhereInput = {
-    accountStatus: "ACTIVE",
-    birthDate: { not: null },
-  };
-
-  if (user.role !== "SUPER_ADMIN" && targetStudioId) {
-    whereClause.OR = [
-      { defaultStudioId: targetStudioId },
-      { placements: { some: { studioId: targetStudioId, status: "ACTIVE" as const } } },
-    ];
-  }
-
-  const activeUsers = await prisma.user.findMany({
-    where: whereClause,
-    select: {
-      id: true,
-      name: true,
-      birthDate: true,
-      defaultStudioId: true,
-      defaultStudio: {
-        select: { name: true },
-      },
-    },
-    orderBy: { name: "asc" },
-  });
-
   const todayKey = getJakartaDateKey(new Date());
   const [, monthStr, dayStr] = todayKey.split("-");
   const targetMonth = parseInt(monthStr, 10);
   const targetDay = parseInt(dayStr, 10);
 
-  const birthdayUsers = activeUsers.filter((u) => {
-    if (!u.birthDate) return false;
-    const bd = new Date(u.birthDate);
-    return bd.getUTCDate() === targetDay && bd.getUTCMonth() + 1 === targetMonth;
-  });
+  const studioFilter =
+    user.role !== "SUPER_ADMIN" && targetStudioId
+      ? Prisma.sql`AND (u."defaultStudioId" = ${targetStudioId} OR EXISTS (
+          SELECT 1 FROM "Placement" p
+          WHERE p."userId" = u.id AND p."studioId" = ${targetStudioId} AND p.status = 'ACTIVE'
+        ))`
+      : Prisma.empty;
+
+  const birthdayUsers = await prisma.$queryRaw<
+    Array<{
+      id: string;
+      name: string;
+      defaultStudioId: string | null;
+      defaultStudioName: string | null;
+    }>
+  >(Prisma.sql`
+    SELECT u.id, u.name, u."defaultStudioId", s.name AS "defaultStudioName"
+    FROM "User" u
+    LEFT JOIN "Studio" s ON s.id = u."defaultStudioId"
+    WHERE u."accountStatus" = 'ACTIVE'
+      AND u."birthDate" IS NOT NULL
+      AND EXTRACT(MONTH FROM u."birthDate") = ${targetMonth}
+      AND EXTRACT(DAY FROM u."birthDate") = ${targetDay}
+      ${studioFilter}
+    ORDER BY u.name ASC
+  `);
 
   return birthdayUsers.map((u) => ({
     id: u.id,
     name: u.name,
-    defaultStudioName: u.defaultStudio?.name ?? null,
+    defaultStudioName: u.defaultStudioName ?? null,
     defaultStudioId: u.defaultStudioId ?? null,
   }));
 }

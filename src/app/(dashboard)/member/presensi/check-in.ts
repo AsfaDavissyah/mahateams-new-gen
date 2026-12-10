@@ -252,7 +252,7 @@ export async function submitWfoAttendanceAction(formData: FormData) {
       });
     }
 
-    revalidatePersonalAttendance(currentUser.role);
+    revalidatePersonalAttendance(currentUser.role, currentUser.id);
     redirect("/member/presensi?error=alpha");
   }
 
@@ -316,6 +316,6 @@ export async function submitWfoAttendanceAction(formData: FormData) {
   }
 
   const missedRecord = await findLatestMissedCheckoutRecord(currentUser.id, attendanceDate);
-  revalidatePersonalAttendance(currentUser.role);
+  revalidatePersonalAttendance(currentUser.role, currentUser.id);
   redirect(missedRecord ? `/member/mood?missedRecordId=${missedRecord.id}` : "/member/mood");
 }

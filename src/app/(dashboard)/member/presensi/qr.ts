@@ -38,6 +38,6 @@ export async function createPersonalQrCredentialAction() {
     },
   });
 
-  revalidateDashboard(currentUser.role);
+  revalidateDashboard(currentUser.role, currentUser.id);
   redirect(`${dashboardPath}?success=qr-created`);
 }

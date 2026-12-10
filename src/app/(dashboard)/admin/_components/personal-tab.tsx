@@ -69,7 +69,7 @@ export function PersonalTab({
               <p className="text-xs text-zinc-500 dark:text-zinc-400">Use this card for your personal WFO attendance.</p>
             </div>
           </div>
-          <Link href="/member/qr-card" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 text-xs flex items-center gap-1.5 cursor-pointer font-sans")}>
+          <Link href="/member/qr-card" prefetch={false} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 text-xs flex items-center gap-1.5 cursor-pointer font-sans")}>
             <QrCode className="size-3.5" />
             View My Card
           </Link>

@@ -51,12 +51,12 @@ export function StudioMonitor({
           action={
             <div className="flex flex-wrap items-center gap-2">
               {reqCount > 0 && (
-                <Button size="sm" render={<Link href="/admin/requests" />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer">
+                <Button size="sm" render={<Link href="/admin/requests" prefetch={false} />} className="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-8 shadow-xs cursor-pointer">
                   Review Requests ({reqCount})
                 </Button>
               )}
               {corrCount > 0 && (
-                <Button size="sm" variant="outline" render={<Link href="/admin/corrections" />} className="border-amber-500/50 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 text-xs font-semibold h-8 cursor-pointer">
+                <Button size="sm" variant="outline" render={<Link href="/admin/corrections" prefetch={false} />} className="border-amber-500/50 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 text-xs font-semibold h-8 cursor-pointer">
                   Review Corrections ({corrCount})
                 </Button>
               )}
@@ -70,7 +70,7 @@ export function StudioMonitor({
           <HoverCard key={metric.label}>
             <HoverCardTrigger
               render={
-                <Link href={`/laporan-presensi/detail?metric=${metric.metricKey}&month=${monthKey}&studio=${defaultStudioId || "all"}`} className="block h-full">
+                <Link href={`/laporan-presensi/detail?metric=${metric.metricKey}&month=${monthKey}&studio=${defaultStudioId || "all"}`} prefetch={false} className="block h-full">
                   <StatCard
                     className="h-full cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-800"
                     label={metric.label}

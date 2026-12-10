@@ -1,26 +1,61 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { prisma } from "@/lib/prisma";
 
-/** Payslip by id (untuk halaman cetak). Otorisasi owner/super admin di caller. */
+/** Payslip by id (untuk halaman cetak, tanpa tarik blob pdfDataUrl ke HTML RSC). */
 export async function getPayslipById(id: string) {
-  return prisma.payslip.findUnique({
+  const payslip = await prisma.payslip.findUnique({
     where: { id },
-    include: {
+    select: {
+      id: true,
+      userId: true,
+      month: true,
+      year: true,
+      notes: true,
+      pdfFileName: true,
+      pdfMimeType: true,
       user: {
-        include: {
-          defaultStudio: true,
+        select: {
+          name: true,
+          email: true,
+          defaultStudio: { select: { name: true } },
         },
       },
     },
   });
+
+  if (!payslip) return null;
+
+  let hasPdf = Boolean(payslip.pdfMimeType || payslip.pdfFileName);
+  if (!hasPdf) {
+    const withBlob = await prisma.payslip.findFirst({
+      where: { id, pdfDataUrl: { not: null } },
+      select: { id: true },
+    });
+    hasPdf = Boolean(withBlob);
+  }
+
+  return { ...payslip, hasPdf };
 }
 
-/** Semua studio, terbaru dulu (manajemen studio super admin). */
+/** Semua studio, terbaru dulu (manajemen studio super admin), cached. */
 export async function getAllStudios() {
-  return prisma.studio.findMany({
-    orderBy: { createdAt: "desc" },
-  });
+  const rows = await unstable_cache(
+    async () =>
+      prisma.studio.findMany({
+        orderBy: { createdAt: "desc" },
+      }),
+    ["all-studios"],
+    { tags: [CACHE_TAGS.studios], revalidate: 1800 }
+  )();
+
+  return rows.map((row) => ({
+    ...row,
+    createdAt: new Date(row.createdAt),
+    updatedAt: new Date(row.updatedAt),
+  }));
 }
 
 /** Akun INACTIVE/ARCHIVED untuk restore. */

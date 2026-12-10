@@ -40,7 +40,7 @@ export async function markNotificationReadAction(id: string) {
     },
   });
 
-  revalidateNotifications();
+  revalidateNotifications(user.id);
   return { success: true };
 }
 
@@ -58,7 +58,7 @@ export async function markAllNotificationsReadAction() {
     },
   });
 
-  revalidateNotifications();
+  revalidateNotifications(user.id);
   return { success: true };
 }
 
@@ -70,7 +70,7 @@ export async function deleteAllNotificationsAction() {
     where: { userId: user.id },
   });
 
-  revalidateNotifications();
+  revalidateNotifications(user.id);
   return { success: true };
 }
 

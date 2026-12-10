@@ -81,19 +81,6 @@ const REPORT_RECORD_SELECT = {
           mentor: { select: { name: true } },
         },
       },
-      attendanceRecords: {
-        orderBy: [{ attendanceDate: "desc" }, { createdAt: "desc" }] as Prisma.AttendanceRecordOrderByWithRelationInput[],
-        select: {
-          id: true,
-          attendanceDate: true,
-          workMode: true,
-          status: true,
-          checkInAt: true,
-          checkOutAt: true,
-          lateMinutes: true,
-          mood: true,
-        },
-      },
     },
   },
   createdBy: { select: { name: true } },
@@ -103,16 +90,68 @@ const REPORT_RECORD_SELECT = {
   wfhReport: true,
 } satisfies Prisma.AttendanceRecordSelect;
 
-/** Detail records laporan (maks 500). */
+/** Detail records laporan (maks 500) + riwayat 30 hari terdeduplikasi per user. */
 export async function getReportDetailRecords(
   where: Prisma.AttendanceRecordWhereInput
 ) {
-  return prisma.attendanceRecord.findMany({
+  const records = await prisma.attendanceRecord.findMany({
     take: 500,
     where,
     orderBy: [{ attendanceDate: "desc" }, { user: { name: "asc" } }],
     select: REPORT_RECORD_SELECT,
   });
+
+  if (records.length === 0) return [];
+
+  const uniqueUserIds = [...new Set(records.map((r) => r.user.id))];
+  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const recentRows = await prisma.attendanceRecord.findMany({
+    where: {
+      userId: { in: uniqueUserIds },
+      attendanceDate: { gte: cutoff },
+    },
+    orderBy: [{ attendanceDate: "desc" }, { createdAt: "desc" }],
+    select: {
+      id: true,
+      userId: true,
+      attendanceDate: true,
+      workMode: true,
+      status: true,
+      checkInAt: true,
+      checkOutAt: true,
+      lateMinutes: true,
+      mood: true,
+    },
+  });
+
+  const historyByUser = new Map<
+    string,
+    Array<Omit<(typeof recentRows)[number], "userId">>
+  >();
+  for (const row of recentRows) {
+    const list = historyByUser.get(row.userId) ?? [];
+    if (list.length < 14) {
+      list.push({
+        id: row.id,
+        attendanceDate: row.attendanceDate,
+        workMode: row.workMode,
+        status: row.status,
+        checkInAt: row.checkInAt,
+        checkOutAt: row.checkOutAt,
+        lateMinutes: row.lateMinutes,
+        mood: row.mood,
+      });
+      historyByUser.set(row.userId, list);
+    }
+  }
+
+  return records.map((r) => ({
+    ...r,
+    user: {
+      ...r.user,
+      attendanceRecords: historyByUser.get(r.user.id) ?? [],
+    },
+  }));
 }
 
 /** Studio aktif untuk filter dropdown. */

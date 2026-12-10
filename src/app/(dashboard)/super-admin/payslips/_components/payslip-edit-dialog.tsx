@@ -47,7 +47,8 @@ export function PayslipEditDialog({ open, onOpenChange, payslip, onUpdated }: Pr
           netSalary: updated.netSalary,
           notes: updated.notes,
           pdfFileName: updated.pdfFileName,
-          pdfDataUrl: updated.pdfDataUrl,
+          hasPdf: updated.hasPdf,
+          pdfDataUrl: null,
         });
         toast.success("Payslip successfully updated.");
         onOpenChange(false);

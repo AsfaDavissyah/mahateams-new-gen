@@ -59,9 +59,9 @@ export async function submitAttendanceMoodAction(formData: FormData) {
     }),
   ]);
 
-  revalidateAttendance();
+  revalidateAttendance(currentUser.id);
   revalidateSuperAdmin();
-  revalidateMood();
+  revalidateMood(currentUser.id);
   revalidateRoles();
   revalidatePickets();
   revalidatePayslips();
