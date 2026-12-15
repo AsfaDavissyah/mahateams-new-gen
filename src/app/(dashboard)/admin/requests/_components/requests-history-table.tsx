@@ -17,16 +17,31 @@ import {
   requestTypeColor,
   requestTypeLabel,
 } from "../../_components/approvals-helpers";
+import {
+  ApprovalHistoryToolbar,
+  type HistoryFilterState,
+} from "../../_components/approval-history-toolbar";
 import { RequestDetailDialog, SortableHead } from "../../_components/approval-detail-dialogs";
+
+const REQUEST_HISTORY_STATUS_OPTIONS = [
+  { value: "ALL", label: "All Status" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "REJECTED", label: "Rejected" },
+  { value: "CANCELLED", label: "Cancelled" },
+];
 
 export function RequestsHistoryTable({
   items,
   currentUser,
   onSort,
+  filters,
+  onFiltersChange,
 }: {
   items: RequestItem[];
   currentUser: CurrentApprover;
   onSort: (field: string) => void;
+  filters: HistoryFilterState;
+  onFiltersChange: (next: HistoryFilterState) => void;
 }) {
   return (
     <TableCard
@@ -34,6 +49,11 @@ export function RequestsHistoryTable({
       description="List of leave requests that have been approved, rejected, or cancelled."
       icon={FileText}
     >
+      <ApprovalHistoryToolbar
+        filters={filters}
+        onFiltersChange={onFiltersChange}
+        statusOptions={REQUEST_HISTORY_STATUS_OPTIONS}
+      />
       <div className="overflow-x-auto min-w-0 w-full max-w-full">
         <Table>
           <TableHeader>

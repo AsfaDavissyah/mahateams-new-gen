@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { SearchInput } from "@/components/shared/filters/search-input";
+import {
+  type HistoryFilterState,
+  createInitialHistoryFilters,
+} from "../_components/approval-history-toolbar";
 import {
   type CorrectionItem,
   type CurrentApprover,
@@ -20,30 +23,36 @@ export function CorrectionsApprovalClient({
   pendingCorrections: CorrectionItem[];
   historyCorrections: CorrectionItem[];
 }) {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [historyFilters, setHistoryFilters] = useState<HistoryFilterState>(createInitialHistoryFilters);
   const [sortPending, onSortPending] = useTableSort("createdAt");
   const [sortHistory, onSortHistory] = useTableSort("updatedAt");
 
   const filteredPending = useMemo(
-    () => filterAndSortCorrections(pendingCorrections, searchQuery, sortPending.field, sortPending.asc),
-    [pendingCorrections, searchQuery, sortPending],
+    () => filterAndSortCorrections(pendingCorrections, "", sortPending.field, sortPending.asc),
+    [pendingCorrections, sortPending],
   );
   const filteredHistory = useMemo(
-    () => filterAndSortCorrections(historyCorrections, searchQuery, sortHistory.field, sortHistory.asc),
-    [historyCorrections, searchQuery, sortHistory],
+    () =>
+      filterAndSortCorrections(
+        historyCorrections,
+        historyFilters.query,
+        sortHistory.field,
+        sortHistory.asc,
+        historyFilters,
+      ),
+    [historyCorrections, historyFilters, sortHistory],
   );
 
   return (
     <div className="space-y-6 min-w-0 w-full max-w-full">
-      <SearchInput
-        className="max-w-sm"
-        value={searchQuery}
-        onChange={setSearchQuery}
-        onClear={() => setSearchQuery("")}
-        placeholder="Search full name..."
-      />
       <CorrectionsPendingTable items={filteredPending} currentUser={currentUser} onSort={onSortPending} />
-      <CorrectionsHistoryTable items={filteredHistory} currentUser={currentUser} onSort={onSortHistory} />
+      <CorrectionsHistoryTable
+        items={filteredHistory}
+        currentUser={currentUser}
+        onSort={onSortHistory}
+        filters={historyFilters}
+        onFiltersChange={setHistoryFilters}
+      />
     </div>
   );
 }

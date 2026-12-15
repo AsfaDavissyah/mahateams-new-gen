@@ -72,7 +72,7 @@ export async function getHistoryRequests(
       ...scope,
     },
     orderBy: { updatedAt: "desc" },
-    take: 50,
+    take: 200,
     select: REQUEST_SELECT,
   });
   return attachUrls("request", rows);
@@ -96,7 +96,7 @@ export async function getHistoryCorrections(
   const rows = await prisma.attendanceCorrection.findMany({
     where: { status: { in: ["APPROVED", "REJECTED"] }, ...scope },
     orderBy: { updatedAt: "desc" },
-    take: 50,
+    take: 200,
     select: CORRECTION_SELECT,
   });
   return attachUrls("correction", rows);

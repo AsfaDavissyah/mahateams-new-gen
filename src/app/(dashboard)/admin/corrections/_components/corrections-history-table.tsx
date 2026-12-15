@@ -17,16 +17,30 @@ import {
   statusColor,
   statusLabel,
 } from "../../_components/approvals-helpers";
+import {
+  ApprovalHistoryToolbar,
+  type HistoryFilterState,
+} from "../../_components/approval-history-toolbar";
 import { CorrectionDetailDialog, SortableHead } from "../../_components/approval-detail-dialogs";
+
+const CORRECTION_HISTORY_STATUS_OPTIONS = [
+  { value: "ALL", label: "All Status" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "REJECTED", label: "Rejected" },
+];
 
 export function CorrectionsHistoryTable({
   items,
   currentUser,
   onSort,
+  filters,
+  onFiltersChange,
 }: {
   items: CorrectionItem[];
   currentUser: CurrentApprover;
   onSort: (field: string) => void;
+  filters: HistoryFilterState;
+  onFiltersChange: (next: HistoryFilterState) => void;
 }) {
   return (
     <TableCard
@@ -34,6 +48,11 @@ export function CorrectionsHistoryTable({
       description="List of processed attendance correction requests."
       icon={FileText}
     >
+      <ApprovalHistoryToolbar
+        filters={filters}
+        onFiltersChange={onFiltersChange}
+        statusOptions={CORRECTION_HISTORY_STATUS_OPTIONS}
+      />
       <div className="overflow-x-auto min-w-0 w-full max-w-full">
         <Table>
           <TableHeader>

@@ -83,9 +83,47 @@ export function getApprovalScope(
   return { activePlacement, activeStudioName, isRequiresSuperAdmin, isReviewableByAdmin };
 }
 
-export function filterAndSortRequests(list: RequestItem[], query: string, sortField: string, sortAsc: boolean) {
+export interface HistoryFilterOptions {
+  from?: string;
+  to?: string;
+  status?: string;
+}
+
+const jakartaDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function toDateKey(value: Date | string): string {
+  return jakartaDateFormatter.format(new Date(value));
+}
+
+export function filterAndSortRequests(
+  list: RequestItem[],
+  query: string,
+  sortField: string,
+  sortAsc: boolean,
+  filters?: HistoryFilterOptions,
+) {
   const q = query.toLowerCase().trim();
-  const filtered = q ? list.filter((r) => r.user.name.toLowerCase().includes(q)) : list;
+  const statusFilter = filters?.status && filters.status !== "ALL" ? filters.status : undefined;
+  const from = filters?.from;
+  const to = filters?.to;
+
+  const filtered = list.filter((r) => {
+    if (q && !r.user.name.toLowerCase().includes(q)) return false;
+    if (statusFilter && r.status !== statusFilter) return false;
+    if (from || to) {
+      const startKey = toDateKey(r.startDate);
+      const endKey = toDateKey(r.endDate);
+      if (to && startKey > to) return false;
+      if (from && endKey < from) return false;
+    }
+    return true;
+  });
+
   return [...filtered].sort((a, b) => {
     let aVal: string | number = "";
     let bVal: string | number = "";
@@ -104,9 +142,30 @@ export function filterAndSortRequests(list: RequestItem[], query: string, sortFi
   });
 }
 
-export function filterAndSortCorrections(list: CorrectionItem[], query: string, sortField: string, sortAsc: boolean) {
+export function filterAndSortCorrections(
+  list: CorrectionItem[],
+  query: string,
+  sortField: string,
+  sortAsc: boolean,
+  filters?: HistoryFilterOptions,
+) {
   const q = query.toLowerCase().trim();
-  const filtered = q ? list.filter((c) => c.requestedBy.name.toLowerCase().includes(q)) : list;
+  const statusFilter = filters?.status && filters.status !== "ALL" ? filters.status : undefined;
+  const from = filters?.from;
+  const to = filters?.to;
+
+  const filtered = list.filter((c) => {
+    if (q && !c.requestedBy.name.toLowerCase().includes(q)) return false;
+    if (statusFilter && c.status !== statusFilter) return false;
+    if (from || to) {
+      if (!c.attendanceRecord) return false;
+      const dateKey = toDateKey(c.attendanceRecord.attendanceDate);
+      if (from && dateKey < from) return false;
+      if (to && dateKey > to) return false;
+    }
+    return true;
+  });
+
   return [...filtered].sort((a, b) => {
     let aVal: string | number = "";
     let bVal: string | number = "";
