@@ -102,7 +102,7 @@ export function getMenuGroups(role: SidebarUser["role"]): MenuGroup[] {
       {
         label: "My Attendance",
         items: [
-          { label: "History", href: "/member/presensi/riwayat", icon: History },
+          { label: "History", href: "/member/riwayat", icon: History },
           { label: "Submit Request", href: "/member/requests", icon: MessageSquare },
           { label: "Attendance Correction", href: "/member/corrections", icon: ClipboardCheck },
           { label: "Work Journal", href: "/member/laporan-wfh", icon: Clipboard },
@@ -127,7 +127,7 @@ export function getMenuGroups(role: SidebarUser["role"]): MenuGroup[] {
     {
       label: "Attendance",
       items: [
-        { label: "History", href: "/member/presensi/riwayat", icon: History },
+        { label: "History", href: "/member/riwayat", icon: History },
         { label: "Requests", href: "/member/requests", icon: MessageSquare },
         { label: "Attendance Correction", href: "/member/corrections", icon: ClipboardCheck },
         { label: "Picket Schedule", href: "/piket", icon: BrushCleaning },
