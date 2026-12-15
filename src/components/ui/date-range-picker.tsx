@@ -41,9 +41,15 @@ type DateRangePickerProps = {
   align?: "start" | "end" | "center";
 };
 
-function formatShort(key: string) {
+function parseValidISO(key: string): Date | undefined {
+  if (!key) return undefined;
   const parsed = parseISO(key);
-  if (Number.isNaN(parsed.getTime())) return "";
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+}
+
+function formatShort(key: string) {
+  const parsed = parseValidISO(key);
+  if (!parsed) return "";
   return format(parsed, "dd MMM yyyy");
 }
 
@@ -73,6 +79,9 @@ export function DateRangePicker({
     setOpen(nextOpen);
   };
 
+  const parsedFrom = parseValidISO(value.from);
+  const parsedTo = parseValidISO(value.to);
+
   // Selection is fully controlled by our own state (not react-day-picker's
   // internal range state) so changing an existing range always starts fresh.
   const displayedRange: { from: Date; to?: Date } | undefined = pendingFrom
@@ -83,10 +92,12 @@ export function DateRangePicker({
             ? hoveredDay
             : undefined,
       }
-    : {
-        from: parseISO(value.from),
-        to: parseISO(value.to),
-      };
+    : parsedFrom
+      ? {
+          from: parsedFrom,
+          to: parsedTo,
+        }
+      : undefined;
 
   const handleDayClick = (date: Date) => {
     if (!pendingFrom) {
@@ -105,7 +116,8 @@ export function DateRangePicker({
   // Quick month column (Jan–Dec): click = whole month of the viewed year.
   // Uses the year currently shown in the calendar via value.from.
   const handleMonthColumnClick = (monthIndex: number) => {
-    const [y] = value.from.split("-").map(Number);
+    const parsedYear = Number(value.from.split("-")[0]);
+    const y = Number.isFinite(parsedYear) && parsedYear >= 1900 ? parsedYear : new Date().getFullYear();
     const start = new Date(Date.UTC(y, monthIndex, 1));
     const lastDay = new Date(Date.UTC(y, monthIndex + 1, 0));
     setPendingFrom(null);
@@ -114,8 +126,9 @@ export function DateRangePicker({
   };
 
   const isMonthColumnActive = (monthIndex: number) => {
+    if (!parsedFrom || pendingFrom) return false;
     const [, m] = value.from.split("-").map(Number);
-    return m - 1 === monthIndex && !pendingFrom;
+    return m - 1 === monthIndex;
   };
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
@@ -129,7 +142,11 @@ export function DateRangePicker({
         }
       >
         <CalendarIcon className="size-4 text-muted-foreground" />
-        {formatShort(value.from)} – {formatShort(value.to)}
+        {parsedFrom && parsedTo
+          ? `${formatShort(value.from)} – ${formatShort(value.to)}`
+          : parsedFrom
+            ? formatShort(value.from)
+            : "All Period"}
       </PopoverTrigger>
       <PopoverContent className="w-auto p-3" align={align}>
         <div className="flex gap-3">
@@ -144,7 +161,7 @@ export function DateRangePicker({
             captionLayout="dropdown"
             startMonth={new Date(2020, 0, 1)}
             endMonth={new Date(2035, 11, 1)}
-            defaultMonth={parseISO(value.from)}
+            defaultMonth={parsedFrom ?? new Date()}
           />
 
           {/* Right column: quick month list (Jan–Dec), 2 columns */}
