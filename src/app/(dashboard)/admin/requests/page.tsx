@@ -1,66 +1,64 @@
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/auth";
 import {
   getPendingRequests,
   getHistoryRequests,
-  getPendingCorrections,
-  getHistoryCorrections,
   getDualStudioFilter,
 } from "@/data/corrections";
-import { ApprovalsTabsClient } from "./approvals-tabs-client";
+import { RequestsApprovalClient } from "./requests-approval-client";
 import { ToastNotificationListener } from "@/components/providers/toast-notification-listener";
 import { PageHeader } from "@/components/shared/page-header";
 
 const successMessages: Record<string, string> = {
-  approve: "Approval action processed successfully.",
-  reject: "Rejection action processed successfully.",
-  deleted: "Request or correction record deleted successfully and attendance effects restored.",
+  approve: "Permission request approved successfully.",
+  reject: "Permission request rejected successfully.",
+  deleted: "Permission request deleted successfully and attendance effects restored.",
 };
 
-export default async function AdminApprovalsPage({
+const errorMessages: Record<string, string> = {
+  "invalid-action": "Invalid approval action.",
+  "review-failed": "Failed to process permission request review.",
+  "not-found": "Permission request not found.",
+};
+
+export default async function AdminRequestsApprovalPage({
   searchParams,
 }: {
   searchParams: Promise<{ success?: string; error?: string; tab?: string }>;
 }) {
-  const currentUser = await requireUser();
   const params = await searchParams;
+  if (params.tab === "corrections") {
+    redirect("/admin/corrections");
+  }
 
+  const currentUser = await requireUser();
   const isSuperAdmin = currentUser.role === "SUPER_ADMIN";
   const userScope = isSuperAdmin
     ? {}
     : { user: getDualStudioFilter(currentUser.defaultStudioId) };
-  const recordUserScope = isSuperAdmin
-    ? {}
-    : { attendanceRecord: { user: getDualStudioFilter(currentUser.defaultStudioId) } };
 
-  const [requests, corrections, historyRequests, historyCorrections] = await Promise.all([
+  const [requests, historyRequests] = await Promise.all([
     getPendingRequests(userScope),
-    getPendingCorrections(recordUserScope),
     getHistoryRequests(userScope),
-    getHistoryCorrections(recordUserScope),
   ]);
-
-  const defaultTab = params.tab || "requests";
 
   return (
     <>
       <PageHeader
-        badge={currentUser.role === "SUPER_ADMIN" ? "Super Admin Approval" : "Admin Approval"}
-        title="Approvals & Requests"
+        badge={isSuperAdmin ? "Super Admin Approval" : "Admin Approval"}
+        title="Approval Permission"
         description={
-          currentUser.role === "SUPER_ADMIN"
-            ? "Manage member leave requests and attendance correction requests from all studios."
-            : `Manage member leave requests and attendance correction requests for studio ${currentUser.defaultStudio?.name ?? ""}.`
+          isSuperAdmin
+            ? "Manage member leave, sick, dispensation, and WFH requests from all studios."
+            : `Manage member leave, sick, dispensation, and WFH requests for studio ${currentUser.defaultStudio?.name ?? ""}.`
         }
       />
-      <ToastNotificationListener successMessages={successMessages} />
+      <ToastNotificationListener successMessages={successMessages} errorMessages={errorMessages} />
 
-      <ApprovalsTabsClient
+      <RequestsApprovalClient
         currentUser={currentUser}
         pendingRequests={requests}
-        pendingCorrections={corrections}
         historyRequests={historyRequests}
-        historyCorrections={historyCorrections}
-        defaultTab={defaultTab}
       />
     </>
   );

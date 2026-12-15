@@ -3,152 +3,30 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronRight, Terminal } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarGroup,
-  SidebarGroupLabel,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Badge } from "@/components/ui/badge";
 import {
-  Archive,
-  CalendarClock,
-  Settings,
-  UserRound,
-  LayoutGrid,
-  BrushCleaning,
-  MessageSquare,
-  FileWarning,
-  ClipboardCheck,
-  Clipboard,
-  History,
-  MapPin,
-  BriefcaseBusiness,
-  Terminal,
-  Smile,
-} from "lucide-react";
-import { ROLE_LABEL } from "@/lib/auth/roles";
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { Badge } from "@/components/ui/badge";
 import { NavUser } from "@/components/layout/nav-user";
-
-type SidebarUser = {
-  id: string;
-  name: string;
-  email: string;
-  role: keyof typeof ROLE_LABEL;
-  currentMood?: string;
-  moodNote?: string | null;
-  defaultStudio?: {
-    name: string;
-  } | null;
-};
-
-type MenuItem = {
-  label: string;
-  href?: string;
-  icon: React.ComponentType<{ className?: string }>;
-  badge?: string;
-};
-
-type MenuGroup = {
-  label: string;
-  items: MenuItem[];
-};
-
-function getPrimaryDashboard(role: SidebarUser["role"]) {
-  if (role === "SUPER_ADMIN") return "/super-admin";
-  if (role === "ADMIN") return "/admin";
-  return "/member";
-}
-
-function getMenuGroups(role: SidebarUser["role"]): MenuGroup[] {
-  const main: MenuItem[] = [
-    {
-      label: "Dashboard",
-      href: getPrimaryDashboard(role),
-      icon: LayoutGrid,
-    },
-    {
-      label: "Team Mood",
-      href: "/member/team",
-      icon: Smile,
-    },
-  ];
-
-  if (role === "SUPER_ADMIN") {
-    return [
-      { label: "Main", items: main },
-      {
-        label: "Management",
-        items: [
-          { label: "User", href: "/roles", icon: UserRound },
-          { label: "Studio", href: "/super-admin/studios", icon: MapPin },
-          { label: "Placement", href: "/super-admin/placements", icon: BriefcaseBusiness },
-          { label: "WFO/WFH", href: "/schedules", icon: CalendarClock },
-          { label: "Calendar", href: "/calendar", icon: CalendarClock },
-          { label: "Picket Schedule", href: "/piket", icon: BrushCleaning },
-          { label: "Payslip", href: "/super-admin/payslips", icon: ClipboardCheck },
-        ],
-      },
-      {
-        label: "Monitoring",
-        items: [
-          { label: "Attendance", href: "/laporan-presensi", icon: Clipboard },
-          { label: "Approvals", href: "/admin/requests", icon: MessageSquare },
-          { label: "Audit Trail", href: "/super-admin/audit-logs", icon: FileWarning },
-          { label: "Archived Accounts", href: "/super-admin/archived-accounts", icon: Archive },
-          { label: "Settings", href: "/settings", icon: Settings },
-        ],
-      },
-    ];
-  }
-
-  if (role === "ADMIN") {
-    return [
-      { label: "Main", items: main },
-      {
-        label: "My Attendance",
-        items: [
-          { label: "History", href: "/member/riwayat", icon: History },
-          { label: "Submit Request", href: "/member/requests", icon: MessageSquare },
-          { label: "Attendance Correction", href: "/member/corrections", icon: ClipboardCheck },
-          { label: "Work Journal", href: "/member/laporan-wfh", icon: Clipboard },
-          { label: "Payslip", href: "/member/payslips", icon: ClipboardCheck },
-        ],
-      },
-      {
-        label: "Operations",
-        items: [
-          { label: "Studio Users", href: "/roles", icon: UserRound },
-          { label: "Team Schedule", href: "/schedules", icon: CalendarClock },
-          { label: "Attendance Report", href: "/laporan-presensi", icon: Clipboard },
-          { label: "Approvals", href: "/admin/requests", icon: MessageSquare },
-          { label: "Picket", href: "/piket", icon: BrushCleaning },
-        ],
-      },
-    ];
-  }
-
-  return [
-    { label: "Main", items: main },
-    {
-      label: "Attendance",
-      items: [
-        { label: "History", href: "/member/riwayat", icon: History },
-        { label: "Requests", href: "/member/requests", icon: MessageSquare },
-        { label: "Attendance Correction", href: "/member/corrections", icon: ClipboardCheck },
-        { label: "Picket Schedule", href: "/piket", icon: BrushCleaning },
-        { label: "Work Journal", href: "/member/laporan-wfh", icon: Clipboard },
-        { label: "Payslip", href: "/member/payslips", icon: ClipboardCheck },
-      ],
-    },
-  ];
-}
+import { getMenuGroups, type SidebarUser } from "@/components/layout/app-sidebar-nav";
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   user: SidebarUser;
@@ -157,14 +35,21 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
   const currentPath = usePathname();
   const groups = getMenuGroups(user.role);
-  const { state } = useSidebar();
+  const { state, setOpen } = useSidebar();
+  const isApprovalsRoute =
+    currentPath === "/admin/requests" || currentPath.startsWith("/admin/corrections");
+  const [approvalsOverride, setApprovalsOverride] = React.useState<{
+    path: string;
+    open: boolean;
+  } | null>(null);
+  const approvalsOpen =
+    approvalsOverride?.path === currentPath ? approvalsOverride.open : isApprovalsRoute;
 
   return (
     <Sidebar collapsible={user.role === "SUPER_ADMIN" ? "icon" : "offcanvas"} variant="inset" {...props}>
       <SidebarHeader className="relative overflow-visible">
         {state === "collapsed" ? (
           <div className="relative h-12 w-full flex items-center justify-center overflow-visible">
-            {/* The Logo container that extends (memanjangkan) on hover to the right using the terminal logo */}
             <div className="group absolute left-1.5 flex items-center h-10 w-9 hover:w-44 rounded-lg bg-white dark:bg-zinc-950 border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 hover:shadow-md hover:z-50 transition-all duration-300 overflow-hidden cursor-pointer p-0.5">
               <div className="flex aspect-square size-8 items-center justify-center shrink-0 rounded-lg bg-zinc-950 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950">
                 <Terminal className="size-4" />
@@ -201,8 +86,67 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             <SidebarMenu>
               {group.items.map((item) => {
                 const Icon = item.icon;
-                const isActive = item.href ? item.href === currentPath : false;
+                if (item.children?.length) {
+                  const hasActiveChild = item.children.some((sub) => sub.href === currentPath);
+                  return (
+                    <Collapsible
+                      key={item.label}
+                      open={approvalsOpen}
+                      onOpenChange={(nextOpen) => {
+                        if (state === "collapsed") {
+                          setOpen(true);
+                          setApprovalsOverride({ path: currentPath, open: true });
+                          return;
+                        }
+                        setApprovalsOverride({ path: currentPath, open: nextOpen });
+                      }}
+                      className="group/collapsible"
+                    >
+                      <SidebarMenuItem>
+                        <CollapsibleTrigger
+                          render={
+                            <SidebarMenuButton
+                              tooltip={item.label}
+                              className={
+                                hasActiveChild
+                                  ? "font-medium text-zinc-950 dark:text-white group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2!"
+                                  : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2!"
+                              }
+                            />
+                          }
+                        >
+                          <Icon className="size-4 shrink-0" />
+                          <span className="truncate flex-1 group-data-[collapsible=icon]:hidden">{item.label}</span>
+                          <ChevronRight className="ml-auto size-4 shrink-0 transition-transform duration-200 group-data-[open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <SidebarMenuSub>
+                            {item.children.map((sub) => {
+                              const isSubActive = sub.href === currentPath;
+                              return (
+                                <SidebarMenuSubItem key={sub.href}>
+                                  <SidebarMenuSubButton
+                                    isActive={isSubActive}
+                                    render={<Link href={sub.href} prefetch={false} />}
+                                    className={
+                                      isSubActive
+                                        ? "bg-zinc-950 dark:bg-zinc-100 text-white dark:text-zinc-950 font-medium"
+                                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
+                                    }
+                                  >
+                                    <span>{sub.label}</span>
+                                  </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                              );
+                            })}
+                          </SidebarMenuSub>
+                        </CollapsibleContent>
+                      </SidebarMenuItem>
+                    </Collapsible>
+                  );
+                }
 
+                const isActive = item.href ? item.href === currentPath : false;
                 return (
                   <SidebarMenuItem key={item.label}>
                     {item.href ? (
@@ -215,35 +159,15 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                         <Icon className="size-4 shrink-0" />
                         <span className="truncate flex-1 group-data-[collapsible=icon]:hidden">{item.label}</span>
                         {item.badge && (
-                          <Badge
-                            variant="outline"
-                            className={
-                              "group-data-[collapsible=icon]:hidden " +
-                              (isActive
-                                ? "border-white/40 dark:border-zinc-800 text-white dark:text-zinc-950 text-[9px] px-1 py-0"
-                                : "text-zinc-700 dark:text-zinc-300 text-[9px] px-1 py-0")
-                            }
-                          >
+                          <Badge variant="outline" className={"group-data-[collapsible=icon]:hidden " + (isActive ? "border-white/40 dark:border-zinc-800 text-white dark:text-zinc-950 text-[9px] px-1 py-0" : "text-zinc-700 dark:text-zinc-300 text-[9px] px-1 py-0")}>
                             {item.badge}
                           </Badge>
                         )}
                       </SidebarMenuButton>
                     ) : (
-                      <SidebarMenuButton
-                        disabled
-                        tooltip={item.label}
-                        className="opacity-55 cursor-not-allowed text-zinc-700 dark:text-zinc-300 flex w-full items-center gap-2 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2!"
-                      >
+                      <SidebarMenuButton disabled tooltip={item.label} className="opacity-55 cursor-not-allowed text-zinc-700 dark:text-zinc-300 flex w-full items-center gap-2 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2!">
                         <Icon className="size-4 shrink-0" />
                         <span className="truncate flex-1 group-data-[collapsible=icon]:hidden">{item.label}</span>
-                        {item.badge && (
-                          <Badge
-                            variant="outline"
-                            className="text-zinc-700 dark:text-zinc-300 text-[9px] px-1 py-0 group-data-[collapsible=icon]:hidden"
-                          >
-                            {item.badge}
-                          </Badge>
-                        )}
                       </SidebarMenuButton>
                     )}
                   </SidebarMenuItem>

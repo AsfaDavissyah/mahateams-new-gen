@@ -85,6 +85,7 @@ export function revalidateRequests() {
   revalidatePath("/member/requests");
   revalidatePath("/member/corrections");
   revalidatePath("/admin/requests");
+  revalidatePath("/admin/corrections");
   expireTag(CACHE_TAGS.userSessions, CACHE_TAGS.notificationsAll);
 }
 

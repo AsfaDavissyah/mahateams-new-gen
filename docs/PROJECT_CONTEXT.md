@@ -94,8 +94,8 @@ Route yang **tidak** dimatch middleware (`/settings`, `/piket`, `/calendar`, `/n
 | `/member/mood`, `/member/team`, `/member/payslips` | `requireUser()` |
 | `/member/laporan-wfh` | `getCurrentUser()` + redirect `/login` |
 | `/admin` | `requireRole("ADMIN")` |
-| `/admin/requests` | `requireAnyRole(["SUPER_ADMIN", "ADMIN"])` |
-| `/admin/corrections` | redirect murni ke `/admin/requests?tab=corrections` |
+| `/admin/requests` | `requireAnyRole(["SUPER_ADMIN", "ADMIN"])` (Approval Permission) |
+| `/admin/corrections` | `requireAnyRole(["SUPER_ADMIN", "ADMIN"])` (Approval Correction) |
 | `/super-admin`, `/super-admin/studios`, `/super-admin/placements`, `/super-admin/payslips`, `/super-admin/audit-logs`, `/super-admin/archived-accounts` | `requireRole("SUPER_ADMIN")` |
 | `/roles`, `/schedules`, `/laporan-presensi`, `/laporan-presensi/detail` | `requireAnyRole(["SUPER_ADMIN", "ADMIN"])` |
 | `/calendar` | `getCurrentUser()` + hanya SUPER_ADMIN/ADMIN, selain itu redirect `/member` |

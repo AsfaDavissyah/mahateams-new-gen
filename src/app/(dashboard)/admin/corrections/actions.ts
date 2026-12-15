@@ -286,18 +286,18 @@ export async function reviewCorrectionAction(formData: FormData) {
   const correctionId = String(formData.get("correctionId") ?? "");
   const action = String(formData.get("action") ?? "");
   if (!correctionId || !["APPROVE", "REJECT"].includes(action)) {
-    redirect("/admin/requests?error=invalid-action");
+    redirect("/admin/corrections?error=invalid-action");
   }
 
   try {
     await reviewCorrectionCore(correctionId, action === "APPROVE", reviewer);
   } catch (error) {
     console.error("Correction review failed:", error);
-    redirect("/admin/requests?error=review-failed");
+    redirect("/admin/corrections?error=review-failed");
   }
 
   revalidateCorrectionViews();
-  redirect(`/admin/requests?success=${action.toLowerCase()}`);
+  redirect(`/admin/corrections?success=${action.toLowerCase()}`);
 }
 
 export async function quickReviewCorrectionAction(correctionId: string, approve: boolean) {
@@ -313,13 +313,13 @@ export async function quickReviewCorrectionAction(correctionId: string, approve:
 export async function deleteCorrectionAction(formData: FormData) {
   const superAdmin = await requireAnyRole(["SUPER_ADMIN"]);
   const correctionId = String(formData.get("correctionId") ?? "");
-  if (!correctionId) redirect("/admin/requests?error=invalid-action");
+  if (!correctionId) redirect("/admin/corrections?error=invalid-action");
 
   const correction = await prisma.attendanceCorrection.findUnique({
     where: { id: correctionId },
     include: { attendanceRecord: true },
   });
-  if (!correction) redirect("/admin/requests?error=not-found");
+  if (!correction) redirect("/admin/corrections?error=not-found");
 
   await prisma.$transaction(async (tx) => {
     if (correction.status === "APPROVED" && correction.previousStatus) {
@@ -413,5 +413,5 @@ export async function deleteCorrectionAction(formData: FormData) {
   });
 
   revalidateCorrectionViews();
-  redirect("/admin/requests?success=deleted");
+  redirect("/admin/corrections?success=deleted");
 }
