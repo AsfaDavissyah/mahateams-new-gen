@@ -1,8 +1,8 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
-import { CACHE_TAGS } from "@/lib/cache-tags";
-import { prisma } from "@/lib/prisma";
+import { CACHE_TAGS } from "@/lib/infra/cache-tags";
+import { prisma } from "@/lib/infra/prisma";
 
 /** Studio aktif untuk filter dropdown (sama seperti laporan-presensi), cached. */
 export async function getActiveStudios() {

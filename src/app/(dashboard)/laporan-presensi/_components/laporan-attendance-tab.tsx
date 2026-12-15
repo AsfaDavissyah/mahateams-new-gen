@@ -5,7 +5,7 @@ import { TabsContent } from "@/components/ui/tabs";
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableCard } from "@/components/shared/card/table-card";
 import { RangePicker } from "@/components/shared/filters/range-picker";
-import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance-report";
+import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance/attendance-report";
 import { AttendanceTableBodyClient } from "../attendance-table-body-client";
 import type { DetailRecord } from "../attendance-detail-dialog";
 import { LaporanPaginationFooter } from "./laporan-pagination-footer";

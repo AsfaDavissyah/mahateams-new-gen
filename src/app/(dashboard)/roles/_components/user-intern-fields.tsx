@@ -2,7 +2,7 @@
 
 import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 import { formatInputDate, getInternDaysRemaining, type UserWithRelations } from "./roles-helpers";
 
 type Props = {

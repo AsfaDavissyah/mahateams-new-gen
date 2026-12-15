@@ -1,5 +1,5 @@
 import { Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 
 /**
  * Spinner standar (F5.4). Warna inherits `currentColor` — aman dipakai

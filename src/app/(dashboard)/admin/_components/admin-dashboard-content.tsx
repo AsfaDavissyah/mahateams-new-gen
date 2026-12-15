@@ -1,7 +1,7 @@
-import { DailySignalsBanner } from "@/components/daily-signals-banner";
+import { DailySignalsBanner } from "@/components/widgets/daily-signals-banner";
 import { getAdminDashboardData, parseMonthKey } from "@/data/admin-dashboard";
 import { getPersonalWorkCalendarMonthData } from "@/data/calendar";
-import { getHelpRules } from "@/lib/default-help-rules";
+import { getHelpRules } from "@/lib/signals/default-help-rules";
 import { AdminDashboardClient } from "../admin-dashboard-client";
 
 type Props = {

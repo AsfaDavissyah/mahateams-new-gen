@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isMissedCheckout, toAttendanceDateKey } from "@/lib/missed-checkout";
+import { isMissedCheckout, toAttendanceDateKey } from "@/lib/attendance/missed-checkout";
 
 describe("missed-checkout helper", () => {
   const todayKey = "2026-12-09";

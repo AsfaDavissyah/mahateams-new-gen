@@ -1,6 +1,6 @@
-import type { AttendanceSummary } from "@/lib/attendance-report";
-import type { PersonalCalendarMonthData } from "@/lib/calendar";
-import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
+import type { AttendanceSummary } from "@/lib/attendance/attendance-report";
+import type { PersonalCalendarMonthData } from "@/lib/calendar/calendar";
+import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/signals/labels";
 
 export type AdminDashboardData = {
   studio: { name: string; address: string | null } | null;

@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, BookOpen, CheckCircle, Clock, Edit2, Home, Trash2 } from "lucide-react";
-import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
+import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/signals/labels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatWfhDate, formatWfhTime, getNonWorkingText, type WfhRecord } from "./wfh-helpers";

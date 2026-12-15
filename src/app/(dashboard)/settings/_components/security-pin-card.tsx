@@ -7,8 +7,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/shared/form/submit-button";
-import { getSecurityPinError } from "@/lib/security-pin";
-import { cn } from "@/lib/utils";
+import { getSecurityPinError } from "@/lib/auth/security-pin";
+import { cn } from "@/lib/infra/utils";
 import { updateUserPinAction } from "../actions";
 
 /** Card for managing a member's 6-digit QR attendance security PIN. */

@@ -3,7 +3,7 @@ import {
   buildAttachmentEtag,
   getAttachmentRouteUrl,
   parseBase64DataUrl,
-} from "@/lib/attachment-utils";
+} from "@/lib/attendance/attachment-utils";
 
 describe("attachment-utils", () => {
   it("builds stable route URLs and ETags", () => {

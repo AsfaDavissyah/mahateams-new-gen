@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
-import { ROLE_LABEL, ROLE_STYLE, labelOf } from "@/lib/labels";
-import { cn } from "@/lib/utils";
+import { ROLE_LABEL, ROLE_STYLE, labelOf } from "@/lib/signals/labels";
+import { cn } from "@/lib/infra/utils";
 
 /** Badge role user (F5.4). */
 export function RoleBadge({ role, className }: { role: string; className?: string }) {

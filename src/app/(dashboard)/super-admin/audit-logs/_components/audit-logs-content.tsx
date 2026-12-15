@@ -1,7 +1,7 @@
 import { Clock } from "lucide-react";
 import { SectionCard } from "@/components/shared/card/section-card";
 import { getAuditLogsData } from "@/data/audit-logs";
-import { AuditLogsFilterClient } from "../audit-logs-filter-client";
+import { AuditLogsFilterClient } from "./audit-logs-filter-client";
 import { AuditLogsTableClient } from "../audit-logs-table-client";
 
 type Props = {

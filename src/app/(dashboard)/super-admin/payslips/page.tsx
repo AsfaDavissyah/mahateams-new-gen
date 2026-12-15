@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getPayslips, getMembers, getPayslipStudios } from "./actions";
 import { PayslipClient } from "./payslip-client";
 import { PageHeader } from "@/components/shared/page-header";

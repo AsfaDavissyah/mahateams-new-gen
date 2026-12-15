@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation";
 import type { AttendanceStatus, Prisma } from "@/generated/prisma/client";
-import { requireAnyRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateAdminDashboard, revalidateAttendanceRiwayat, revalidateRequests } from "@/lib/revalidate";
-import { getCorrectionBalanceImpact, isExtraWorkday } from "@/lib/workday-balance";
+import { requireAnyRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateAdminDashboard, revalidateAttendanceRiwayat, revalidateRequests } from "@/lib/infra/revalidate";
+import { getCorrectionBalanceImpact, isExtraWorkday } from "@/lib/calendar/workday-balance";
 
 type Reviewer = {
   id: string;

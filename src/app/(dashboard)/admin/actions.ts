@@ -1,8 +1,8 @@
 "use server";
 
-import { requireAnyRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateAdminDashboard, revalidateAttendanceRiwayat, revalidatePickets } from "@/lib/revalidate";
+import { requireAnyRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateAdminDashboard, revalidateAttendanceRiwayat, revalidatePickets } from "@/lib/infra/revalidate";
 
 // ─── Broadcast Announcement to all active studio members ──────────────────────
 

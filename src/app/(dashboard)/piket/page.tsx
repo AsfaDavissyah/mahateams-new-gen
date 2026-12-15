@@ -1,9 +1,9 @@
 import { CalendarRange } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getActiveStudios, getPicketMembers } from "@/data/studios";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
+import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance/attendance-time";
 import { PicketBoardClient } from "./picket-board-client";
 import { PageHeader } from "@/components/shared/page-header";
 

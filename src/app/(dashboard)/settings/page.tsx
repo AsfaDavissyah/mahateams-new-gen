@@ -1,11 +1,11 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getStudioSettings } from "@/data/settings";
-import { WorkdaySettingsClient } from "./workday-settings-client";
-import { ProfileSettingsClient } from "./profile-settings-client";
-import { HelpDialogsSettingsClient } from "./help-dialogs-settings-client";
-import { BackgroundSettingsCard } from "./background-settings-card";
-import { getHelpRules } from "@/lib/default-help-rules";
-import { SettingsTocLayout } from "./settings-toc-layout";
+import { WorkdaySettingsClient } from "./_components/workday-settings-client";
+import { ProfileSettingsClient } from "./_components/profile-settings-client";
+import { HelpDialogsSettingsClient } from "./_components/help-dialogs-settings-client";
+import { BackgroundSettingsCard } from "./_components/background-settings-card";
+import { getHelpRules } from "@/lib/signals/default-help-rules";
+import { SettingsTocLayout } from "./_components/settings-toc-layout";
 import { PageHeader } from "@/components/shared/page-header";
 
 export default async function SettingsPage() {

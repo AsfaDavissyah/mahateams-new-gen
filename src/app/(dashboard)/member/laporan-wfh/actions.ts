@@ -1,8 +1,8 @@
 "use server";
 
-import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateAttendanceRiwayat, revalidateLaporanWfh } from "@/lib/revalidate";
+import { getCurrentUser } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateAttendanceRiwayat, revalidateLaporanWfh } from "@/lib/infra/revalidate";
 
 export async function updateOwnJournalAction(
   recordId: string,

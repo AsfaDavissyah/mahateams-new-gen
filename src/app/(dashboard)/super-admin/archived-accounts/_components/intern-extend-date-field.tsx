@@ -6,7 +6,7 @@ import { format, isValid, parseISO, startOfDay } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 
 export function getFutureDateKey(months: number) {
   const d = new Date();

@@ -2,8 +2,8 @@
 
 import { Building2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { dayLabels } from "@/lib/calendar";
-import { cn } from "@/lib/utils";
+import { dayLabels } from "@/lib/calendar/calendar";
+import { cn } from "@/lib/infra/utils";
 import type { ScheduleUser } from "./schedule-types";
 
 const EVENT_COLORS: Record<string, string> = {

@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 
 /** Data metric MINUS_WORKDAYS: count + daftar user bersaldo negatif. */
 export async function getMinusWorkdayData({

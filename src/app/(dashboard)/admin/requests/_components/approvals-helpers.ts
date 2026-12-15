@@ -5,7 +5,7 @@ import {
   REQUEST_STATUS_STYLE,
   REQUEST_TYPE_LABEL,
   REQUEST_TYPE_STYLE,
-} from "@/lib/labels";
+} from "@/lib/signals/labels";
 
 export type UserWithPlacementInfo = {
   name: string;

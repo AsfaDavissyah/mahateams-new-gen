@@ -1,12 +1,12 @@
 import { Smile } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DailySignalsBanner } from "@/components/daily-signals-banner";
+import { DailySignalsBanner } from "@/components/widgets/daily-signals-banner";
 import { PageHeader } from "@/components/shared/page-header";
 import { getActivePlacementStudioId, getTeamMoodMembers } from "@/data/signals";
-import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
-import { requireUser } from "@/lib/auth";
-import { getDailySignals } from "@/lib/daily-signals";
-import { MOODS } from "@/lib/moods";
+import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance/attendance-time";
+import { requireUser } from "@/lib/auth/auth";
+import { getDailySignals } from "@/lib/signals/daily-signals";
+import { MOODS } from "@/lib/signals/moods";
 import { TeamMoodSections } from "./_components/mood-card";
 
 export default async function TeamMoodPage() {

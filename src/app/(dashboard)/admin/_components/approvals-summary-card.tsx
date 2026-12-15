@@ -5,7 +5,7 @@ import { CheckCircle2, ClipboardCheck, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 
 export function ApprovalsSummaryCard({
   pendingRequestsCount,

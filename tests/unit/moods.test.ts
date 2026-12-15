@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOODS, getMood, isValidMoodKey } from "@/lib/moods";
+import { MOODS, getMood, isValidMoodKey } from "@/lib/signals/moods";
 
 describe("MOODS", () => {
   it("defines a unique key for every mood", () => {

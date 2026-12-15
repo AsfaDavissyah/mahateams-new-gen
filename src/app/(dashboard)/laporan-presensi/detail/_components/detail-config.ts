@@ -10,7 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { MetricType } from "../page";
-import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/attendance/missed-checkout";
 
 export type DetailAttendanceRecord = {
   id: string;

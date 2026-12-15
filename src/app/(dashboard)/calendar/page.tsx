@@ -1,17 +1,17 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getStudiosForScope } from "@/data/studios";
 import { getCalendarEvents } from "@/data/calendar";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { CalendarGridClient } from "./calendar-grid-client";
-import { getJakartaDateKey } from "@/lib/attendance-time";
+import { getJakartaDateKey } from "@/lib/attendance/attendance-time";
 import {
   formatMonthLabel,
   getCalendarDays,
   getIndonesianHolidays,
   parseMonthKey,
-} from "@/lib/calendar";
-import { dedupeCalendarEvents, isApiHolidayCoveredByDbEvent } from "@/lib/calendar-events";
+} from "@/lib/calendar/calendar";
+import { dedupeCalendarEvents, isApiHolidayCoveredByDbEvent } from "@/lib/calendar/calendar-events";
 import { PageHeader } from "@/components/shared/page-header";
 
 function prevMonthKey(year: number, monthIndex: number) {

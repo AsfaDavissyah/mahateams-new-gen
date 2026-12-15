@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 import type { DailyTrendPoint } from "@/data/admin-dashboard-helpers";
 
 /** Trend harian 90 hari (semua studio, super admin). */

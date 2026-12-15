@@ -5,9 +5,9 @@ import { AlertCircle, Building2, CheckCircle2, FileEdit, MapPin } from "lucide-r
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { getMood } from "@/lib/moods";
-import { cn } from "@/lib/utils";
-import { isMissedCheckout, MISSED_CHECKOUT_HINT, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
+import { getMood } from "@/lib/signals/moods";
+import { cn } from "@/lib/infra/utils";
+import { isMissedCheckout, MISSED_CHECKOUT_HINT, MISSED_CHECKOUT_LABEL } from "@/lib/attendance/missed-checkout";
 import {
   type AttendanceRecordItem,
   formatFullDate,

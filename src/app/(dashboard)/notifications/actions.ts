@@ -1,9 +1,9 @@
 "use server";
 
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth/auth";
 import { getUnreadNotifications } from "@/data/notifications";
-import { prisma } from "@/lib/prisma";
-import { revalidateNotifications } from "@/lib/revalidate";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateNotifications } from "@/lib/infra/revalidate";
 
 export async function getUnreadCountAction() {
   const user = await getCurrentUser();

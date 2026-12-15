@@ -1,10 +1,10 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { requireUser } from "@/lib/auth";
-import { materializeDailyAlpha } from "@/lib/attendance-alpha";
+import { requireUser } from "@/lib/auth/auth";
+import { materializeDailyAlpha } from "@/lib/attendance/attendance-alpha";
 import {
   resolveReportRange,
   summarizeAttendanceStatuses,
-} from "@/lib/attendance-report";
+} from "@/lib/attendance/attendance-report";
 import {
   buildReportWhere,
   getAttendanceStatusGroups,

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 
 /** Semua placement + user + studio (manajemen placement super admin). */
 export async function getPlacementsAdminData() {

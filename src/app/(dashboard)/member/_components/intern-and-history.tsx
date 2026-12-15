@@ -3,10 +3,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { SectionCard } from "@/components/shared/card/section-card";
 import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
-import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
-import { formatDate } from "@/lib/dates";
-import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
-import { cn } from "@/lib/utils";
+import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance/attendance-time";
+import { formatDate } from "@/lib/calendar/dates";
+import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/signals/labels";
+import { cn } from "@/lib/infra/utils";
 
 type InternProfile = {
   startDate: Date;

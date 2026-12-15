@@ -6,7 +6,7 @@ import {
   formatRangeLabel,
   getMonthRange,
   utcDateFromKey,
-} from "@/lib/dates";
+} from "@/lib/calendar/dates";
 
 describe("formatDate", () => {
   it("returns placeholder for nullish input", () => {

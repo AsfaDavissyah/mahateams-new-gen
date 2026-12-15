@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { isProtectedPath, isSessionShapeValid } from "@/lib/proxy/routes";
+import { isProtectedPath, isSessionShapeValid } from "@/lib/auth/proxy/routes";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

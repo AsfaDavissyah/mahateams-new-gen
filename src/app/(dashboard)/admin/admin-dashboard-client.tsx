@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { User, Users } from "lucide-react";
-import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
-import { cn } from "@/lib/utils";
+import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/attendance/checkout-policy";
+import { cn } from "@/lib/infra/utils";
 import type { AdminDashboardProps } from "./_components/admin-dashboard-types";
 import { PersonalTab } from "./_components/personal-tab";
 import { StudioMonitor } from "./_components/studio-monitor";

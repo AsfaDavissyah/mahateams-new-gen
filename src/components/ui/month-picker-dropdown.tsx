@@ -9,8 +9,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
-import { formatMonthLabel } from "@/lib/attendance-report";
+import { cn } from "@/lib/infra/utils";
+import { formatMonthLabel } from "@/lib/attendance/attendance-report";
 
 const MONTHS = [
   "Jan",

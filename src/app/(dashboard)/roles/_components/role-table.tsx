@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getMood } from "@/lib/moods";
+import { getMood } from "@/lib/signals/moods";
 import {
   accountStatusColor,
   accountStatusLabel,

@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 import { getActivePlacementStudioId } from "@/data/requests";
 
 /** Members + attendance hari ini untuk halaman Team Mood. */

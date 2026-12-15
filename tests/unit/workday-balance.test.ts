@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCorrectionBalanceImpact, getRequestBalanceImpact } from "@/lib/workday-balance";
+import { getCorrectionBalanceImpact, getRequestBalanceImpact } from "@/lib/calendar/workday-balance";
 
 describe("getRequestBalanceImpact", () => {
   it("treats sick leave with a doctor note as debt-free", () => {

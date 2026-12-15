@@ -3,7 +3,7 @@ import { Clock } from "lucide-react";
 import { InfoBanner } from "@/components/shared/card/info-banner";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/feedback/page-skeleton";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { AuditLogsContent } from "./_components/audit-logs-content";
 
 export default async function AuditLogsPage({

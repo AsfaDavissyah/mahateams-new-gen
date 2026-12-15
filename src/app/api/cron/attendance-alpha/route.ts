@@ -1,5 +1,5 @@
-import { materializeDailyAlpha } from "@/lib/attendance-alpha";
-import { CACHE_TAGS, expireTagFromHandler } from "@/lib/cache-tags";
+import { materializeDailyAlpha } from "@/lib/attendance/attendance-alpha";
+import { CACHE_TAGS, expireTagFromHandler } from "@/lib/infra/cache-tags";
 
 export const dynamic = "force-dynamic";
 

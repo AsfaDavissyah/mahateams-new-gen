@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
+import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/attendance/checkout-policy";
 
 // All timestamps are UTC; the module converts them to Jakarta (UTC+7).
 const POLICY = { checkInTime: "08:00", checkOutTime: "16:00" };

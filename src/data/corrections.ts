@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { attachUrls } from "@/data/attachments";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 
 const REQUEST_TYPES = ["PERMISSION", "SICK", "DISPENSATION", "LEAVE", "WFH"] as const;
 

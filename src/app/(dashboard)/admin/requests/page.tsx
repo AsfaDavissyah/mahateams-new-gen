@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import {
   getPendingRequests,
   getHistoryRequests,
@@ -7,7 +7,7 @@ import {
   getDualStudioFilter,
 } from "@/data/corrections";
 import { ApprovalsTabsClient } from "./approvals-tabs-client";
-import { ToastNotificationListener } from "@/components/toast-notification-listener";
+import { ToastNotificationListener } from "@/components/providers/toast-notification-listener";
 import { PageHeader } from "@/components/shared/page-header";
 
 const successMessages: Record<string, string> = {

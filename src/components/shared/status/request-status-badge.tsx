@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
-import { REQUEST_STATUS_LABEL, REQUEST_STATUS_STYLE, labelOf } from "@/lib/labels";
-import { cn } from "@/lib/utils";
+import { REQUEST_STATUS_LABEL, REQUEST_STATUS_STYLE, labelOf } from "@/lib/signals/labels";
+import { cn } from "@/lib/infra/utils";
 
 /** Badge status pengajuan: Pending/Approved/Rejected (F5.4). */
 export function RequestStatusBadge({

@@ -9,8 +9,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ATTENDANCE_STATUS_COLOR, ATTENDANCE_STATUS_LABEL } from "@/lib/attendance-report";
-import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
+import { ATTENDANCE_STATUS_COLOR, ATTENDANCE_STATUS_LABEL } from "@/lib/attendance/attendance-report";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/attendance/missed-checkout";
 import type { DetailAttendanceRecord } from "./detail-config";
 
 /** Table of attendance detail records matching active filters. */

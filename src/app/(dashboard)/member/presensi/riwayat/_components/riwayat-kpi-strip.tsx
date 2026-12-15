@@ -2,7 +2,7 @@
 
 import { CalendarCheck2, CheckCheck, Clock3, Scale } from "lucide-react";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 import type { MonthlyStats } from "./riwayat-helpers";
 
 export function RiwayatKpiStrip({ stats, isPending }: { stats: MonthlyStats; isPending: boolean }) {

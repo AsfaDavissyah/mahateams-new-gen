@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { FormCard } from "@/components/shared/card/form-card";
 import { SubmitButton } from "@/components/shared/form/submit-button";
 import { toast } from "sonner";
-import { MOODS, type MoodKey } from "@/lib/moods";
+import { MOODS, type MoodKey } from "@/lib/signals/moods";
 import { submitAttendanceMoodAction } from "./actions";
 
 type Props = {

@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getAllStudios } from "@/data/payslips";
 import { StudiosClient } from "./studios-client";
 import { PageHeader } from "@/components/shared/page-header";

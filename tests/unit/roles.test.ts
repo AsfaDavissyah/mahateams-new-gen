@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROLE_LABEL, canAssignRole, canManageTargetRole } from "@/lib/roles";
+import { ROLE_LABEL, canAssignRole, canManageTargetRole } from "@/lib/auth/roles";
 
 describe("ROLE_LABEL", () => {
   it("maps every role to a display label", () => {

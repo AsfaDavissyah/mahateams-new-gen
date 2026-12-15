@@ -1,11 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateRequests } from "@/lib/revalidate";
-import { getJakartaDateKey } from "@/lib/attendance-time";
-import { calculateEffectiveWorkdays } from "@/lib/workday-calc";
+import { requireAnyRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateRequests } from "@/lib/infra/revalidate";
+import { getJakartaDateKey } from "@/lib/attendance/attendance-time";
+import { calculateEffectiveWorkdays } from "@/lib/calendar/workday-calc";
 
 export async function createRequestAction(formData: FormData) {
   const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
@@ -205,7 +205,7 @@ export async function createRequestAction(formData: FormData) {
   });
 
   if (targetStudioId) {
-    const { sendStudioRequestNotification } = await import("@/lib/studio-notification-email");
+    const { sendStudioRequestNotification } = await import("@/lib/signals/studio-notification-email");
     const { waitUntil } = await import("@vercel/functions");
     waitUntil(
       sendStudioRequestNotification({

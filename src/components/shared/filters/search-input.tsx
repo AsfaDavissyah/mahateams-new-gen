@@ -1,6 +1,6 @@
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 
 /** Search input standar dengan ikon + optional clear button (F5.4). */
 export function SearchInput({

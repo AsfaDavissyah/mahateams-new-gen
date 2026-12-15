@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { ArrowUpDown, ShieldAlert, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { formatDateTimeJakarta as formatDate } from "@/lib/dates";
+import { formatDateTimeJakarta as formatDate } from "@/lib/calendar/dates";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { User, ShieldCheck, Smile, Palette, Clock, BookOpen, ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 
 type NavItem = {
   id: string;

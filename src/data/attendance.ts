@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 import { getActivePlacementStudioId } from "@/data/requests";
 
 /** Record attendance hari ini untuk user (status ringkas di login/QR). */

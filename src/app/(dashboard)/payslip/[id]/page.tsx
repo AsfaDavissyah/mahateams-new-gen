@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getPayslipById } from "@/data/payslips";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Terminal } from "lucide-react";

@@ -1,6 +1,6 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getActiveStudios } from "@/data/studios";
-import { parseMonthKey } from "@/lib/calendar";
+import { parseMonthKey } from "@/lib/calendar/calendar";
 import { fetchScheduleDataAction } from "./actions";
 import { SchedulesClient } from "./schedules-client";
 import { PageHeader } from "@/components/shared/page-header";

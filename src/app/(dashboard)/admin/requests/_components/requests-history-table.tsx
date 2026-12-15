@@ -6,8 +6,8 @@ import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { SubmitButton } from "@/components/shared/form/submit-button";
 import { TableCard } from "@/components/shared/card/table-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { AttachmentViewer } from "@/components/attachment-viewer";
-import { formatDate } from "@/lib/dates";
+import { AttachmentViewer } from "@/components/widgets/attachment-viewer";
+import { formatDate } from "@/lib/calendar/dates";
 import { deleteRequestAction } from "../actions";
 import {
   type CurrentApprover,

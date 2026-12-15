@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { addMonths, eachDayOfInterval, endOfMonth, getDay, startOfMonth, subMonths } from "date-fns";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 import { fetchMonthlyAttendanceAction } from "./actions";
 import {
   type AttendanceRecordItem,

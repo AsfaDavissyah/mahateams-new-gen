@@ -1,9 +1,9 @@
 import { unstable_cache } from "next/cache";
 import QRCode from "qrcode";
-import { requireAnyRole, getDashboardPath } from "@/lib/auth";
-import { CACHE_TAGS } from "@/lib/cache-tags";
-import { prisma } from "@/lib/prisma";
-import { GEIST_FONT_BASE64 } from "@/lib/fonts/geist-base64";
+import { requireAnyRole, getDashboardPath } from "@/lib/auth/auth";
+import { CACHE_TAGS } from "@/lib/infra/cache-tags";
+import { prisma } from "@/lib/infra/prisma";
+import { GEIST_FONT_BASE64 } from "@/lib/infra/fonts/geist-base64";
 import {
   buildQrCardEtag,
   buildQrCardVersionHash,
@@ -14,7 +14,7 @@ import {
   setCachedQrCardSvg,
   type QrCardBinaryFormat,
   type QrCardFormat,
-} from "@/lib/qr-card-cache";
+} from "@/lib/attendance/qr-card-cache";
 
 export const dynamic = "force-dynamic";
 

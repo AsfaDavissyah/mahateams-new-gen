@@ -1,11 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateAttendanceRiwayat, revalidateRequests } from "@/lib/revalidate";
-import { getJakartaDateKey, timeToMinutes } from "@/lib/attendance-time";
-import { getMaxCorrectionDays } from "@/lib/default-help-rules";
+import { requireAnyRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateAttendanceRiwayat, revalidateRequests } from "@/lib/infra/revalidate";
+import { getJakartaDateKey, timeToMinutes } from "@/lib/attendance/attendance-time";
+import { getMaxCorrectionDays } from "@/lib/signals/default-help-rules";
 
 export async function createCorrectionAction(formData: FormData) {
   const currentUser = await requireAnyRole(["ADMIN", "MEMBER"]);
@@ -176,7 +176,7 @@ export async function createCorrectionAction(formData: FormData) {
   // Trigger non-blocking email notification to studio
   const targetStudioId = record.ownerStudioId || record.locationStudioId || currentUser.defaultStudioId;
   if (targetStudioId) {
-    const { sendStudioCorrectionNotification } = await import("@/lib/studio-notification-email");
+    const { sendStudioCorrectionNotification } = await import("@/lib/signals/studio-notification-email");
     const { waitUntil } = await import("@vercel/functions");
     waitUntil(
       sendStudioCorrectionNotification({

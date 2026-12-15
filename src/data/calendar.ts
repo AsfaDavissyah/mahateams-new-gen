@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 import {
   parseMonthKey,
   getCalendarDays,
@@ -8,7 +8,7 @@ import {
   formatDateKey,
   getIndonesianHolidays,
   type PersonalCalendarMonthData,
-} from "@/lib/calendar";
+} from "@/lib/calendar/calendar";
 
 export type { PersonalCalendarMonthData };
 

@@ -1,9 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { hashPassword } from "@/lib/auth";
-import { hashPasswordResetToken } from "@/lib/password-reset";
-import { prisma } from "@/lib/prisma";
+import { hashPassword } from "@/lib/auth/auth";
+import { hashPasswordResetToken } from "@/lib/auth/password-reset";
+import { prisma } from "@/lib/infra/prisma";
 
 export async function resetPasswordAction(formData: FormData) {
   const token = String(formData.get("token") ?? "").trim();

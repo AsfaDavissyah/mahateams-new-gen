@@ -1,4 +1,4 @@
-import { clearSession } from "@/lib/auth";
+import { clearSession } from "@/lib/auth/auth";
 import { redirect } from "next/navigation";
 
 export async function GET() {

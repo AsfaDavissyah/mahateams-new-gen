@@ -1,9 +1,9 @@
 "use server";
 
-import { requireUser } from "@/lib/auth";
-import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
-import { isValidMoodKey } from "@/lib/moods";
-import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth/auth";
+import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance/attendance-time";
+import { isValidMoodKey } from "@/lib/signals/moods";
+import { prisma } from "@/lib/infra/prisma";
 import {
   revalidateAttendance,
   revalidateMood,
@@ -12,7 +12,7 @@ import {
   revalidateRoles,
   revalidateSettings,
   revalidateSuperAdmin,
-} from "@/lib/revalidate";
+} from "@/lib/infra/revalidate";
 
 export async function submitAttendanceMoodAction(formData: FormData) {
   const currentUser = await requireUser();

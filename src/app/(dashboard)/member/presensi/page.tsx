@@ -2,18 +2,18 @@ import Link from "next/link";
 import { Clock3, ArrowLeft, ShieldAlert, QrCode } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import {
   getTodayScannerRecord,
   hasActiveQrCredential,
 } from "@/data/attendance";
-import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
-import { cn } from "@/lib/utils";
-import { QrScannerForm } from "./qr-scanner-form";
-import { ToastNotificationListener } from "@/components/toast-notification-listener";
+import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance/attendance-time";
+import { cn } from "@/lib/infra/utils";
+import { QrScannerForm } from "./_components/qr-scanner-form";
+import { ToastNotificationListener } from "@/components/providers/toast-notification-listener";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/card/section-card";
-import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
+import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/signals/labels";
 
 const statusLabel = ATTENDANCE_STATUS_LABEL;
 const statusColor = ATTENDANCE_STATUS_STYLE;

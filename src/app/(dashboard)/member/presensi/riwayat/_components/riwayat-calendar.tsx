@@ -2,7 +2,7 @@
 
 import { format, isToday } from "date-fns";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 import { type AttendanceRecordItem, formatTime, statusBadgeStyle, statusLabel } from "./riwayat-helpers";
 
 export function RiwayatCalendar({

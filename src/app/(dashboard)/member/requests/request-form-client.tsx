@@ -7,7 +7,7 @@ import { SubmitButton } from "@/components/shared/form/submit-button";
 import { CalendarPresetsDatePicker, type RequestType } from "@/components/ui/calendar-presets";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { getDurationLabel } from "@/lib/workday-calc";
+import { getDurationLabel } from "@/lib/calendar/workday-calc";
 import { createRequestAction } from "./actions";
 import { RequestRulesDialog } from "./_components/request-rules-dialog";
 import { RequestGuideBanner } from "./_components/request-guide-banner";

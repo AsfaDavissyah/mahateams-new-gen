@@ -3,7 +3,7 @@
 import * as React from "react";
 import { format, addDays, isSameDay, parseISO, startOfDay, differenceInCalendarDays } from "date-fns";
 import { Calendar as CalendarIcon, AlertCircle, X, RotateCcw } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -12,7 +12,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { DateRange } from "react-day-picker";
-import { isEffectiveOffDay } from "@/lib/workday-calc";
+import { isEffectiveOffDay } from "@/lib/calendar/workday-calc";
 
 export type RequestType = "PERMISSION" | "SICK" | "DISPENSATION" | "LEAVE" | "WFH";
 

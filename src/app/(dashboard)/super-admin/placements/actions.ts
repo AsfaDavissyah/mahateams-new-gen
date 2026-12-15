@@ -1,8 +1,8 @@
 "use server";
 
-import { requireAnyRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateRoles, revalidateSchedules, revalidateStudios } from "@/lib/revalidate";
+import { requireAnyRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateRoles, revalidateSchedules, revalidateStudios } from "@/lib/infra/revalidate";
 import type { Prisma } from "@/generated/prisma/client";
 
 type PlacementInput = {

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { type DetailRecord, formatDetailTime, formatDetailTimestamp } from "./detail-dialog-helpers";
 import { DetailLocationTab } from "./detail-location";
-import { isMissedCheckout, MISSED_CHECKOUT_HINT, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
+import { isMissedCheckout, MISSED_CHECKOUT_HINT, MISSED_CHECKOUT_LABEL } from "@/lib/attendance/missed-checkout";
 
 export function DetailTodayTabs({
   record,

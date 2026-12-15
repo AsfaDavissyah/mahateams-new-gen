@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/feedback/page-skeleton";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { LaporanPresensiContent } from "./_components/laporan-presensi-content";
 
 export default async function AttendanceReportPage({

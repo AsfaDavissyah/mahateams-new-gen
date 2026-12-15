@@ -3,8 +3,8 @@ import {
   ATTENDANCE_STATUS_LABEL,
   ATTENDANCE_STATUS_STYLE,
   labelOf,
-} from "@/lib/labels";
-import { cn } from "@/lib/utils";
+} from "@/lib/signals/labels";
+import { cn } from "@/lib/infra/utils";
 
 /** Badge status presensi — label & warna dari lib/labels (F5.4). */
 export function AttendanceStatusBadge({

@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
-import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
+import { cn } from "@/lib/infra/utils";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/attendance/missed-checkout";
 import {
   type AttendanceRecordItem,
   formatDate,

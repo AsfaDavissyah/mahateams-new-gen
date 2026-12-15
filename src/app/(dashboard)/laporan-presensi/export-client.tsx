@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ATTENDANCE_STATUS_LABEL } from "@/lib/labels";
-import { formatDate } from "@/lib/dates";
-import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
+import { ATTENDANCE_STATUS_LABEL } from "@/lib/signals/labels";
+import { formatDate } from "@/lib/calendar/dates";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/attendance/missed-checkout";
 import * as XLSX from "xlsx";
 
 type RecordItem = {

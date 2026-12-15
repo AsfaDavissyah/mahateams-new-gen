@@ -1,18 +1,18 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 import { getTodayPersonalSchedule } from "@/data/schedules";
 import { hasActiveQrCredential } from "@/data/attendance";
 import { getActiveAnnouncements } from "@/data/announcements";
-import { dateOnly, parseMonthKey } from "@/lib/calendar";
+import { dateOnly, parseMonthKey } from "@/lib/calendar/calendar";
 import {
   formatMonthLabel,
   getMonthRange,
   normalizeReportMonth,
   summarizeAttendanceStatuses,
-} from "@/lib/attendance-report";
-import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
-import { getDailySignals } from "@/lib/daily-signals";
+} from "@/lib/attendance/attendance-report";
+import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance/attendance-time";
+import { getDailySignals } from "@/lib/signals/daily-signals";
 import { getMemberMonthlyView } from "@/data/monthly-view";
 
 export { parseMonthKey };

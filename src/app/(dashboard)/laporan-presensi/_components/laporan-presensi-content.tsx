@@ -15,13 +15,13 @@ import {
   getAttendanceStatusGroups,
   getReportDetailRecords,
 } from "@/data/attendance-report";
-import { materializeDailyAlpha } from "@/lib/attendance-alpha";
+import { materializeDailyAlpha } from "@/lib/attendance/attendance-alpha";
 import {
   ATTENDANCE_STATUS_COLOR,
   ATTENDANCE_STATUS_LABEL,
   resolveReportRange,
   summarizeAttendanceStatuses,
-} from "@/lib/attendance-report";
+} from "@/lib/attendance/attendance-report";
 import { AttendanceReportExportClient } from "../export-client";
 import { LaporanPresensiTabsClient } from "../laporan-presensi-tabs-client";
 

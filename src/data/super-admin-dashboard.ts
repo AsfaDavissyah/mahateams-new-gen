@@ -1,14 +1,14 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 import {
   formatMonthLabel,
   getMonthRange,
   normalizeReportMonth,
   summarizeAttendanceStatuses,
-} from "@/lib/attendance-report";
-import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
-import { getDailySignals } from "@/lib/daily-signals";
+} from "@/lib/attendance/attendance-report";
+import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance/attendance-time";
+import { getDailySignals } from "@/lib/signals/daily-signals";
 import {
   getRawDailyTrendAllStudios,
   buildDailyTrend,

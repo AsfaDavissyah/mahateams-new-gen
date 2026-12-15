@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { WfhForm } from "@/app/(dashboard)/member/presensi/wfh-form";
-import { WfoJournalForm } from "@/app/(dashboard)/member/presensi/wfo-journal-form";
-import { cn } from "@/lib/utils";
+import { WfhForm } from "@/app/(dashboard)/member/presensi/_components/wfh-form";
+import { WfoJournalForm } from "@/app/(dashboard)/member/presensi/_components/wfo-journal-form";
+import { cn } from "@/lib/infra/utils";
 import { type AdminDashboardData, formatFullDate, formatTime, statusColor, statusLabel } from "./admin-dashboard-types";
 
 export function PersonalTodayCard({

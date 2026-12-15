@@ -1,5 +1,5 @@
-import { notifyMissedCheckoutRecords } from "@/lib/missed-checkout-notify";
-import { CACHE_TAGS, expireTagFromHandler } from "@/lib/cache-tags";
+import { notifyMissedCheckoutRecords } from "@/lib/attendance/missed-checkout-notify";
+import { CACHE_TAGS, expireTagFromHandler } from "@/lib/infra/cache-tags";
 
 export const dynamic = "force-dynamic";
 

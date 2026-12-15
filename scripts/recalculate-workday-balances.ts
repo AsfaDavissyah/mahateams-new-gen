@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { prisma } from "../src/lib/prisma";
+import { prisma } from "../src/lib/infra/prisma";
 
 async function isExtraWorkday(attendanceDate: Date, studioId: string): Promise<boolean> {
   const dateObj = new Date(attendanceDate);

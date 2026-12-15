@@ -2,5 +2,5 @@
 // File sumber punya directive "use server" masing-masing; barrel HANYA
 // re-export (tanpa directive) karena "use server" melarang non-async export.
 
-export { loginAction, logoutAction } from "./login";
-export { loginAndAttendWithQrAction, verifyQrUserAction } from "./qr-login";
+export { loginAction, logoutAction } from "./_actions/login";
+export { loginAndAttendWithQrAction, verifyQrUserAction } from "./_actions/qr-login";

@@ -9,10 +9,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { StatCard } from "@/components/shared/card/stat-card";
 import { SubmitButton } from "@/components/shared/form/submit-button";
-import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
-import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
-import { cn } from "@/lib/utils";
-import type { PersonalCalendarMonthData } from "@/lib/calendar";
+import { ActiveAnnouncementsClient } from "@/components/widgets/active-announcements-client";
+import { PersonalWorkCalendarClient } from "@/components/widgets/personal-work-calendar-client";
+import { cn } from "@/lib/infra/utils";
+import type { PersonalCalendarMonthData } from "@/lib/calendar/calendar";
 import { createPersonalQrCredentialAction } from "@/app/(dashboard)/member/presensi/actions";
 import type { AdminDashboardData } from "./admin-dashboard-types";
 import { ApprovalsSummaryCard } from "./approvals-summary-card";

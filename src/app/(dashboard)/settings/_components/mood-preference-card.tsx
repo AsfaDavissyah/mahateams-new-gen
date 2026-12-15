@@ -7,8 +7,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/shared/form/submit-button";
-import { MOODS } from "@/lib/moods";
-import { cn } from "@/lib/utils";
+import { MOODS } from "@/lib/signals/moods";
+import { cn } from "@/lib/infra/utils";
 import { updateMoodAction } from "../actions";
 
 /** Card for updating daily mood and optional mood note (non-Super-Admin users). */

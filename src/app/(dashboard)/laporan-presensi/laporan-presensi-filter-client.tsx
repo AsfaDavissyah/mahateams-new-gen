@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { RangePicker } from "@/components/shared/filters/range-picker";
-import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance-report";
+import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance/attendance-report";
 
 function defaultFromKey() {
   const now = new Date();

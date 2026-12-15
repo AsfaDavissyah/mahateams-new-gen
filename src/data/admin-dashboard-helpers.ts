@@ -1,8 +1,8 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
-import { getIndonesianHolidays } from "@/lib/calendar";
+import { prisma } from "@/lib/infra/prisma";
+import { getIndonesianHolidays } from "@/lib/calendar/calendar";
 
 export type DailyTrendPoint = {
   date: string;

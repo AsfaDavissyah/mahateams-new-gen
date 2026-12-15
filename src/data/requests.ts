@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 import { attachUrls } from "@/data/attachments";
 
 export type MemberRequestItem = {

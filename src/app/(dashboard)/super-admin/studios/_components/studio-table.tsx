@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { TableCard } from "@/components/shared/card/table-card";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 import { WEEKDAYS, type Studio } from "./studio-types";
 
 export function StudioTable({

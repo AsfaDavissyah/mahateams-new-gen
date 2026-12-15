@@ -7,8 +7,8 @@ import { TableHead } from "@/components/ui/table";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
-import { AttachmentViewer } from "@/components/attachment-viewer";
-import { formatDate } from "@/lib/dates";
+import { AttachmentViewer } from "@/components/widgets/attachment-viewer";
+import { formatDate } from "@/lib/calendar/dates";
 import {
   type CorrectionItem,
   type RequestItem,

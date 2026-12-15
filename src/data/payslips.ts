@@ -1,8 +1,8 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
-import { CACHE_TAGS } from "@/lib/cache-tags";
-import { prisma } from "@/lib/prisma";
+import { CACHE_TAGS } from "@/lib/infra/cache-tags";
+import { prisma } from "@/lib/infra/prisma";
 
 /** Payslip by id (untuk halaman cetak, tanpa tarik blob pdfDataUrl ke HTML RSC). */
 export async function getPayslipById(id: string) {

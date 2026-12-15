@@ -1,4 +1,4 @@
-import { formatDate as formatUtcDate } from "@/lib/dates";
+import { formatDate as formatUtcDate } from "@/lib/calendar/dates";
 
 export type DetailRecord = {
   id: string;

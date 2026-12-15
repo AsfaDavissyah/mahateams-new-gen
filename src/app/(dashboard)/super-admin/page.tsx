@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import { ConfettiTrigger } from "@/components/confetti-trigger";
+import { ConfettiTrigger } from "@/components/widgets/confetti-trigger";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/feedback/page-skeleton";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { SuperAdminContent } from "./_components/super-admin-content";
 
 export default async function SuperAdminDashboardPage({

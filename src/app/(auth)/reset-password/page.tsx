@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Terminal } from "lucide-react";
 import { SubmitButton } from "@/components/shared/form/submit-button";
-import { PasswordInput } from "@/components/password-input";
+import { PasswordInput } from "@/components/shared/form/password-input";
 import {
   Field,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { resetPasswordAction } from "./actions";
-import { ToastNotificationListener } from "@/components/toast-notification-listener";
+import { ToastNotificationListener } from "@/components/providers/toast-notification-listener";
 
 const errorMessages: Record<string, string> = {
   invalid: "Link reset tidak valid, sudah digunakan, atau sudah kedaluwarsa.",

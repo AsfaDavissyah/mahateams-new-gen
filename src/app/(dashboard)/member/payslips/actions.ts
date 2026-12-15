@@ -1,7 +1,7 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { requireUser } from "@/lib/auth/auth";
 
 export async function getMemberPayslips() {
   const user = await requireUser();

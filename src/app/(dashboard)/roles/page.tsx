@@ -1,6 +1,6 @@
-import { requireUser } from "@/lib/auth";
-import { ensureAnnualLeaveForActiveTeams } from "@/lib/annual-leave";
-import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
+import { requireUser } from "@/lib/auth/auth";
+import { ensureAnnualLeaveForActiveTeams } from "@/lib/calendar/annual-leave";
+import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance/attendance-time";
 import {
   getUsersDirectory,
   getStudiosForScope,

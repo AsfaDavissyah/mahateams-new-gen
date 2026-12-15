@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { dateOnly, formatDateKey, getCalendarDays, parseMonthKey } from "@/lib/calendar";
-import { cn } from "@/lib/utils";
+import { dateOnly, formatDateKey, getCalendarDays, parseMonthKey } from "@/lib/calendar/calendar";
+import { cn } from "@/lib/infra/utils";
 import {
   batchSetScheduleAction,
   fetchScheduleDataAction,

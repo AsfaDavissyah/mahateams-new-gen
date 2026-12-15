@@ -1,12 +1,12 @@
 import { Terminal } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import {
   getTodayAttendanceSummary,
   getStudioPolicyForCheckout,
 } from "@/data/attendance";
-import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
-import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
-import { QrLoginScanner } from "@/app/(auth)/login/qr-login-scanner";
+import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance/attendance-time";
+import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/attendance/checkout-policy";
+import { QrLoginScanner } from "@/app/(auth)/login/_components/qr-login-scanner";
 
 export default async function CheckoutPage() {
   const currentUser = await requireUser();

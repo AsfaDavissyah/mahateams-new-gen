@@ -12,7 +12,7 @@ import {
 import { SectionCard } from "@/components/shared/card/section-card";
 import { TableCard } from "@/components/shared/card/table-card";
 import type { getSuperAdminDashboardData } from "@/data/super-admin-dashboard";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 
 type DashboardData = Awaited<ReturnType<typeof getSuperAdminDashboardData>>;
 

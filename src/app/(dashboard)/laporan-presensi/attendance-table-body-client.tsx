@@ -2,9 +2,9 @@
 
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { getMood } from "@/lib/moods";
-import { formatDate } from "@/lib/dates";
-import { isMissedCheckout, MISSED_CHECKOUT_HINT, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
+import { getMood } from "@/lib/signals/moods";
+import { formatDate } from "@/lib/calendar/dates";
+import { isMissedCheckout, MISSED_CHECKOUT_HINT, MISSED_CHECKOUT_LABEL } from "@/lib/attendance/missed-checkout";
 import type { DetailRecord } from "./attendance-detail-dialog";
 
 type Props = {

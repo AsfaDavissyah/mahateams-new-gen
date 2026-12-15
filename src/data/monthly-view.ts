@@ -1,7 +1,7 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
-import { getIndonesianHolidays } from "@/lib/calendar";
+import { prisma } from "@/lib/infra/prisma";
+import { getIndonesianHolidays } from "@/lib/calendar/calendar";
 
 /** Data kalender bulanan member: attendance, piket, event, holiday. */
 export async function getMemberMonthlyView(

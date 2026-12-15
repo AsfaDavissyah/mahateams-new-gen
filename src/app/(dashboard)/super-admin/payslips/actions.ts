@@ -1,9 +1,9 @@
 "use server";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
-import { revalidatePayslips } from "@/lib/revalidate";
-import { requireRole } from "@/lib/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidatePayslips } from "@/lib/infra/revalidate";
+import { requireRole } from "@/lib/auth/auth";
 
 const MONTH_NAMES = [
   "Januari", "Februari", "Maret", "April", "Mei", "Juni",

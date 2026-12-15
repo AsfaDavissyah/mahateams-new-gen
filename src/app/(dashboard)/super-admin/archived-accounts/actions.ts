@@ -1,9 +1,9 @@
 "use server";
 
-import { requireAnyRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateArchivedAccounts, revalidateRoles } from "@/lib/revalidate";
-import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
+import { requireAnyRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateArchivedAccounts, revalidateRoles } from "@/lib/infra/revalidate";
+import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance/attendance-time";
 import type { RestoreAccountOptions } from "./_components/archived-account-types";
 
 export async function restoreAccountAction(userId: string, options: RestoreAccountOptions = { actionType: "DIRECT" }) {

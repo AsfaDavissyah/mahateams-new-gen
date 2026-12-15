@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { type DetailRecord, formatDetailDate, formatDetailTime } from "./detail-dialog-helpers";
-import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/missed-checkout";
+import { isMissedCheckout, MISSED_CHECKOUT_LABEL } from "@/lib/attendance/missed-checkout";
 
 export function DetailTimeline({
   historyRecords,

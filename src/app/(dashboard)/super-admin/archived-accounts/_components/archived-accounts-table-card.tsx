@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { TableCard } from "@/components/shared/card/table-card";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
-import { formatDateTimeJakarta as formatDate } from "@/lib/dates";
-import { ROLE_LABEL } from "@/lib/roles";
+import { formatDateTimeJakarta as formatDate } from "@/lib/calendar/dates";
+import { ROLE_LABEL } from "@/lib/auth/roles";
 import type { AccountStatus, MemberStatus, UserRole } from "@/generated/prisma/client";
 
 export type ArchivedUser = {

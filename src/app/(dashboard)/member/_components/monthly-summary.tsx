@@ -3,8 +3,8 @@ import {
 } from "lucide-react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { StatCard } from "@/components/shared/card/stat-card";
-import { cn } from "@/lib/utils";
-import type { AttendanceSummary } from "@/lib/attendance-report";
+import { cn } from "@/lib/infra/utils";
+import type { AttendanceSummary } from "@/lib/attendance/attendance-report";
 
 export function MemberMonthlySummary({
   memberStatus,

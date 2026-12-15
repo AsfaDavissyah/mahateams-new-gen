@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import { ConfettiTrigger } from "@/components/confetti-trigger";
-import { ToastNotificationListener } from "@/components/toast-notification-listener";
+import { ConfettiTrigger } from "@/components/widgets/confetti-trigger";
+import { ToastNotificationListener } from "@/components/providers/toast-notification-listener";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/feedback/page-skeleton";
-import { attendanceErrorMessages, attendanceSuccessMessages, attendanceWarningMessages } from "@/lib/attendance-messages";
-import { isBirthdayToday } from "@/lib/attendance-time";
-import { requireUser } from "@/lib/auth";
+import { attendanceErrorMessages, attendanceSuccessMessages, attendanceWarningMessages } from "@/lib/attendance/attendance-messages";
+import { isBirthdayToday } from "@/lib/attendance/attendance-time";
+import { requireUser } from "@/lib/auth/auth";
 import { AdminDashboardContent } from "./_components/admin-dashboard-content";
 
 export default async function AdminDashboardPage({

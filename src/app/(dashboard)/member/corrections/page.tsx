@@ -14,14 +14,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ToastNotificationListener } from "@/components/toast-notification-listener";
-import { requireUser } from "@/lib/auth";
+import { ToastNotificationListener } from "@/components/providers/toast-notification-listener";
+import { requireUser } from "@/lib/auth/auth";
 import {
   ATTENDANCE_STATUS_LABEL,
   ATTENDANCE_STATUS_STYLE,
   REQUEST_STATUS_LABEL,
   REQUEST_STATUS_STYLE,
-} from "@/lib/labels";
+} from "@/lib/signals/labels";
 import {
   getActiveAttendancePolicy,
   getCorrectableRecords,
@@ -29,12 +29,12 @@ import {
   getMemberCorrectionHistory,
 } from "@/data/corrections";
 import { createCorrectionAction, cancelCorrectionAction } from "./actions";
-import { getJakartaDateKey } from "@/lib/attendance-time";
+import { getJakartaDateKey } from "@/lib/attendance/attendance-time";
 import { CorrectionFormClient } from "./correction-form-client";
-import { getHelpRules, getMaxCorrectionDays } from "@/lib/default-help-rules";
+import { getHelpRules, getMaxCorrectionDays } from "@/lib/signals/default-help-rules";
 
-import { AttachmentViewer } from "@/components/attachment-viewer";
-import { formatDate } from "@/lib/dates";
+import { AttachmentViewer } from "@/components/widgets/attachment-viewer";
+import { formatDate } from "@/lib/calendar/dates";
 import { SectionCard } from "@/components/shared/card/section-card";
 import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";

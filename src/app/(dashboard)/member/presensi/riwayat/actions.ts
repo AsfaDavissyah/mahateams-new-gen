@@ -1,7 +1,7 @@
 "use server";
 
-import { requireAnyRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { requireAnyRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
 import type { AttendanceRecordItem, MonthlyStats } from "./riwayat-presensi-table-client";
 
 export async function fetchMonthlyAttendanceAction(monthKey: string): Promise<{

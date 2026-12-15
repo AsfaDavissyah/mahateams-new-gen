@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation";
 import type { MemberStatus, RequestType } from "@/generated/prisma/client";
-import { requireAnyRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateAdminDashboard, revalidateAttendanceRiwayat, revalidateRequests } from "@/lib/revalidate";
-import { getRequestBalanceImpact } from "@/lib/workday-balance";
+import { requireAnyRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateAdminDashboard, revalidateAttendanceRiwayat, revalidateRequests } from "@/lib/infra/revalidate";
+import { getRequestBalanceImpact } from "@/lib/calendar/workday-balance";
 
 type Reviewer = {
   id: string;
@@ -131,7 +131,7 @@ async function reviewRequestCore(requestId: string, approve: boolean, reviewer: 
     }
   }
 
-  const { calculateEffectiveWorkdays } = await import("@/lib/workday-calc");
+  const { calculateEffectiveWorkdays } = await import("@/lib/calendar/workday-calc");
   const startDateStr = request.startDate.toISOString().split("T")[0];
   const endDateStr = request.endDate.toISOString().split("T")[0];
   const { workingDays } = calculateEffectiveWorkdays({

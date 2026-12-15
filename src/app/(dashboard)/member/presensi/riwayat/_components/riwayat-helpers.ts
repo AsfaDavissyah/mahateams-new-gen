@@ -1,5 +1,5 @@
-import { formatDate as formatUtcDate } from "@/lib/dates";
-import { ATTENDANCE_STATUS_LABEL } from "@/lib/labels";
+import { formatDate as formatUtcDate } from "@/lib/calendar/dates";
+import { ATTENDANCE_STATUS_LABEL } from "@/lib/signals/labels";
 
 export type AttendanceRecordItem = {
   id: string;

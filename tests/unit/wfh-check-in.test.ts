@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { claimAlphaAsWfhCheckIn } from "@/lib/wfh-check-in";
+import { claimAlphaAsWfhCheckIn } from "@/lib/attendance/wfh-check-in";
 import type { Prisma } from "@/generated/prisma/client";
 
 // Unit test tanpa DB — tx di-mock. Fokus perilaku refund saldo alpha

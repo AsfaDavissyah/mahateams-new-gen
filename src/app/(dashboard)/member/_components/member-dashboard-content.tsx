@@ -1,10 +1,10 @@
-import { ActiveAnnouncementsClient } from "@/components/active-announcements-client";
-import { DailySignalsBanner } from "@/components/daily-signals-banner";
-import { PersonalWorkCalendarClient } from "@/components/personal-work-calendar-client";
+import { ActiveAnnouncementsClient } from "@/components/widgets/active-announcements-client";
+import { DailySignalsBanner } from "@/components/widgets/daily-signals-banner";
+import { PersonalWorkCalendarClient } from "@/components/widgets/personal-work-calendar-client";
 import { getPersonalWorkCalendarMonthData } from "@/data/calendar";
 import { getMemberDashboardData, parseMonthKey } from "@/data/member-dashboard";
-import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
-import { getHelpRules } from "@/lib/default-help-rules";
+import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/attendance/checkout-policy";
+import { getHelpRules } from "@/lib/signals/default-help-rules";
 import { MemberMonthlySummary } from "./monthly-summary";
 import { MemberCheckinCard } from "./checkin-card";
 import { MemberAdminNotesCard, MemberSidebarExtras } from "./qr-card-panel";

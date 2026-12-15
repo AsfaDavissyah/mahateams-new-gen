@@ -23,7 +23,7 @@ const eslintConfig = defineConfig([
         {
           paths: [
             {
-              name: "@/lib/prisma",
+              name: "@/lib/infra/prisma",
               message: "Akses DB dari UI/route harus lewat src/data/** atau Server Actions.",
             },
           ],

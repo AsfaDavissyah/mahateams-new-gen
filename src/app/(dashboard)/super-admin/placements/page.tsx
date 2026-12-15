@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getPlacementsAdminData } from "@/data/placements";
 import { PlacementsClient } from "./placements-client";
 import { PageHeader } from "@/components/shared/page-header";

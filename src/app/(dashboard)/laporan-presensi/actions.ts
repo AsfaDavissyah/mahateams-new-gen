@@ -1,8 +1,8 @@
 "use server";
 
-import { requireAnyRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateAttendanceRiwayat } from "@/lib/revalidate";
+import { requireAnyRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateAttendanceRiwayat } from "@/lib/infra/revalidate";
 
 export async function updateJournalAction(
   recordId: string,

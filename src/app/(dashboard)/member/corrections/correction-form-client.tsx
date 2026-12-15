@@ -7,8 +7,8 @@ import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDate } from "@/lib/dates";
-import { CorrectionRecordPicker } from "./correction-record-picker";
+import { formatDate } from "@/lib/calendar/dates";
+import { CorrectionRecordPicker } from "./_components/correction-record-picker";
 import {
   CORRECTION_HELPER_TEXT,
   CORRECTION_VARIANT_STYLE,

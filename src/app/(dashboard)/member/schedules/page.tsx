@@ -1,18 +1,18 @@
 import { CalendarClock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import {
   getMonthlyPersonalSchedules,
   getTodayPersonalSchedule,
 } from "@/data/schedules";
-import { getMonthRange } from "@/lib/attendance-report";
-import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance-time";
+import { getMonthRange } from "@/lib/attendance/attendance-report";
+import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance/attendance-time";
 import { SectionCard } from "@/components/shared/card/section-card";
 import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { formatDate as formatUtcDate } from "@/lib/dates";
+import { formatDate as formatUtcDate } from "@/lib/calendar/dates";
 
 function formatDate(date: Date) {
   return formatUtcDate(date, true);

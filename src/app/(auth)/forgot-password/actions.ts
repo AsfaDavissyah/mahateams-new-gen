@@ -1,12 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { sendEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/infra/email";
 import {
   createPasswordResetToken,
   getPasswordResetExpiry,
-} from "@/lib/password-reset";
-import { prisma } from "@/lib/prisma";
+} from "@/lib/auth/password-reset";
+import { prisma } from "@/lib/infra/prisma";
 
 function getAppUrl() {
   return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");

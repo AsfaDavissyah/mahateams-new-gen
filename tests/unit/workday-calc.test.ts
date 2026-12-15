@@ -3,7 +3,7 @@ import {
   calculateEffectiveWorkdays,
   getDurationLabel,
   isEffectiveOffDay,
-} from "@/lib/workday-calc";
+} from "@/lib/calendar/workday-calc";
 
 // Local-time constructors keep the test independent of the machine timezone,
 // because workday-calc formats dates with date-fns in local time.

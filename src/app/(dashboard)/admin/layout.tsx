@@ -1,4 +1,4 @@
-import { requireAnyRole } from "@/lib/auth";
+import { requireAnyRole } from "@/lib/auth/auth";
 
 export default async function AdminLayout({
   children,

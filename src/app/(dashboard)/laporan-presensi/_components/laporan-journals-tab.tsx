@@ -5,8 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { TabsContent } from "@/components/ui/tabs";
 import { TableCard } from "@/components/shared/card/table-card";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
-import { formatDate } from "@/lib/dates";
-import { getMood } from "@/lib/moods";
+import { formatDate } from "@/lib/calendar/dates";
+import { getMood } from "@/lib/signals/moods";
 import type { DetailRecord } from "../attendance-detail-dialog";
 import { LaporanPaginationFooter } from "./laporan-pagination-footer";
 

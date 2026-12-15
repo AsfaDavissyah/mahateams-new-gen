@@ -6,7 +6,7 @@ import {
   getJakartaMinutes,
   isBirthdayToday,
   timeToMinutes,
-} from "@/lib/attendance-time";
+} from "@/lib/attendance/attendance-time";
 
 describe("dateOnlyFromKey", () => {
   it("returns UTC midnight for a date key", () => {

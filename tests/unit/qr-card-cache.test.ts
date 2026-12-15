@@ -8,7 +8,7 @@ import {
   isIfNoneMatchHit,
   setCachedQrCardBinary,
   setCachedQrCardSvg,
-} from "@/lib/qr-card-cache";
+} from "@/lib/attendance/qr-card-cache";
 
 describe("qr-card-cache", () => {
   const baseInput = {

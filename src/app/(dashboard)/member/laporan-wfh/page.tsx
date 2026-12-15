@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getMonthlyWorkJournal } from "@/data/schedules";
-import { parseMonthKey, formatMonthLabel } from "@/lib/calendar";
+import { parseMonthKey, formatMonthLabel } from "@/lib/calendar/calendar";
 import { LaporanWfhClient } from "./laporan-wfh-client";
 import { PageHeader } from "@/components/shared/page-header";
 

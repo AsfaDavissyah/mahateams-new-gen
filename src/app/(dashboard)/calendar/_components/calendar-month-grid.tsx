@@ -1,7 +1,7 @@
 "use client";
 
-import { EVENT_TYPE_CONFIG } from "../page-config";
-import { cn } from "@/lib/utils";
+import { EVENT_TYPE_CONFIG } from "./page-config";
+import { cn } from "@/lib/infra/utils";
 import type { CalendarEvent } from "./calendar-types";
 
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

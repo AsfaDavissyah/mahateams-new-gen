@@ -3,7 +3,7 @@
 import { MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { TabsContent } from "@/components/ui/tabs";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 import { type DetailRecord, formatLocationValidation } from "./detail-dialog-helpers";
 
 export function DetailLocationTab({

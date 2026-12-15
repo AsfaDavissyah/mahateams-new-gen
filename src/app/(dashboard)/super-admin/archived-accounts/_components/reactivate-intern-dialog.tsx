@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/shared/form/form-dialog";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
-import { formatDate as formatSimpleDate } from "@/lib/dates";
+import { formatDate as formatSimpleDate } from "@/lib/calendar/dates";
 import { restoreAccountAction } from "../actions";
 import type { RestoreAccountOptions } from "./archived-account-types";
 import type { ArchivedUser } from "./archived-accounts-table-card";

@@ -1,7 +1,7 @@
 import "server-only";
 
-import { getAttachmentRouteUrl, type AttachmentKind } from "@/lib/attachment-utils";
-import { prisma } from "@/lib/prisma";
+import { getAttachmentRouteUrl, type AttachmentKind } from "@/lib/attendance/attachment-utils";
+import { prisma } from "@/lib/infra/prisma";
 
 /** Attach on-demand `/api/attachments/...` URLs without pulling base64 blobs in list queries. */
 export async function attachUrls<T extends { id: string }>(

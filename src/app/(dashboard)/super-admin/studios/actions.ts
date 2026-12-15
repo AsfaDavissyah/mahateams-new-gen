@@ -1,8 +1,8 @@
 "use server";
 
-import { requireAnyRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateSettings, revalidateStudios } from "@/lib/revalidate";
+import { requireAnyRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateSettings, revalidateStudios } from "@/lib/infra/revalidate";
 
 type StudioInput = {
   name: string;

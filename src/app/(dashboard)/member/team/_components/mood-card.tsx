@@ -1,7 +1,7 @@
 import { Smile, Clock, UserX } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { getMood } from "@/lib/moods";
+import { getMood } from "@/lib/signals/moods";
 
 export type TeamMoodUser = {
   id: string;

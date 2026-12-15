@@ -1,5 +1,5 @@
-import { requireUser } from "@/lib/auth";
-import { DashboardShell } from "@/components/dashboard-shell";
+import { requireUser } from "@/lib/auth/auth";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 
 export default async function DashboardLayout({
   children,

@@ -1,19 +1,19 @@
 import { redirect } from "next/navigation";
 import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/password-input";
+import { PasswordInput } from "@/components/shared/form/password-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth/auth";
 import {
   getTodayAttendanceSummary,
   getStudioPolicyForCheckout,
 } from "@/data/attendance";
 import { getTodayPersonalSchedule } from "@/data/schedules";
-import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance-time";
-import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/checkout-policy";
+import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance/attendance-time";
+import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/attendance/checkout-policy";
 import { loginAction } from "./actions";
-import { QrLoginScanner } from "./qr-login-scanner";
-import { ToastNotificationListener } from "@/components/toast-notification-listener";
+import { QrLoginScanner } from "./_components/qr-login-scanner";
+import { ToastNotificationListener } from "@/components/providers/toast-notification-listener";
 import { Terminal } from "lucide-react";
 import {
   Field,

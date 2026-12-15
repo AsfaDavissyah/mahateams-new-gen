@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 
 export type ReportScope = {

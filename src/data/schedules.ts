@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 
 /** Jadwal kerja personal sebulan + jadwal hari tertentu. */
 export async function getMonthlyPersonalSchedules(

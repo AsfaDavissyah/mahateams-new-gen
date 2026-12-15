@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getArchivedAccounts } from "@/data/payslips";
 import { ArchivedAccountsClient } from "./archived-accounts-client";
 import { PageHeader } from "@/components/shared/page-header";

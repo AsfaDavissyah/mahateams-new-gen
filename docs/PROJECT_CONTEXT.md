@@ -45,12 +45,13 @@ Versi aktual (dari `package.json`):
 
 ```txt
 src/
-  app/                 route + server action per fitur
-  components/          shell dashboard, nav, dan ui/ (shadcn)
+  app/                 route + server action per fitur (_components/ & _actions/)
+  components/          layout/, providers/, widgets/, shared/, ui/ (shadcn)
+  data/                Data Access Layer server-only per entitas
   generated/prisma/    Prisma Client hasil generate (committed)
   hooks/               use-mobile
-  lib/                 domain logic murni + infra (lihat inventory di bawah)
-  middleware.ts        guard lapis pertama
+  lib/                 infra/, auth/, attendance/, calendar/, signals/, validation/
+  proxy.ts             guard lapis pertama (Next.js 16 proxy)
 prisma/
   schema.prisma        20 model
   seed.mjs             seed data preview
@@ -60,11 +61,11 @@ scripts/               seed-scenarios.ts, recalculate-workday-balances.ts
 docs/                  dokumen konteks, aturan domain, panduan testing
 ```
 
-Catatan: `middleware.ts` ada di **`src/middleware.ts`**, bukan root project.
+Catatan: `proxy.ts` ada di **`src/proxy.ts`**, bukan root project.
 
 ## Arsitektur Auth & Guard
 
-Auth custom di `src/lib/auth.ts`. Tidak ada NextAuth.
+Auth custom di `src/lib/auth/auth.ts`. Tidak ada NextAuth.
 
 **Mekanisme sesi**
 
@@ -76,8 +77,8 @@ Auth custom di `src/lib/auth.ts`. Tidak ada NextAuth.
 
 **Tiga lapis proteksi**
 
-1. **`src/middleware.ts`** — cek cookie ada, formatnya ≥3 bagian, dan `expiresAt` belum lewat. **Tidak memverifikasi signature.** Matcher: `/member`, `/admin`, `/super-admin`, `/roles`, `/schedules`, `/laporan-presensi`.
-2. **`requireUser()` / `requireRole()` / `requireAnyRole()`** di `src/lib/auth.ts` — verifikasi HMAC penuh dan query user dengan `accountStatus: ACTIVE`. Ini lapisan yang sesungguhnya menahan akses.
+1. **`src/proxy.ts`** — cek cookie ada, formatnya ≥3 bagian, dan `expiresAt` belum lewat. **Tidak memverifikasi signature.** Matcher mencakup semua prefix dashboard.
+2. **`requireUser()` / `requireRole()` / `requireAnyRole()`** di `src/lib/auth/auth.ts` — verifikasi HMAC penuh dan query user dengan `accountStatus: ACTIVE`. Ini lapisan yang sesungguhnya menahan akses.
 3. **Guard di dalam Server Action** — setiap action memanggil `requireAnyRole([...])` sendiri, plus validasi kepemilikan data.
 
 Route yang **tidak** dimatch middleware (`/settings`, `/piket`, `/calendar`, `/notifications`, `/checkout`, `/payslip`) tetap aman karena page-nya memanggil `getCurrentUser()` dan redirect sendiri.

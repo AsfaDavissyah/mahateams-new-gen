@@ -10,7 +10,7 @@ import { InfoBanner } from "@/components/shared/card/info-banner";
 import { SectionCard } from "@/components/shared/card/section-card";
 import { StatCard } from "@/components/shared/card/stat-card";
 import { TableCard } from "@/components/shared/card/table-card";
-import { DashboardCharts } from "@/components/dashboard-charts";
+import { DashboardCharts } from "@/components/widgets/dashboard-charts";
 import { type AdminDashboardData, formatTime, statusColor, statusLabel } from "./admin-dashboard-types";
 import { AnnouncementForm } from "./announcement-form";
 import { QuickApprove } from "./quick-approve";

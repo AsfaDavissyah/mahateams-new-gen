@@ -2,7 +2,7 @@ import { Bell, Check, Mail, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SubmitButton } from "@/components/shared/form/submit-button";
 import { Card, CardContent } from "@/components/ui/card";
-import { requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth/auth";
 import { getNotificationInbox } from "@/data/notifications";
 import { PageHeader } from "@/components/shared/page-header";
 import {

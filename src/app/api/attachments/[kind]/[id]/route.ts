@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { isIfNoneMatchHit } from "@/lib/qr-card-cache";
+import { requireUser } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { isIfNoneMatchHit } from "@/lib/attendance/qr-card-cache";
 import {
   buildAttachmentEtag,
   parseBase64DataUrl,
   type AttachmentKind,
-} from "@/lib/attachment-utils";
+} from "@/lib/attendance/attachment-utils";
 
 async function canAdminAccessTarget(
   actor: { role: string; defaultStudioId: string | null },

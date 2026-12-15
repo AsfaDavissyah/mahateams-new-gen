@@ -3,7 +3,7 @@
 import { Building2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/shared/filters/search-input";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/infra/utils";
 import { accountStatusLabel } from "./roles-helpers";
 
 type Props = {

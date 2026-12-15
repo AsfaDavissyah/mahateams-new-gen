@@ -12,15 +12,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DailySignalsBanner } from "@/components/daily-signals-banner";
-import { DashboardCharts } from "@/components/dashboard-charts";
+import { DailySignalsBanner } from "@/components/widgets/daily-signals-banner";
+import { DashboardCharts } from "@/components/widgets/dashboard-charts";
 import { InfoBanner } from "@/components/shared/card/info-banner";
 import { StatCard } from "@/components/shared/card/stat-card";
 import { TableCard } from "@/components/shared/card/table-card";
 import { getSuperAdminDashboardData } from "@/data/super-admin-dashboard";
-import { normalizeReportMonth } from "@/lib/attendance-report";
-import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/labels";
-import { RecentAttendanceTableClient } from "../recent-attendance-table-client";
+import { normalizeReportMonth } from "@/lib/attendance/attendance-report";
+import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/signals/labels";
+import { RecentAttendanceTableClient } from "./recent-attendance-table-client";
 import { SuperAdminOperationsGrid } from "./super-admin-operations-grid";
 
 type Props = {

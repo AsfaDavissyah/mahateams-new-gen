@@ -14,10 +14,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ToastNotificationListener } from "@/components/toast-notification-listener";
-import { AttachmentViewer } from "@/components/attachment-viewer";
-import { requireUser } from "@/lib/auth";
-import { getHelpRules } from "@/lib/default-help-rules";
+import { ToastNotificationListener } from "@/components/providers/toast-notification-listener";
+import { AttachmentViewer } from "@/components/widgets/attachment-viewer";
+import { requireUser } from "@/lib/auth/auth";
+import { getHelpRules } from "@/lib/signals/default-help-rules";
 import {
   getAnnualLeaveBalance,
   getMemberRequests,
@@ -30,8 +30,8 @@ import { SectionCard } from "@/components/shared/card/section-card";
 import { TableCard } from "@/components/shared/card/table-card";
 import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { formatDate } from "@/lib/dates";
-import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL, REQUEST_TYPE_STYLE } from "@/lib/labels";
+import { formatDate } from "@/lib/calendar/dates";
+import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL, REQUEST_TYPE_STYLE } from "@/lib/signals/labels";
 
 const requestTypeLabel = REQUEST_TYPE_LABEL;
 

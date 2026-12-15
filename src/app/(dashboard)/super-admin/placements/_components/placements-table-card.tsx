@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { TableCard } from "@/components/shared/card/table-card";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
-import { formatDate } from "@/lib/dates";
-import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/calendar/dates";
+import { cn } from "@/lib/infra/utils";
 import {
   PLACEMENT_STATUS_COLOR,
   PLACEMENT_STATUS_LABEL,

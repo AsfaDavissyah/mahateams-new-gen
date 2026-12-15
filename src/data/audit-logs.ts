@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/infra/prisma";
 
 /** Audit logs terfilter + entity list + actors untuk filter dropdown. */
 export async function getAuditLogsData({

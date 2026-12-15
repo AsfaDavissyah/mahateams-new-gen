@@ -1,10 +1,10 @@
 "use server";
-import { getIndonesianHolidays } from "@/lib/calendar";
+import { getIndonesianHolidays } from "@/lib/calendar/calendar";
 
 
-import { requireRole } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { revalidateCalendar, revalidateSchedules, revalidateSettings } from "@/lib/revalidate";
+import { requireRole } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { revalidateCalendar, revalidateSchedules, revalidateSettings } from "@/lib/infra/revalidate";
 
 // ─── Type ───────────────────────────────────────────────────────────────────
 

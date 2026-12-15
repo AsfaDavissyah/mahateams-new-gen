@@ -1,8 +1,8 @@
 "use server";
 
-import { requireRole, requireUser, hashPassword } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { getSecurityPinError } from "@/lib/security-pin";
+import { requireRole, requireUser, hashPassword } from "@/lib/auth/auth";
+import { prisma } from "@/lib/infra/prisma";
+import { getSecurityPinError } from "@/lib/auth/security-pin";
 import {
   revalidateAdminDashboard,
   revalidateAttendance,
@@ -11,7 +11,7 @@ import {
   revalidateRequests,
   revalidateSchedules,
   revalidateSettings,
-} from "@/lib/revalidate";
+} from "@/lib/infra/revalidate";
 
 // ─── WeeklyWorkRule upsert (bulk 7 hari per studio) ─────────────────────────
 
@@ -176,7 +176,7 @@ export async function updateMoodAction(formData: FormData) {
 
 export async function updateUserPinAction(formData: FormData): Promise<{ success: boolean; error?: string }> {
   const actor = await requireUser();
-  const { hashPin, verifyPin, verifyPassword } = await import("@/lib/auth");
+  const { hashPin, verifyPin, verifyPassword } = await import("@/lib/auth/auth");
 
   const currentVerification = String(formData.get("currentVerification") ?? "").trim();
   const newPin = String(formData.get("newPin") ?? "").trim();
@@ -272,42 +272,6 @@ export async function updateStudioPolicyAction(
   revalidateAttendance();
 }
 
-// ─── Update Studio Geofence & Location ───────────────────────────────────────
-
-export async function updateStudioGeofenceAction(
-  studioId: string,
-  geofenceData: {
-    latitude: number | null;
-    longitude: number | null;
-    radiusMeters: number;
-  }
-) {
-  const user = await requireRole("SUPER_ADMIN");
-
-  const isGlobalSuperAdmin = user.role === "SUPER_ADMIN";
-  if (!isGlobalSuperAdmin && studioId !== user.defaultStudioId) {
-    throw new Error("Anda hanya diperbolehkan mengubah geofence untuk studio Anda sendiri.");
-  }
-
-  // Verify studio exists
-  const studio = await prisma.studio.findUnique({
-    where: { id: studioId },
-    select: { id: true },
-  });
-  if (!studio) throw new Error("Studio tidak ditemukan.");
-
-  await prisma.studio.update({
-    where: { id: studioId },
-    data: {
-      latitude: geofenceData.latitude,
-      longitude: geofenceData.longitude,
-      radiusMeters: geofenceData.radiusMeters,
-    },
-  });
-
-  revalidateSettings();
-}
-
 export async function updateHelpRulesAction(rules: {
   rules_wfo: string;
   rules_leave_sick: string;
@@ -384,22 +348,6 @@ export async function updateHelpRulesAction(rules: {
 
   revalidateSettings();
   revalidateLogin();
-  revalidateAttendance();
-  revalidateRequests();
-}
-
-export async function updateMaxCorrectionDaysAction(days: number) {
-  await requireRole("SUPER_ADMIN");
-
-  const validDays = Math.max(0, Math.min(365, days));
-
-  await prisma.systemSetting.upsert({
-    where: { key: "max_correction_days" },
-    create: { key: "max_correction_days", value: String(validDays) },
-    update: { value: String(validDays) },
-  });
-
-  revalidateSettings();
   revalidateAttendance();
   revalidateRequests();
 }
