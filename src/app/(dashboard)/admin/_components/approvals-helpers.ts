@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import {
   ATTENDANCE_STATUS_LABEL,
   ATTENDANCE_STATUS_STYLE,
@@ -123,4 +126,11 @@ export function filterAndSortCorrections(list: CorrectionItem[], query: string, 
     if (aVal > bVal) return sortAsc ? 1 : -1;
     return 0;
   });
+}
+
+export function useTableSort(initialField: string, initialAsc = false) {
+  const [sort, setSort] = useState({ field: initialField, asc: initialAsc });
+  const toggle = (field: string) =>
+    setSort((prev) => ({ field, asc: prev.field === field ? !prev.asc : true }));
+  return [sort, toggle] as const;
 }

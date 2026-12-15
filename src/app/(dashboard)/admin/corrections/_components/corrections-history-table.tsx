@@ -8,7 +8,7 @@ import { TableCard } from "@/components/shared/card/table-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AttachmentViewer } from "@/components/widgets/attachment-viewer";
 import { formatDate } from "@/lib/calendar/dates";
-import { deleteCorrectionAction } from "../../corrections/actions";
+import { deleteCorrectionAction } from "../actions";
 import {
   type CorrectionItem,
   type CurrentApprover,
@@ -16,8 +16,8 @@ import {
   requestStatusLabel,
   statusColor,
   statusLabel,
-} from "./approvals-helpers";
-import { CorrectionDetailDialog, SortableHead } from "./approval-detail-dialogs";
+} from "../../_components/approvals-helpers";
+import { CorrectionDetailDialog, SortableHead } from "../../_components/approval-detail-dialogs";
 
 export function CorrectionsHistoryTable({
   items,

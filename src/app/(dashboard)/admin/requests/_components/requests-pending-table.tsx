@@ -15,8 +15,8 @@ import {
   getApprovalScope,
   requestTypeColor,
   requestTypeLabel,
-} from "./approvals-helpers";
-import { RequestDetailDialog, SortableHead } from "./approval-detail-dialogs";
+} from "../../_components/approvals-helpers";
+import { RequestDetailDialog, SortableHead } from "../../_components/approval-detail-dialogs";
 
 export function RequestsPendingTable({
   items,
