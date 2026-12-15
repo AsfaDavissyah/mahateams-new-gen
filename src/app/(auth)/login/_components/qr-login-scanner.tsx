@@ -12,6 +12,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { loginAndAttendWithQrAction, verifyQrUserAction } from "../actions";
+import { MissedCheckoutCorrectionDialog } from "@/components/widgets/missed-checkout-dialog";
+import type { MissedCheckoutPromptData } from "@/lib/attendance/missed-checkout";
 
 type CurrentUserProp = {
   name: string;
@@ -30,6 +32,8 @@ type ScannedUser = {
 
 type QrAttendanceResult = {
   success: boolean;
+  code?: "MISSED_CHECKOUT_REQUIRED";
+  missedRecord?: MissedCheckoutPromptData | null;
   error?: string;
   warning?: string;
   info?: string;
@@ -74,6 +78,8 @@ export function QrLoginScanner({
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState<string | null>(null);
   const [isSubmittingPin, setIsSubmittingPin] = useState(false);
+  const [missedCheckoutPrompt, setMissedCheckoutPrompt] = useState<MissedCheckoutPromptData | null>(null);
+  const lastCoordsRef = useRef<{ latitude: number; longitude: number } | null>(null);
 
   const defaultMsg = disabled
     ? disabledMessage
@@ -116,12 +122,25 @@ export function QrLoginScanner({
 
       try {
         const position = await getCurrentPosition();
+        lastCoordsRef.current = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        };
 
         const res = (await loginAndAttendWithQrAction(qrUid, pinToSubmit, {
           action,
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         })) as QrAttendanceResult;
+
+        if (!res.success && res.code === "MISSED_CHECKOUT_REQUIRED" && res.missedRecord) {
+          setIsPinModalOpen(false);
+          setIsSubmittingPin(false);
+          setLoading(false);
+          setPin("");
+          setMissedCheckoutPrompt(res.missedRecord);
+          return;
+        }
 
         if (res.success) {
           setIsPinModalOpen(false);
@@ -526,6 +545,29 @@ export function QrLoginScanner({
           </div>
         </DialogContent>
       </Dialog>
+
+      <MissedCheckoutCorrectionDialog
+        missedRecord={missedCheckoutPrompt}
+        autoCheckIn={
+          lastCoordsRef.current
+            ? {
+                action,
+                latitude: lastCoordsRef.current.latitude,
+                longitude: lastCoordsRef.current.longitude,
+              }
+            : null
+        }
+        onSuccess={(res) => {
+          if (res.nextMissedRecord) {
+            setMissedCheckoutPrompt(res.nextMissedRecord);
+            return;
+          }
+          setMissedCheckoutPrompt(null);
+          setMessage(res.message || res.info || "Correction submitted and check-in recorded.");
+          setStatusType(res.warning ? "error" : "success");
+          window.location.href = res.redirectUrl || "/member/mood";
+        }}
+      />
     </div>
   );
 }

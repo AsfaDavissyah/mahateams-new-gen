@@ -14,6 +14,8 @@ import {
 } from "@/lib/attendance/attendance-report";
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance/attendance-time";
 import { getDailySignals } from "@/lib/signals/daily-signals";
+import { serializeMissedCheckoutPrompt } from "@/lib/attendance/missed-checkout";
+import { findUnresolvedMissedCheckoutRecord } from "@/lib/attendance/missed-checkout-notify";
 import {
   getRawDailyTrend,
   getAdminPendingLists,
@@ -83,6 +85,7 @@ export async function getAdminDashboardData(
     attendancePolicy,
     monthlyAttendance,
     activeAnnouncements,
+    unresolvedMissedRecord,
   ] = await Promise.all([
     prisma.studio.findUnique({
       where: { id: defaultStudioId ?? "__none__" },
@@ -125,20 +128,8 @@ export async function getAdminDashboardData(
     getAdminMonthlySchedules(userId, monthStart, monthEnd),
     getActiveQrCredentialDetail(userId),
     prisma.attendanceRecord.findUnique({
-      where: {
-        userId_attendanceDate: {
-          userId,
-          attendanceDate: todayDate,
-        },
-      },
-      select: {
-        checkInAt: true,
-        checkOutAt: true,
-        status: true,
-        workMode: true,
-        wfhPlan: true,
-        wfhReport: true,
-      },
+      where: { userId_attendanceDate: { userId, attendanceDate: todayDate } },
+      select: { checkInAt: true, checkOutAt: true, status: true, workMode: true, wfhPlan: true, wfhReport: true },
     }),
     getTodayPersonalSchedule(userId, todayDate),
     getRawDailyTrend(studioFilter, trendStart),
@@ -158,6 +149,7 @@ export async function getAdminDashboardData(
     getAdminStudioPolicy(defaultStudioId),
     getAdminMonthlyAttendance(userId, monthStart, monthEnd),
     getActiveAnnouncements(defaultStudioId),
+    findUnresolvedMissedCheckoutRecord(userId, todayDate),
   ]);
 
   const dailyTrend = await buildDailyTrend(rawDailyTrend);
@@ -191,6 +183,9 @@ export async function getAdminDashboardData(
     calendarEvents: monthlyCalendar.calendarEvents,
     apiHolidays: monthlyCalendar.apiHolidays,
     attendancePolicy,
+    unresolvedMissedCheckout: todayRecord?.checkInAt
+      ? null
+      : serializeMissedCheckoutPrompt(unresolvedMissedRecord, attendancePolicy),
     monthlyAttendance,
     activeAnnouncements,
     monthLabel: formatMonthLabel(reportMonth),

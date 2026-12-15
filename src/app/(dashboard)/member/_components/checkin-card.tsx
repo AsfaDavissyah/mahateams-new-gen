@@ -4,8 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { WfhForm } from "@/app/(dashboard)/member/presensi/_components/wfh-form";
-import { WfoJournalForm } from "@/app/(dashboard)/member/presensi/_components/wfo-journal-form";
+import { WfhForm } from "./wfh-form";
+import { WfoJournalForm } from "./wfo-journal-form";
+import { MissedCheckoutDashboardPrompt } from "@/components/widgets/missed-checkout-dashboard-prompt";
+import type { MissedCheckoutPromptData } from "@/lib/attendance/missed-checkout";
 import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/signals/labels";
 import { cn } from "@/lib/infra/utils";
 
@@ -34,6 +36,7 @@ export function MemberCheckinCard({
   rulesWfoContent,
   rulesPlanContent,
   rulesReportContent,
+  unresolvedMissedCheckout = null,
 }: {
   todayRecord: TodayRecord;
   isWfhMode: boolean;
@@ -42,9 +45,12 @@ export function MemberCheckinCard({
   rulesWfoContent?: string;
   rulesPlanContent?: string;
   rulesReportContent?: string;
+  unresolvedMissedCheckout?: MissedCheckoutPromptData | null;
 }) {
+  const isCheckInBlocked = Boolean(!todayRecord?.checkInAt && unresolvedMissedCheckout);
   return (
     <Card className="shadow-none flex flex-col">
+      {isCheckInBlocked && <MissedCheckoutDashboardPrompt initialMissedRecord={unresolvedMissedCheckout} />}
       <div>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center justify-between text-zinc-900 dark:text-zinc-50">
@@ -127,7 +133,13 @@ export function MemberCheckinCard({
                 <Home className="size-3.5 text-emerald-600" />
                 WFH Attendance
               </h3>
-              <WfhForm hasCheckedIn={!!todayRecord?.checkInAt} hasCheckedOut={!!todayRecord?.checkOutAt} checkInPlan={todayRecord?.wfhPlan} rulesPlanContent={rulesPlanContent} rulesReportContent={rulesReportContent} />
+              {isCheckInBlocked ? (
+                <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+                  Submit your missed check-out correction to unlock today&apos;s WFH check-in.
+                </p>
+              ) : (
+                <WfhForm hasCheckedIn={!!todayRecord?.checkInAt} hasCheckedOut={!!todayRecord?.checkOutAt} checkInPlan={todayRecord?.wfhPlan} rulesPlanContent={rulesPlanContent} rulesReportContent={rulesReportContent} />
+              )}
             </div>
           </CardContent>
         )}
@@ -146,12 +158,17 @@ export function MemberCheckinCard({
       </div>
 
       <CardContent className="mt-auto pt-3 border-t border-zinc-150 dark:border-zinc-850 flex flex-wrap gap-2 justify-between">
-        <Link href="/member/presensi/riwayat" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex items-center gap-1 text-xs")}>
+        <Link href="/member/riwayat" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "flex items-center gap-1 text-xs")}>
           <History className="size-3.5" />
           History
         </Link>
         {!isWfhMode && (!todayRecord || !todayRecord.checkOutAt) && (
-          todayRecord?.checkInAt && !todayRecord?.wfhReport?.trim() ? (
+          isCheckInBlocked ? (
+            <span aria-disabled="true" className={cn(buttonVariants({ variant: "default", size: "sm" }), "flex cursor-not-allowed items-center gap-1 text-xs bg-amber-100 dark:bg-amber-950/40 text-amber-850 dark:text-amber-300 border border-amber-200 dark:border-amber-900")}>
+              <Camera className="size-3.5 text-amber-600" />
+              Resolve Missed Check-out First
+            </span>
+          ) : todayRecord?.checkInAt && !todayRecord?.wfhReport?.trim() ? (
             <span aria-disabled="true" title="Please fill and save your Today's WFO Journal before checking out." className={cn(buttonVariants({ variant: "default", size: "sm" }), "flex cursor-not-allowed items-center gap-1 text-xs bg-amber-100 dark:bg-amber-950/40 text-amber-850 dark:text-amber-300 border border-amber-200 dark:border-amber-900")}>
               <FileText className="size-3.5 text-amber-600" />
               Fill WFO Journal First

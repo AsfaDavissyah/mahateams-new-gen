@@ -27,6 +27,7 @@ import {
   getCorrectableRecords,
   getOwnedAttendanceRecord,
   getMemberCorrectionHistory,
+  type CorrectionCandidateRecord,
 } from "@/data/corrections";
 import { createCorrectionAction, cancelCorrectionAction } from "./actions";
 import { getJakartaDateKey } from "@/lib/attendance/attendance-time";
@@ -83,11 +84,7 @@ export default async function MemberCorrectionsPage({
   const minDate = new Date(todayMidnight.getTime() - maxCorrectionDays * 24 * 60 * 60 * 1000);
   const maxDate = todayMidnight;
 
-  let recentRecords: Array<{
-    id: string;
-    attendanceDate: Date;
-    status: string;
-  }> = [];
+  let recentRecords: CorrectionCandidateRecord[] = [];
 
   try {
     recentRecords = await getCorrectableRecords(currentUser.id, minDate, maxDate);
@@ -104,11 +101,7 @@ export default async function MemberCorrectionsPage({
   }
 
   // If recordId param is provided, fetch it
-  let preselectedRecord: {
-    id: string;
-    attendanceDate: Date;
-    status: string;
-  } | null = null;
+  let preselectedRecord: CorrectionCandidateRecord | null = null;
   if (recordIdParam) {
     preselectedRecord = recentRecords.find((r) => r.id === recordIdParam) ?? null;
     if (!preselectedRecord) {

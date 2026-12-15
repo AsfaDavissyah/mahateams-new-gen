@@ -15,7 +15,8 @@ import {
 } from "@/lib/attendance/attendance-time";
 import { formatMinutesAsClock, getCheckoutEligibility } from "@/lib/attendance/checkout-policy";
 import { prisma } from "@/lib/infra/prisma";
-import { findLatestMissedCheckoutRecord } from "@/lib/attendance/missed-checkout-notify";
+import { serializeMissedCheckoutPrompt, type MissedCheckoutPromptData } from "@/lib/attendance/missed-checkout";
+import { findUnresolvedMissedCheckoutRecord } from "@/lib/attendance/missed-checkout-notify";
 import { isExtraWorkday } from "@/lib/calendar/workday-balance";
 
 type QrUser = {
@@ -33,6 +34,8 @@ type QrAttendanceInput = {
 
 type QrAuthResult = {
   success: boolean;
+  code?: "MISSED_CHECKOUT_REQUIRED";
+  missedRecord?: MissedCheckoutPromptData | null;
   message?: string;
   warning?: string;
   info?: string;
@@ -56,15 +59,6 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
   return earthRadiusMeters * c;
-}
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Jakarta",
-  }).format(date);
 }
 
 export async function attendWithQrFlow(
@@ -103,7 +97,7 @@ export async function attendWithQrFlow(
   const dayOfWeek = getDayOfWeek(todayKey);
 
   // 2. Ambil data jadwal, aturan libur, pengajuan, dan status kehadiran hari ini
-  const [personalSchedule, weeklyRule, holiday, replacementWorkday, approvedRequest, existingRecord, policy, studio] = await Promise.all([
+  const [personalSchedule, weeklyRule, holiday, replacementWorkday, approvedRequest, existingRecord, policy, studio, unresolvedMissedRecord] = await Promise.all([
     prisma.personalWorkSchedule.findUnique({
       where: {
         userId_workDate: {
@@ -192,6 +186,7 @@ export async function attendWithQrFlow(
         radiusMeters: true,
       },
     }),
+    findUnresolvedMissedCheckoutRecord(user.id, attendanceDate),
   ]);
 
   if (!studio || studio.latitude === null || studio.longitude === null) {
@@ -262,6 +257,14 @@ export async function attendWithQrFlow(
 
   // E. Proses WFO Attendance
   if (!existingRecord) {
+    if (unresolvedMissedRecord) {
+      return completeQrAuthentication({
+        success: false,
+        code: "MISSED_CHECKOUT_REQUIRED",
+        missedRecord: serializeMissedCheckoutPrompt(unresolvedMissedRecord, policy),
+      });
+    }
+
     // Check-in WFO
     const scheduledMinutes = timeToMinutes(policy?.checkInTime, "08:00");
     const graceMinutes = policy?.graceMinutes ?? 10;
@@ -323,7 +326,6 @@ export async function attendWithQrFlow(
       },
     });
 
-    const missedRecord = await findLatestMissedCheckoutRecord(user.id, attendanceDate);
     const successMsg = status === "LATE"
       ? `WFO Check-in successful (${lateMinutes} mins late).`
       : "WFO Check-in successful (On Time).";
@@ -332,15 +334,8 @@ export async function attendWithQrFlow(
 
     return completeQrAuthentication({
       success: true,
-      ...(missedRecord
-        ? {
-            warning: `${successMsg} Reminder: You missed check-out on ${formatDate(missedRecord.attendanceDate)}. You can submit a correction later.`,
-            redirectUrl: `/member/mood?missedRecordId=${missedRecord.id}`,
-          }
-        : {
-            message: successMsg,
-            redirectUrl: "/member/mood",
-          }),
+      message: successMsg,
+      redirectUrl: "/member/mood",
     });
   } else {
     // Check-out WFO

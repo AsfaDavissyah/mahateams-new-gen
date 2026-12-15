@@ -1,5 +1,6 @@
 import type { AttendanceSummary } from "@/lib/attendance/attendance-report";
 import type { PersonalCalendarMonthData } from "@/lib/calendar/calendar";
+import type { MissedCheckoutPromptData } from "@/lib/attendance/missed-checkout";
 import { ATTENDANCE_STATUS_LABEL, ATTENDANCE_STATUS_STYLE } from "@/lib/signals/labels";
 
 export type AdminDashboardData = {
@@ -36,6 +37,7 @@ export type AdminDashboardData = {
   } | null;
   todaySchedule?: { workMode: string } | null;
   attendancePolicy?: { checkInTime: string; checkOutTime: string } | null;
+  unresolvedMissedCheckout?: MissedCheckoutPromptData | null;
   dailyTrend?: Array<{ date?: string; dateLabel: string; onTime?: number; late?: number; count: number }>;
   pendingRequestList?: Array<{
     id: string;

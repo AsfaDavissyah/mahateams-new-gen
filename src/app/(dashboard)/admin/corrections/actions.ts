@@ -213,9 +213,9 @@ async function reviewCorrectionCore(
           lateMinutes,
           extraWorkdayBalanceApplied: newExtraWorkdayApplied,
           absenceBalanceApplied: correction.newStatus === "ALPHA",
+          wfhReport: correction.wfhReport ?? record.wfhReport,
           ...(isWfh && {
             wfhPlan: correction.wfhPlan ?? record.wfhPlan,
-            wfhReport: correction.wfhReport ?? record.wfhReport,
             locationValidationStatus: "NOT_REQUIRED",
           }),
           updatedAt: reviewedAt,

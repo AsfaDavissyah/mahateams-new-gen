@@ -5,6 +5,7 @@ import { requireAnyRole } from "@/lib/auth/auth";
 import { prisma } from "@/lib/infra/prisma";
 import { revalidateAttendanceRiwayat, revalidateRequests } from "@/lib/infra/revalidate";
 import { getJakartaDateKey, timeToMinutes } from "@/lib/attendance/attendance-time";
+import { isMissedCheckout } from "@/lib/attendance/missed-checkout";
 import { getMaxCorrectionDays } from "@/lib/signals/default-help-rules";
 
 export async function createCorrectionAction(formData: FormData) {
@@ -106,7 +107,7 @@ export async function createCorrectionAction(formData: FormData) {
   const diffTime = todayMidnight.getTime() - recordDate.getTime();
   const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
-  if (diffDays < 0 || diffDays > maxCorrectionDays) {
+  if (diffDays < 0 || (diffDays > maxCorrectionDays && !isMissedCheckout(record))) {
     redirect("/member/corrections?error=out-of-range");
   }
 

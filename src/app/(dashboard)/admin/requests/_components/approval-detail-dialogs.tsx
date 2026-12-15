@@ -170,7 +170,9 @@ export function CorrectionDetailDialog({
           )}
           {corr.wfhReport && (
             <div>
-              <p className="text-xs font-semibold text-zinc-400">WFH Work Report</p>
+              <p className="text-xs font-semibold text-zinc-400">
+                {corr.newStatus === "WFH" ? "WFH Work Report" : "WFO Work Journal"}
+              </p>
               <p className="mt-1 whitespace-pre-wrap rounded-md bg-zinc-50 dark:bg-zinc-900/50 p-2.5 border border-zinc-100 dark:border-zinc-800 text-xs">{corr.wfhReport}</p>
             </div>
           )}

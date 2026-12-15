@@ -53,6 +53,7 @@ export async function AdminDashboardContent({
           todayRecord: data.todayRecord,
           todaySchedule: data.todaySchedule,
           attendancePolicy: data.attendancePolicy,
+          unresolvedMissedCheckout: data.unresolvedMissedCheckout,
           dailyTrend: data.dailyTrend,
           pendingRequestList: data.pendingRequestList,
           pendingCorrectionList: data.pendingCorrectionList,

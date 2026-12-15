@@ -102,11 +102,16 @@ export async function getHistoryCorrections(
   return attachUrls("correction", rows);
 }
 
-/** Attendance record minimal untuk form koreksi (dropdown tanggal). */
+/** Attendance record minimal untuk form koreksi (dropdown tanggal + prefill). */
 export type CorrectionCandidateRecord = {
   id: string;
   attendanceDate: Date;
   status: string;
+  workMode: string;
+  checkInAt: Date | null;
+  checkOutAt: Date | null;
+  wfhPlan: string | null;
+  wfhReport: string | null;
 };
 
 /** Policy jam kerja studio (check-in/check-out). */
@@ -118,6 +123,11 @@ export async function getActiveAttendancePolicy(studioId: string | null) {
     select: { checkInTime: true, checkOutTime: true },
   });
 }
+
+const CANDIDATE_SELECT = {
+  id: true, attendanceDate: true, status: true, workMode: true,
+  checkInAt: true, checkOutAt: true, wfhPlan: true, wfhReport: true,
+} as const;
 
 /** Record attendance dalam rentang waktu, untuk dropdown koreksi. */
 export async function getCorrectableRecords(
@@ -131,7 +141,7 @@ export async function getCorrectableRecords(
       attendanceDate: { gte: minDate, lte: maxDate },
     },
     orderBy: { attendanceDate: "desc" },
-    select: { id: true, attendanceDate: true, status: true },
+    select: CANDIDATE_SELECT,
   });
 }
 
@@ -142,7 +152,7 @@ export async function getOwnedAttendanceRecord(
 ): Promise<CorrectionCandidateRecord | null> {
   return prisma.attendanceRecord.findFirst({
     where: { id: recordId, userId },
-    select: { id: true, attendanceDate: true, status: true },
+    select: CANDIDATE_SELECT,
   });
 }
 

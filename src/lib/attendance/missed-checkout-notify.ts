@@ -5,8 +5,8 @@ import { prisma } from "@/lib/infra/prisma";
 
 export const MISSED_CHECKOUT_NOTIFICATION_TITLE = "Missed Check-out";
 
-/** Finds the latest past-day work record where the user checked in but did not check out. */
-export async function findLatestMissedCheckoutRecord(
+/** Finds the latest past-day work record where the user checked in, did not check out, and has no PENDING/APPROVED correction. */
+export async function findUnresolvedMissedCheckoutRecord(
   userId: string,
   beforeDate: Date,
 ) {
@@ -17,14 +17,28 @@ export async function findLatestMissedCheckoutRecord(
       checkOutAt: null,
       attendanceDate: { lt: beforeDate },
       status: { in: ["PRESENT", "ON_TIME", "LATE", "WFH"] },
+      corrections: {
+        none: {
+          status: { in: ["PENDING", "APPROVED"] },
+        },
+      },
     },
     orderBy: { attendanceDate: "desc" },
     select: {
       id: true,
       attendanceDate: true,
+      status: true,
+      workMode: true,
+      checkInAt: true,
+      wfhPlan: true,
+      wfhReport: true,
+      ownerStudioId: true,
+      locationStudioId: true,
     },
   });
 }
+
+export const findLatestMissedCheckoutRecord = findUnresolvedMissedCheckoutRecord;
 
 /**
  * Sends a single non-blocking "Missed Check-out" notification per user for today's

@@ -14,6 +14,8 @@ import {
 import { getJakartaDateKey, dateOnlyFromKey } from "@/lib/attendance/attendance-time";
 import { getDailySignals } from "@/lib/signals/daily-signals";
 import { getMemberMonthlyView } from "@/data/monthly-view";
+import { serializeMissedCheckoutPrompt } from "@/lib/attendance/missed-checkout";
+import { findUnresolvedMissedCheckoutRecord } from "@/lib/attendance/missed-checkout-notify";
 
 export { parseMonthKey };
 
@@ -79,6 +81,7 @@ export async function getMemberDashboardData(
     announcements,
     monthlyView,
     attendancePolicy,
+    unresolvedMissedRecord,
   ] = await Promise.all([
     prisma.attendanceRecord.groupBy({
       by: ["status"],
@@ -141,6 +144,7 @@ export async function getMemberDashboardData(
           },
         })
       : Promise.resolve(null),
+    findUnresolvedMissedCheckoutRecord(userId, todayDate),
   ]);
 
   return {
@@ -163,6 +167,9 @@ export async function getMemberDashboardData(
     calendarEvents: monthlyView.calendarEvents,
     apiHolidays: monthlyView.apiHolidays,
     attendancePolicy,
+    unresolvedMissedCheckout: todayRecord?.checkInAt
+      ? null
+      : serializeMissedCheckoutPrompt(unresolvedMissedRecord, attendancePolicy),
     monthLabel: formatMonthLabel(reportMonth),
     selectedMonth: month,
     dailySignals,

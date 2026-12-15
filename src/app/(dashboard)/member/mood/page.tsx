@@ -8,7 +8,7 @@ import { getTodayMoodRecord } from "@/data/attendance";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance/attendance-time";
 import { getDashboardPath, requireUser } from "@/lib/auth/auth";
 import { formatDate } from "@/lib/calendar/dates";
-import { findLatestMissedCheckoutRecord } from "@/lib/attendance/missed-checkout-notify";
+import { findUnresolvedMissedCheckoutRecord } from "@/lib/attendance/missed-checkout-notify";
 import { MoodClient } from "./mood-client";
 
 export default async function MemberMoodPage() {
@@ -23,7 +23,7 @@ export default async function MemberMoodPage() {
 
   const [todayRecord, missedRecord] = await Promise.all([
     getTodayMoodRecord(currentUser.id, todayDate),
-    findLatestMissedCheckoutRecord(currentUser.id, todayDate),
+    findUnresolvedMissedCheckoutRecord(currentUser.id, todayDate),
   ]);
 
   const dashboardPath = getDashboardPath(currentUser.role);

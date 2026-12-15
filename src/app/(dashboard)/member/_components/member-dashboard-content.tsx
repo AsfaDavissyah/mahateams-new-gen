@@ -67,6 +67,7 @@ export async function MemberDashboardContent({
             rulesWfoContent={helpRules.rules_wfo}
             rulesPlanContent={helpRules.rules_wfh_plan}
             rulesReportContent={helpRules.rules_wfh_report}
+            unresolvedMissedCheckout={data.unresolvedMissedCheckout}
           />
           <MemberAdminNotesCard notes={data.notes} />
         </div>

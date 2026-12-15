@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/calendar/dates";
+import { addMinutesToClock, formatJakartaHHmm, isMissedCheckout } from "@/lib/attendance/missed-checkout";
 import { CorrectionRecordPicker } from "./_components/correction-record-picker";
 import {
   CORRECTION_HELPER_TEXT,
@@ -22,6 +23,11 @@ type RecordItem = {
   id: string;
   attendanceDate: Date;
   status: string;
+  workMode?: string;
+  checkInAt?: Date | null;
+  checkOutAt?: Date | null;
+  wfhPlan?: string | null;
+  wfhReport?: string | null;
 };
 
 type Props = {
@@ -49,7 +55,15 @@ export function CorrectionFormClient({
   policyCheckInTime = "08:00",
   policyCheckOutTime = "16:00",
 }: Props) {
-  const [newStatus, setNewStatus] = useState("ON_TIME");
+  const isPreselectedMissedCheckout = Boolean(preselectedRecord && isMissedCheckout(preselectedRecord));
+  const initialStatus = isPreselectedMissedCheckout
+    ? preselectedRecord?.workMode === "WFH"
+      ? "WFH"
+      : preselectedRecord?.status === "LATE"
+        ? "LATE"
+        : "ON_TIME"
+    : "ON_TIME";
+  const [newStatus, setNewStatus] = useState(initialStatus);
   const [selectedRecordId, setSelectedRecordId] = useState(preselectedRecord?.id ?? "");
 
   const policyStartMinutes = parseTimeToMinutes(policyCheckInTime, 8 * 60);
@@ -59,8 +73,17 @@ export function CorrectionFormClient({
     scheduledDurationMinutes % 60 === 0 ? 0 : 1,
   );
 
-  const [proposedCheckInTime, setProposedCheckInTime] = useState(policyCheckInTime || "08:00");
-  const [proposedCheckOutTime, setProposedCheckOutTime] = useState(policyCheckOutTime || "16:00");
+  const prefilledInTime =
+    isPreselectedMissedCheckout && preselectedRecord?.checkInAt
+      ? formatJakartaHHmm(preselectedRecord.checkInAt)
+      : policyCheckInTime || "08:00";
+  const prefilledOutTime =
+    isPreselectedMissedCheckout && preselectedRecord?.checkInAt
+      ? addMinutesToClock(prefilledInTime, scheduledDurationMinutes)
+      : policyCheckOutTime || "16:00";
+
+  const [proposedCheckInTime, setProposedCheckInTime] = useState(prefilledInTime);
+  const [proposedCheckOutTime, setProposedCheckOutTime] = useState(prefilledOutTime);
 
   const isWfh = newStatus === "WFH";
   const isPhysical = newStatus === "ON_TIME" || newStatus === "LATE";

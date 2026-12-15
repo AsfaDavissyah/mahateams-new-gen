@@ -13,7 +13,7 @@ import { ActiveAnnouncementsClient } from "@/components/widgets/active-announcem
 import { PersonalWorkCalendarClient } from "@/components/widgets/personal-work-calendar-client";
 import { cn } from "@/lib/infra/utils";
 import type { PersonalCalendarMonthData } from "@/lib/calendar/calendar";
-import { createPersonalQrCredentialAction } from "@/app/(dashboard)/member/presensi/actions";
+import { createPersonalQrCredentialAction } from "@/app/(dashboard)/member/_actions/qr";
 import type { AdminDashboardData } from "./admin-dashboard-types";
 import { ApprovalsSummaryCard } from "./approvals-summary-card";
 import { PersonalTodayCard } from "./personal-today-card";
@@ -131,6 +131,7 @@ export function PersonalTab({
             rulesWfoContent={rulesWfoContent}
             rulesPlanContent={rulesPlanContent}
             rulesReportContent={rulesReportContent}
+            unresolvedMissedCheckout={data.unresolvedMissedCheckout}
           />
         </div>
         <PersonalWorkCalendarClient initialData={initialCalendarData} initialMonthKey={data.selectedMonth.monthKey} />
