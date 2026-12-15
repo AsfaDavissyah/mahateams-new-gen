@@ -14,7 +14,6 @@ export function revalidateDashboard(role: AppRole, userId?: string) {
 
 export function revalidatePersonalAttendance(role: AppRole, userId?: string) {
   revalidateDashboard(role, userId);
-  revalidatePath("/member/presensi");
   revalidateAttendanceRiwayat();
   expireTag(userId ? CACHE_TAGS.userSession(userId) : CACHE_TAGS.userSessions);
 }
@@ -52,8 +51,7 @@ export function revalidateSuperAdmin() {
 
 export function revalidateAttendance(userId?: string) {
   revalidatePath("/member");
-  revalidatePath("/member/presensi");
-  revalidatePath("/member/presensi/riwayat");
+  revalidatePath("/member/riwayat");
   revalidatePath("/member/team");
   revalidatePath("/member/mood");
   revalidatePath("/laporan-presensi");
@@ -63,7 +61,7 @@ export function revalidateAttendance(userId?: string) {
 }
 
 export function revalidateAttendanceRiwayat() {
-  revalidatePath("/member/presensi/riwayat");
+  revalidatePath("/member/riwayat");
   revalidatePath("/laporan-presensi");
 }
 

@@ -90,7 +90,7 @@ Route yang **tidak** dimatch middleware (`/settings`, `/piket`, `/calendar`, `/n
 | `/` | `requireUser()` → redirect ke dashboard sesuai role |
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | publik (`/register` redirect ke `/login`) |
 | `/member` | `requireRole("MEMBER")` |
-| `/member/presensi`, `/member/presensi/riwayat`, `/member/requests`, `/member/corrections`, `/member/schedules` | `requireAnyRole(["ADMIN", "MEMBER"])` |
+| `/member/riwayat`, `/member/requests`, `/member/corrections`, `/member/schedules` | `requireAnyRole(["ADMIN", "MEMBER"])` |
 | `/member/mood`, `/member/team`, `/member/payslips` | `requireUser()` |
 | `/member/laporan-wfh` | `getCurrentUser()` + redirect `/login` |
 | `/admin` | `requireRole("ADMIN")` |
@@ -161,7 +161,7 @@ Kalau schema berubah, cukup satu laptop menjalankan `db:push` ke Neon.
 
 Semua perhitungan waktu memakai **zona Asia/Jakarta** lewat `src/lib/attendance-time.ts` (`getJakartaDateKey`, `getJakartaMinutes`). Jangan pakai `getHours()` / `getDate()` mentah.
 
-### WFO (`src/app/member/presensi/actions.ts` → `submitWfoAttendanceAction`)
+### WFO (`src/app/(auth)/login/_actions/qr-attend.ts` → `submitWfoAttendanceAction`)
 
 Urutan validasi:
 

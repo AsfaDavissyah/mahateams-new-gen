@@ -24,7 +24,6 @@ const BREADCRUMB_MAP: Record<string, string> = {
   corrections: "Attendance Corrections",
   "audit-logs": "Audit Trail",
   settings: "Settings",
-  presensi: "Attendance",
   riwayat: "History",
   "laporan-wfh": "Work Journal",
 };

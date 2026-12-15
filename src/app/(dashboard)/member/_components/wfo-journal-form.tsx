@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Send, FileText, CheckCircle2, AlertCircle } from "lucide-react";
 import { SubmitButton } from "@/components/shared/form/submit-button";
-import { saveWfoJournalAction } from "../actions";
+import { saveWfoJournalAction } from "../_actions/journal";
 import { toast } from "sonner";
 
 type Props = {

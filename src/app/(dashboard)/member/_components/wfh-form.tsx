@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Send, FileText, ChevronRight } from "lucide-react";
 import { SubmitButton } from "@/components/shared/form/submit-button";
-import { submitWfhAttendanceAction } from "../actions";
+import { submitWfhAttendanceAction } from "../_actions/wfh";
 import {
   Dialog,
   DialogContent,

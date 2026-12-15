@@ -3,7 +3,7 @@ import { Brush, FileText, QrCode, ShieldCheck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SubmitButton } from "@/components/shared/form/submit-button";
-import { createPersonalQrCredentialAction } from "@/app/(dashboard)/member/presensi/actions";
+import { createPersonalQrCredentialAction } from "../_actions/qr";
 import { cn } from "@/lib/infra/utils";
 
 export function MemberAdminNotesCard({ notes }: { notes?: string | null }) {
