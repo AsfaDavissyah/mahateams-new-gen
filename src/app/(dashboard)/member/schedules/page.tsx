@@ -1,6 +1,5 @@
 import { CalendarClock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireUser } from "@/lib/auth/auth";
 import {
   getMonthlyPersonalSchedules,
@@ -9,10 +8,9 @@ import {
 import { getMonthRange } from "@/lib/attendance/attendance-report";
 import { dateOnlyFromKey, getJakartaDateKey } from "@/lib/attendance/attendance-time";
 import { SectionCard } from "@/components/shared/card/section-card";
-import { TableCard } from "@/components/shared/card/table-card";
-import { EmptyState } from "@/components/shared/feedback/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { formatDate as formatUtcDate } from "@/lib/calendar/dates";
+import { PersonalSchedulesList } from "./_components/personal-schedules-list";
 
 function formatDate(date: Date) {
   return formatUtcDate(date, true);
@@ -33,6 +31,14 @@ export default async function MemberSchedulesPage() {
     getTodayPersonalSchedule(currentUser.id, today),
   ]);
 
+  const scheduleRows = personalSchedules.map((schedule) => ({
+    id: schedule.id,
+    dateLabel: formatDate(schedule.workDate),
+    workMode: schedule.workMode,
+    studioName: schedule.studio?.name ?? currentUser.defaultStudio?.name ?? "-",
+    note: schedule.note?.replace("WFH diatur oleh Super Admin", "WFH set by Super Admin") ?? "-",
+  }));
+
   return (
     <>
       <PageHeader badge="Personal Schedule" title="My Schedule" description="Personal WFO/WFH work schedule configured by Super Admin." />
@@ -46,40 +52,7 @@ export default async function MemberSchedulesPage() {
             ) : null}
           </SectionCard>
 
-        <TableCard title="Custom Schedules This Month" description="List of personal schedules overriding default settings.">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Mode</TableHead>
-                  <TableHead>Studio</TableHead>
-                  <TableHead>Notes</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {personalSchedules.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={4} className="p-0">
-                      <EmptyState title="No custom personal schedules for this month." />
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  personalSchedules.map((schedule) => (
-                    <TableRow key={schedule.id}>
-                      <TableCell>{formatDate(schedule.workDate)}</TableCell>
-                      <TableCell>
-                        <Badge variant={schedule.workMode === "WFH" ? "secondary" : "outline"}>
-                          {schedule.workMode}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{schedule.studio?.name ?? currentUser.defaultStudio?.name ?? "-"}</TableCell>
-                      <TableCell>{schedule.note?.replace("WFH diatur oleh Super Admin", "WFH set by Super Admin") ?? "-"}</TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableCard>
+        <PersonalSchedulesList items={scheduleRows} />
       </div>
     </>
   );
