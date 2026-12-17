@@ -71,7 +71,7 @@ export function ScheduleToolbar(props: Props) {
         )}
 
         <Popover open={userComboboxOpen} onOpenChange={setUserComboboxOpen}>
-          <PopoverTrigger render={<button type="button" className="flex items-center justify-between gap-2 h-9 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-bold text-zinc-900 dark:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors shadow-2xs cursor-pointer min-w-[200px]" />}>
+          <PopoverTrigger render={<button type="button" className="flex items-center justify-between gap-2 h-9 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-bold text-zinc-900 dark:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors shadow-2xs cursor-pointer w-full sm:w-auto sm:min-w-[200px]" />}>
             <div className="flex items-center gap-2 truncate">
               <div className="size-5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-bold flex items-center justify-center text-[10px] shrink-0">
                 {selectedUser?.name.charAt(0).toUpperCase() ?? "U"}
@@ -109,8 +109,8 @@ export function ScheduleToolbar(props: Props) {
         </Popover>
       </div>
 
-      <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xs">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div className="flex items-center justify-between sm:justify-start gap-1.5 bg-white dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xs">
           <Button variant="ghost" size="icon-sm" disabled={isPending} onClick={() => onSwitchMonth(prevMonthKey)} className="size-8 rounded-lg cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800" title="Previous Month">
             <ChevronLeft className="size-4" />
           </Button>
