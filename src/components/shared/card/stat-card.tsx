@@ -40,13 +40,13 @@ export function StatCard({
 
   const body = (
     <Card className={cn("shadow-none p-0 gap-0", className)}>
-      <CardContent className="flex items-center justify-between gap-3 px-4 py-4">
+      <CardContent className="flex items-center justify-between gap-2 sm:gap-3 px-3 py-3 sm:px-4 sm:py-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground flex items-center gap-2 truncate">
-            {Icon && <Icon className="size-4 shrink-0" />}
-            {label}
+          <p className="text-[11px] sm:text-xs font-medium text-muted-foreground flex items-center gap-1.5 sm:gap-2">
+            {Icon && <Icon className="size-3.5 sm:size-4 shrink-0" />}
+            <span className="truncate">{label}</span>
           </p>
-          <p className={cn("mt-1 text-2xl font-bold tracking-tight", valueColor)}>
+          <p className={cn("mt-1 text-xl sm:text-2xl font-bold tracking-tight tabular-nums", valueColor)}>
             {value}
           </p>
           {hint && (
