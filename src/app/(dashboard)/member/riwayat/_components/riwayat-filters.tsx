@@ -50,7 +50,7 @@ export function RiwayatFilters(props: Props) {
   return (
     <>
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 bg-white dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xs">
+        <div className="flex items-center justify-between md:justify-start gap-1.5 bg-white dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xs">
           <Button variant="ghost" size="icon-sm" disabled={isPending} onClick={() => onSwitchMonth(prevMonthKey)} className="size-8 rounded-lg cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800" title="Previous Month">
             <ChevronLeft className="size-4" />
           </Button>
@@ -100,18 +100,18 @@ export function RiwayatFilters(props: Props) {
           </Button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between md:justify-end gap-2">
           <div className="flex items-center bg-zinc-100 dark:bg-zinc-800/80 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-700/60">
-            <button type="button" onClick={() => onViewModeChange("table")} className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer", viewMode === "table" ? "bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 shadow-xs" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200")}>
+            <button type="button" onClick={() => onViewModeChange("table")} className={cn("flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer", viewMode === "table" ? "bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 shadow-xs" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200")}>
               <Table2 className="size-3.5" />
               <span>Table</span>
             </button>
-            <button type="button" onClick={() => onViewModeChange("calendar")} className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer", viewMode === "calendar" ? "bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 shadow-xs" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200")}>
+            <button type="button" onClick={() => onViewModeChange("calendar")} className={cn("flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer", viewMode === "calendar" ? "bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 shadow-xs" : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200")}>
               <CalendarDays className="size-3.5" />
               <span>Calendar</span>
             </button>
           </div>
-          <Button variant="outline" size="sm" onClick={onPrint} className="h-8 px-2.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer shadow-none">
+          <Button variant="outline" size="sm" onClick={onPrint} className="min-h-9 h-9 px-3 text-xs font-semibold text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer shadow-none">
             <Printer className="size-3.5 mr-1.5" />
             <span>Print</span>
           </Button>
