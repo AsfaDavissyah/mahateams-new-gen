@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { BarChart3, Briefcase, Calendar, CheckCircle2 } from "lucide-react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { RangePicker } from "@/components/shared/filters/range-picker";
@@ -22,6 +23,7 @@ export function DetailStatsRecap({
   onScopeChange: (scope: "MONTH" | "ALL") => void;
   onRangeChange: (range: { from: string; to: string }) => void;
 }) {
+  const [selectedBarKey, setSelectedBarKey] = useState<string | null>(null);
   const segments = [
     { key: "onTime", label: "On Time", count: detailStats.onTime, barCls: "bg-emerald-500 hover:bg-emerald-400", dotCls: "bg-emerald-500", textCls: "text-emerald-600 dark:text-emerald-400" },
     { key: "late", label: "Late", count: detailStats.late, barCls: "bg-orange-500 hover:bg-orange-400", dotCls: "bg-orange-500", textCls: "text-orange-600 dark:text-orange-400" },
@@ -36,21 +38,23 @@ export function DetailStatsRecap({
     ...segments,
   ];
 
+  const selectedSegment = segments.find((s) => s.key === selectedBarKey && s.count > 0);
+
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/60 dark:bg-zinc-900/40 p-4 space-y-4 shadow-xs">
-      <div className="flex items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 whitespace-nowrap truncate">
+    <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/60 dark:bg-zinc-900/40 p-3 sm:p-4 space-y-4 shadow-xs min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3 min-w-0">
+        <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5 min-w-0">
           <BarChart3 className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
           Recap Statistic Attendance
         </h4>
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-0.5 shadow-xs">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-1 sm:flex-initial items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-0.5 shadow-xs">
             {(["MONTH", "ALL"] as const).map((sc) => (
               <button
                 key={sc}
                 type="button"
                 onClick={() => onScopeChange(sc)}
-                className={`h-7 px-2.5 text-xs font-semibold rounded-md transition-all duration-150 cursor-pointer ${
+                className={`flex-1 sm:flex-initial h-8 sm:h-7 px-2.5 text-xs font-semibold rounded-md transition-all duration-150 cursor-pointer ${
                   detailScope === sc
                     ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-xs border border-zinc-200/50 dark:border-zinc-700"
                     : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
@@ -66,38 +70,38 @@ export function DetailStatsRecap({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
         <div className="rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 p-3 flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Total Attendance</p>
-            <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 mt-0.5">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate">Total Attendance</p>
+            <p className="text-xl sm:text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50 mt-0.5">
               {detailStats.total} <span className="text-xs font-normal text-zinc-400 dark:text-zinc-500">days</span>
             </p>
           </div>
-          <div className="flex size-9 items-center justify-center rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400"><Calendar className="size-4" /></div>
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400"><Calendar className="size-4" /></div>
         </div>
         <div className="rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 p-3 flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Workday Balance</p>
-            <p className="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-0.5">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate">Workday Balance</p>
+            <p className="text-lg sm:text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50 mt-0.5">
               {typeof record.user.workDayBalance === "number" ? (record.user.workDayBalance > 0 ? `+${record.user.workDayBalance} Days` : `${record.user.workDayBalance} Days`) : "0 Days"}
             </p>
           </div>
-          <div className="flex size-9 items-center justify-center rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="size-4" /></div>
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="size-4" /></div>
         </div>
         <div className="rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 p-3 flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Annual Leave Balance</p>
-            <p className="text-2xl font-bold text-sky-600 dark:text-sky-400 mt-0.5">{record.user.memberStatus === "TEAM" ? `${record.user.annualLeaveBalance ?? 12} Days` : "-"}</p>
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate">Annual Leave Balance</p>
+            <p className="text-xl sm:text-2xl font-bold tabular-nums text-sky-600 dark:text-sky-400 mt-0.5">{record.user.memberStatus === "TEAM" ? `${record.user.annualLeaveBalance ?? 12} Days` : "-"}</p>
           </div>
-          <div className="flex size-9 items-center justify-center rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400"><Briefcase className="size-4" /></div>
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400"><Briefcase className="size-4" /></div>
         </div>
       </div>
 
       <div className="space-y-2 pt-1">
-        <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
           <span className="font-semibold text-zinc-700 dark:text-zinc-300">Attendance Status Ratio</span>
-          <span>{detailStats.total} Total Records</span>
+          <span className="tabular-nums shrink-0">{detailStats.total} Total Records</span>
         </div>
         <div className="h-7 w-full rounded-full bg-zinc-100 dark:bg-zinc-950 p-1 border border-zinc-200 dark:border-zinc-800/90 flex overflow-hidden shadow-inner gap-0.5">
           {detailStats.total === 0 ? (
@@ -108,7 +112,15 @@ export function DetailStatsRecap({
             segments.filter((s) => s.count > 0).map((seg) => (
               <HoverCard key={seg.key}>
                 <HoverCardTrigger
-                  render={<div style={{ width: `${(seg.count / detailStats.total) * 100}%` }} className={`h-full ${seg.barCls} transition-all duration-200 first:rounded-l-full last:rounded-r-full relative cursor-pointer`} />}
+                  render={
+                    <button
+                      type="button"
+                      aria-label={`${seg.label}: ${seg.count} days (${((seg.count / detailStats.total) * 100).toFixed(1)}%)`}
+                      onClick={() => setSelectedBarKey((prev) => (prev === seg.key ? null : seg.key))}
+                      style={{ width: `${(seg.count / detailStats.total) * 100}%` }}
+                      className={`h-full ${seg.barCls} transition-all duration-200 first:rounded-l-full last:rounded-r-full relative cursor-pointer ${selectedBarKey === seg.key ? "ring-2 ring-zinc-900 dark:ring-white ring-offset-1" : ""}`}
+                    />
+                  }
                 />
                 <HoverCardContent side="top" align="center" className="w-auto px-3 py-1.5 text-xs font-sans">
                   <span className={`font-semibold ${seg.textCls}`}>{seg.label}:</span> {seg.count} days ({((seg.count / detailStats.total) * 100).toFixed(1)}%)
@@ -117,6 +129,13 @@ export function DetailStatsRecap({
             ))
           )}
         </div>
+        {selectedSegment && detailStats.total > 0 && (
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 py-1 text-xs tabular-nums">
+            <span className={`size-2 rounded-full ${selectedSegment.dotCls}`} />
+            <span className={`font-semibold ${selectedSegment.textCls}`}>{selectedSegment.label}:</span>
+            <span>{selectedSegment.count} days ({((selectedSegment.count / detailStats.total) * 100).toFixed(1)}%)</span>
+          </div>
+        )}
       </div>
 
       <div className="pt-1 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">

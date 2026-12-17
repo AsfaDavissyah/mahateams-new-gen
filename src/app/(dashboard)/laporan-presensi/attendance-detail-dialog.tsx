@@ -84,7 +84,7 @@ export function AttendanceDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 sm:max-w-3xl font-sans">
+      <DialogContent className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-3xl max-h-[90dvh] overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 font-sans">
         <DialogHeader className="border-b border-zinc-100 dark:border-zinc-800/80 pb-3">
           <DialogTitle className="text-lg font-bold flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
             <User className="size-5 text-indigo-600 dark:text-indigo-400" />
@@ -95,23 +95,23 @@ export function AttendanceDetailDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-6 py-2 text-sm">
-          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-900/60 p-5 shadow-sm dark:shadow-lg">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-4">
-                <div className={`flex size-16 shrink-0 items-center justify-center rounded-2xl border-2 shadow-inner text-3xl select-none ${mood.bgColor} ${mood.borderColor}`} title={mood.label}>
+        <div className="grid gap-4 sm:gap-6 py-2 text-sm min-w-0">
+          <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-900/60 p-3 sm:p-4 shadow-sm dark:shadow-lg min-w-0">
+            <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between min-w-0">
+              <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+                <div className={`flex size-12 sm:size-16 shrink-0 items-center justify-center rounded-2xl border-2 shadow-inner text-2xl sm:text-3xl select-none ${mood.bgColor} ${mood.borderColor}`} title={mood.label}>
                   {mood.emoji}
                 </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2.5">
-                    <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">{record.user.name}</h3>
+                <div className="space-y-1 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 min-w-0">
+                    <h3 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-50 break-words">{record.user.name}</h3>
                     <Badge variant="outline" className="border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-[11px] text-zinc-500 dark:text-zinc-400 font-normal">
                       Mood: {mood.label}
                     </Badge>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-650 dark:text-zinc-400">
-                    <span className="inline-flex items-center gap-1"><Mail className="size-3.5 text-zinc-400 dark:text-zinc-500" /> {record.user.email}</span>
-                    <span className="inline-flex items-center gap-1"><Building className="size-3.5 text-zinc-400 dark:text-zinc-500" /> Home: {record.user.defaultStudio?.name || record.ownerStudio.name}</span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-650 dark:text-zinc-400 min-w-0">
+                    <span className="inline-flex items-center gap-1 min-w-0 break-all"><Mail className="size-3.5 shrink-0 text-zinc-400 dark:text-zinc-500" /> {record.user.email}</span>
+                    <span className="inline-flex items-center gap-1 min-w-0"><Building className="size-3.5 shrink-0 text-zinc-400 dark:text-zinc-500" /> Home: {record.user.defaultStudio?.name || record.ownerStudio.name}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <Badge className="border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10px] font-semibold uppercase">{record.user.role}</Badge>
