@@ -29,7 +29,7 @@ export function RiwayatTable({
   onSelectRecord: (record: AttendanceRecordItem) => void;
 }) {
   return (
-    <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-950 shadow-xs overflow-hidden">
+    <div className="rounded-xl border border-zinc-200/60 dark:border-zinc-800/60 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader className="bg-zinc-50/70 dark:bg-zinc-900/50">

@@ -1,37 +1,19 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import {
+  CALENDAR_EVENT_COLORS,
+  CALENDAR_STATUS_TOKENS,
+  getCalendarStatusToken,
+  WORK_MODE_TOKENS,
+} from "@/lib/calendar/calendar-tokens";
 import { cn } from "@/lib/infra/utils";
 
-export const SCHEDULE_EVENT_COLORS: Record<string, string> = {
-  NATIONAL_HOLIDAY: "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200/60 dark:border-rose-900/60",
-  COMPANY_LEAVE: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200/60 dark:border-amber-900/60",
-  REGULAR_OFF_DAY: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 border-zinc-200/60 dark:border-zinc-700/60",
-  REPLACEMENT_WORKDAY: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-900/60",
-  STUDIO_EVENT: "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border-blue-200/60 dark:border-blue-900/60",
-};
+export const SCHEDULE_EVENT_COLORS = CALENDAR_EVENT_COLORS;
 
-export const ATTENDANCE_BADGE_CLASSES: Record<string, string> = {
-  PRESENT: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  ON_TIME: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
-  LATE: "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200 dark:border-amber-900",
-  WFH: "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border-blue-200 dark:border-blue-900",
-  ALPHA: "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border-rose-200 dark:border-rose-900",
-  SICK: "bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300 border-violet-200 dark:border-violet-900",
-  LEAVE: "bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 border-sky-200 dark:border-sky-900",
-};
-
-const ATTENDANCE_LABELS: Record<string, string> = {
-  PRESENT: "On Time",
-  ON_TIME: "On Time",
-  LATE: "Late",
-  WFH: "WFH",
-  ALPHA: "Alpha",
-  SICK: "Sick",
-  LEAVE: "Leave",
-  PERMISSION: "Permit",
-  DISPENSATION: "Disp.",
-};
+export const ATTENDANCE_BADGE_CLASSES: Record<string, string> = Object.fromEntries(
+  Object.entries(CALENDAR_STATUS_TOKENS).map(([k, v]) => [k, v.badgeClass]),
+);
 
 export function getMobileScheduleBadge(opts: {
   isRealHoliday: boolean;
@@ -40,31 +22,20 @@ export function getMobileScheduleBadge(opts: {
   attendance?: { status: string; workMode: string };
 }) {
   if (opts.isRealHoliday) {
-    return { dot: "bg-rose-500", label: "Holiday", pill: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300" };
+    const t = CALENDAR_STATUS_TOKENS.HOLIDAY;
+    return { dot: t.dotClass, label: t.label, pill: t.pillClass };
   }
   if (opts.attendance) {
-    const st = opts.attendance.status;
-    const dot =
-      st === "LATE" ? "bg-amber-500"
-      : st === "ALPHA" ? "bg-rose-500"
-      : st === "WFH" ? "bg-blue-500"
-      : st === "SICK" ? "bg-violet-500"
-      : st === "LEAVE" ? "bg-sky-500"
-      : "bg-emerald-500";
-    const pill =
-      st === "LATE" ? "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
-      : st === "ALPHA" ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-      : st === "WFH" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
-      : st === "SICK" ? "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
-      : st === "LEAVE" ? "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
-      : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300";
-    return { dot, label: ATTENDANCE_LABELS[st] ?? st, pill };
+    const t = getCalendarStatusToken(opts.attendance.status);
+    return { dot: t.dotClass, label: t.label, pill: t.pillClass };
   }
   if (opts.isWfh) {
-    return { dot: "bg-blue-500", label: "WFH", pill: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300" };
+    const t = WORK_MODE_TOKENS.WFH;
+    return { dot: t.dotClass, label: t.label, pill: t.pillClass };
   }
   if (!opts.isStudioOffDay) {
-    return { dot: "bg-zinc-400 dark:bg-zinc-500", label: "WFO", pill: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300" };
+    const t = WORK_MODE_TOKENS.WFO;
+    return { dot: t.dotClass, label: t.label, pill: t.pillClass };
   }
   return null;
 }
@@ -135,7 +106,7 @@ export function ScheduleDayDetailCard({
             {isOptionalDay && <Badge variant="outline" className="text-[10px] text-sky-600 border-sky-200">Optional</Badge>}
             {attendance && (
               <Badge variant="outline" className={cn("text-[10px] font-semibold", ATTENDANCE_BADGE_CLASSES[attendance.status] ?? "")}>
-                {ATTENDANCE_LABELS[attendance.status] ?? attendance.status}
+                {getCalendarStatusToken(attendance.status).label}
               </Badge>
             )}
           </div>

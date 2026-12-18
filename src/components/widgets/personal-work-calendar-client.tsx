@@ -13,16 +13,24 @@ import { LoadingSpinner } from "@/components/shared/feedback/loading-spinner";
 import { cn } from "@/lib/infra/utils";
 import { dateOnly, formatDateKey, type PersonalCalendarMonthData } from "@/lib/calendar/calendar";
 import { fetchPersonalWorkCalendarMonthAction } from "@/app/(dashboard)/member/_actions/calendar-actions";
-import { ATTENDANCE_STATUS_STYLE } from "@/lib/signals/labels";
+import { CalendarDayCell } from "@/components/shared/calendar/calendar-day-cell";
+import { CalendarGridFrame } from "@/components/shared/calendar/calendar-grid-frame";
+import {
+  CALENDAR_EVENT_COLORS,
+  CALENDAR_STATUS_TOKENS,
+  getCalendarStatusToken,
+  WORK_MODE_TOKENS,
+} from "@/lib/calendar/calendar-tokens";
+import {
+  getPersonalCalendarMobileBadge,
+  PersonalCalendarDayDetail,
+  PersonalCalendarLegend,
+} from "./personal-calendar-day-detail";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
-
-const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-const STATUS_COLOR_MAP = ATTENDANCE_STATUS_STYLE;
 
 type Props = {
   initialData: PersonalCalendarMonthData;
@@ -40,6 +48,7 @@ export function PersonalWorkCalendarClient({
     [initialData.monthKey]: initialData,
   });
   const [isPending, startTransition] = useTransition();
+  const [selectedDateKey, setSelectedDateKey] = useState("");
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerYear, setPickerYear] = useState(() => {
@@ -189,6 +198,21 @@ export function PersonalWorkCalendarClient({
     return result;
   }, [currentData.leadingBlankDays, currentData.days.length]);
 
+  const activeMobileKey = currentData.days.some((d) => d.dateKey === selectedDateKey)
+    ? selectedDateKey
+    : (currentData.days.find((d) => d.dateKey === todayKey)?.dateKey ?? currentData.days[0]?.dateKey ?? "");
+
+  const activeDay = currentData.days.find((d) => d.dateKey === activeMobileKey);
+  const activeDaySchedule = activeDay ? scheduleByDate.get(activeDay.dateKey) : undefined;
+  const activeDayAttendance = activeDay ? attendanceByDate.get(activeDay.dateKey) : undefined;
+  const activeDayHolidays = activeDay ? (holidaysMap.get(activeDay.dateKey) ?? []) : [];
+  const activeDayDow = activeDay ? new Date(`${activeDay.dateKey}T00:00:00.000Z`).getUTCDay() : -1;
+  const activeDayIsStudioOffDay = activeDayDow >= 0 && currentData.weeklyOffDays.includes(activeDayDow);
+  const activeDayIsOptional = activeDayDow >= 0 && currentData.weeklyOptionalDays.includes(activeDayDow);
+  const activeDayIsRealHoliday =
+    activeDayHolidays.some((h) => h.type === "NATIONAL_HOLIDAY" || h.type === "COMPANY_LEAVE" || h.type === "REGULAR_OFF_DAY") &&
+    !activeDayHolidays.some((h) => h.type === "REPLACEMENT_WORKDAY");
+
   return (
     <Card id="kalender-kerja" className={cn("shadow-none border border-zinc-200 dark:border-zinc-800", className)}>
       <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-150 dark:border-zinc-800 pb-3">
@@ -283,32 +307,34 @@ export function PersonalWorkCalendarClient({
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4">
-        <div className={cn("w-full overflow-x-auto pb-1 scrollbar-thin transition-opacity duration-150", isPending && "opacity-60")}>
-          <div className="min-w-[620px] sm:min-w-0 grid grid-cols-7 overflow-hidden rounded-md border border-zinc-250 dark:border-zinc-800 bg-white dark:bg-zinc-950 font-sans">
-            {DAY_LABELS.map((label) => (
-              <div
-                key={label}
-                className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 py-2 text-center text-xs font-semibold text-zinc-650 dark:text-zinc-400"
-              >
-                {label}
-              </div>
-            ))}
-
-            {/* Previous Month Trailing Days (Muted) */}
-            {prevMonthDays.map((dayNum, index) => (
-              <div
-                key={`prev-day-${index}`}
-                className="min-h-16 sm:min-h-20 border-b border-r border-zinc-150 dark:border-zinc-800 p-1 sm:p-1.5 flex flex-col justify-between bg-zinc-50/50 dark:bg-zinc-900/30 select-none pointer-events-none"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-zinc-400/80 dark:text-zinc-600">
-                    {dayNum}
-                  </span>
-                </div>
-              </div>
-            ))}
-
+      <CardContent className="pt-4 p-2.5 sm:p-5">
+        <div className={cn("w-full transition-opacity duration-150", isPending && "opacity-60")}>
+          <CalendarGridFrame
+            bare
+            optionalDayIndices={currentData.weeklyOptionalDays}
+            leadingBlanks={prevMonthDays}
+            trailingBlanks={nextMonthDays}
+            footerSlot={
+              <>
+                <PersonalCalendarLegend />
+                {activeDay && (
+                  <PersonalCalendarDayDetail
+                    dateKey={activeDay.dateKey}
+                    isToday={activeDay.dateKey === todayKey}
+                    isRealHoliday={activeDayIsRealHoliday}
+                    isStudioOffDay={activeDayIsStudioOffDay}
+                    isOptionalDay={activeDayIsOptional}
+                    isWfh={activeDaySchedule?.workMode === "WFH"}
+                    isPicket={picketDaysSet.has(activeDay.dateKey)}
+                    attendanceStatus={activeDayAttendance?.status}
+                    isManualCorrection={activeDayAttendance?.isManualCorrection}
+                    note={activeDaySchedule?.note}
+                    holidays={activeDayHolidays}
+                  />
+                )}
+              </>
+            }
+          >
             {currentData.days.map((day) => {
               const schedule = scheduleByDate.get(day.dateKey);
               const attendanceRecord = attendanceByDate.get(day.dateKey);
@@ -316,121 +342,74 @@ export function PersonalWorkCalendarClient({
               const isToday = day.dateKey === todayKey;
               const isPicket = picketDaysSet.has(day.dateKey);
               const dayHolidays = holidaysMap.get(day.dateKey) ?? [];
-
-              const hasHoliday = dayHolidays.some(
-                (h) =>
-                  h.type === "NATIONAL_HOLIDAY" ||
-                  h.type === "COMPANY_LEAVE" ||
-                  h.type === "REGULAR_OFF_DAY"
-              );
+              const hasHoliday = dayHolidays.some((h) => h.type === "NATIONAL_HOLIDAY" || h.type === "COMPANY_LEAVE" || h.type === "REGULAR_OFF_DAY");
+              const isRealHoliday = hasHoliday && !dayHolidays.some((h) => h.type === "REPLACEMENT_WORKDAY");
               const hasReplacement = dayHolidays.some((h) => h.type === "REPLACEMENT_WORKDAY");
-              const isRealHoliday = hasHoliday && !hasReplacement;
+              const dayOfWeek = new Date(`${day.dateKey}T00:00:00.000Z`).getUTCDay();
+              const isStudioOffDay = currentData.weeklyOffDays.includes(dayOfWeek);
+              const isOptionalDay = currentData.weeklyOptionalDays.includes(dayOfWeek);
+              const mobileBadge = getPersonalCalendarMobileBadge({ isRealHoliday, isStudioOffDay, isWfh, attendanceStatus: attendanceRecord?.status });
+              const statusToken = attendanceRecord ? getCalendarStatusToken(attendanceRecord.status) : null;
+              const tone = isRealHoliday || isStudioOffDay ? "off" : isOptionalDay ? "optional" : isWfh ? "wfh" : "default";
+
+              const desktopHeaderRight = (
+                <div className="flex items-center gap-1 flex-wrap justify-end">
+                  {isPicket && (
+                    <span className="rounded bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900 px-1 py-0.2 text-[8px] font-bold">
+                      🧹
+                    </span>
+                  )}
+                  {isRealHoliday ? (
+                    <span className={cn("rounded px-1.5 py-0.2 text-[9px] font-bold uppercase border", CALENDAR_STATUS_TOKENS.HOLIDAY.badgeClass)}>Holiday</span>
+                  ) : statusToken ? (
+                    <div className="flex flex-col items-end gap-0.5">
+                      <span className={cn("rounded px-1.5 py-0.2 text-[9px] font-bold uppercase border", statusToken.badgeClass)}>{statusToken.label}</span>
+                      {attendanceRecord?.isManualCorrection && (
+                        <span className="text-[7px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-1 py-0.2 rounded border border-blue-100 dark:border-blue-900/50">Corrected</span>
+                      )}
+                    </div>
+                  ) : isWfh ? (
+                    <span className={cn("rounded px-1.5 py-0.2 text-[9px] font-bold uppercase border", WORK_MODE_TOKENS.WFH.badgeClass)}>WFH</span>
+                  ) : !isStudioOffDay ? (
+                    <span className={cn("rounded px-1.5 py-0.2 text-[9px] font-bold uppercase border", WORK_MODE_TOKENS.WFO.badgeClass)}>WFO</span>
+                  ) : null}
+                </div>
+              );
 
               return (
-                <div
+                <CalendarDayCell
                   key={day.dateKey}
-                  className={cn(
-                    "min-h-16 sm:min-h-20 border-b border-r border-zinc-150 dark:border-zinc-800 p-1 sm:p-1.5 flex flex-col justify-between bg-white dark:bg-zinc-950 transition-colors",
-                    isToday && "bg-zinc-50 dark:bg-zinc-900/50"
-                  )}
+                  dayNumber={day.dayNumber}
+                  tone={tone}
+                  isToday={isToday}
+                  isSelectedMobile={day.dateKey === activeMobileKey}
+                  mobileBreakpoint="md"
+                  mobileBadge={mobileBadge}
+                  mobileTopRight={isPicket ? <span className="text-[8px] leading-none" title="Picket">🧹</span> : null}
+                  onSelect={() => setSelectedDateKey(day.dateKey)}
+                  desktopHeaderRight={desktopHeaderRight}
                 >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={cn(
-                        "text-xs font-semibold",
-                        isToday
-                          ? "flex size-5 items-center justify-center rounded-full bg-zinc-950 dark:bg-zinc-100 text-[10px] text-white dark:text-zinc-950 font-bold"
-                          : "text-zinc-700 dark:text-zinc-300"
-                      )}
-                    >
-                      {day.dayNumber}
-                    </span>
-
-                    <div className="flex items-center gap-1 flex-wrap justify-end">
-                      {isPicket && (
-                        <span className="rounded bg-amber-100 dark:bg-amber-950/40 text-amber-850 dark:text-amber-300 border border-amber-200 dark:border-amber-900 px-1 py-0.5 text-[8px] font-bold">
-                          🧹
-                        </span>
-                      )}
-
-                      {isRealHoliday ? (
-                        <span className="rounded px-1 py-0.5 text-[8px] font-semibold border bg-rose-100 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-900">
-                          Holiday
-                        </span>
-                      ) : attendanceRecord ? (
-                        <div className="flex flex-col items-end gap-0.5">
-                          <span
-                            className={cn(
-                              "rounded px-1 py-0.5 text-[8px] font-semibold border uppercase",
-                              STATUS_COLOR_MAP[attendanceRecord.status] || "bg-zinc-100 text-zinc-700 border-zinc-200"
-                            )}
-                          >
-                            {attendanceRecord.status === "PRESENT" ? "Present" : attendanceRecord.status}
-                          </span>
-                          {attendanceRecord.isManualCorrection && (
-                            <span className="text-[7px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 px-1 py-0.2 rounded border border-blue-100 dark:border-blue-900/50">
-                              Corrected
-                            </span>
-                          )}
-                        </div>
-                      ) : isWfh ? (
-                        <span className="rounded px-1 py-0.5 text-[8px] font-semibold border bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-900">
-                          WFH
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-
                   <div className="mt-1 flex flex-col gap-1">
+                    {isOptionalDay && !isRealHoliday && (
+                      <span className="text-[8px] font-semibold text-sky-600 dark:text-sky-400 leading-tight">Optional</span>
+                    )}
                     {dayHolidays.map((h, hIdx) => (
-                      <div
-                        key={hIdx}
-                        className={cn(
-                          "rounded px-1.5 py-0.5 text-[8px] font-bold border truncate max-w-full select-none text-left leading-tight",
-                          h.type === "NATIONAL_HOLIDAY"
-                            ? "bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900"
-                            : h.type === "COMPANY_LEAVE"
-                            ? "bg-orange-50 dark:bg-orange-950/20 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-900"
-                            : "bg-zinc-100 dark:bg-zinc-800 text-zinc-650 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
-                        )}
-                        title={h.title}
-                      >
+                      <div key={hIdx} className={cn("rounded px-1.5 py-0.5 text-[9px] font-bold border truncate max-w-full select-none text-left leading-tight", CALENDAR_EVENT_COLORS[h.type] ?? "bg-zinc-100 text-zinc-600 border-zinc-200")} title={h.title}>
                         {h.title}
                       </div>
                     ))}
-
                     {isRealHoliday ? (
-                      <p className="truncate text-[8px] text-zinc-400 font-medium">
-                        Holiday
-                      </p>
+                      <p className="truncate text-[9px] text-zinc-400 font-medium">Holiday</p>
                     ) : schedule?.note ? (
-                      <p className="truncate text-[8px] text-zinc-400 font-medium" title={schedule.note}>
-                        {schedule.note}
-                      </p>
+                      <p className="truncate text-[9px] text-zinc-400 font-medium" title={schedule.note}>{schedule.note}</p>
                     ) : hasReplacement ? (
-                      <p className="truncate text-[8px] text-zinc-500 font-semibold" title="Replacement Workday">
-                        Replacement Day
-                      </p>
+                      <p className="truncate text-[9px] text-zinc-500 font-semibold" title="Replacement Workday">Replacement Day</p>
                     ) : null}
                   </div>
-                </div>
+                </CalendarDayCell>
               );
             })}
-
-            {/* Next Month Leading Days (Muted) */}
-            {nextMonthDays.map((dayNum, index) => (
-              <div
-                key={`next-day-${index}`}
-                className="min-h-16 sm:min-h-20 border-b border-r border-zinc-150 dark:border-zinc-800 p-1 sm:p-1.5 flex flex-col justify-between bg-zinc-50/50 dark:bg-zinc-900/30 select-none pointer-events-none"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-zinc-400/80 dark:text-zinc-600">
-                    {dayNum}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+          </CalendarGridFrame>
         </div>
       </CardContent>
     </Card>
