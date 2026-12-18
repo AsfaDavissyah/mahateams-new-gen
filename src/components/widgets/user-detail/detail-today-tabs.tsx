@@ -27,16 +27,16 @@ export function DetailTodayTabs({
         Today&apos;s Info Status & Logs
       </h4>
       <Tabs defaultValue="summary" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 h-auto bg-zinc-100 dark:bg-zinc-900 p-1 rounded-lg">
-          <TabsTrigger value="summary" className="min-h-10 py-2 text-[11px] sm:text-xs font-semibold cursor-pointer">
+        <TabsList className="grid w-full grid-cols-3 h-auto group-data-horizontal/tabs:h-auto bg-zinc-100 dark:bg-zinc-900 p-1 rounded-lg">
+          <TabsTrigger value="summary" className="h-auto min-h-9 py-1.5 text-[11px] sm:text-xs font-semibold cursor-pointer">
             <span className="sm:hidden">Summary</span>
             <span className="hidden sm:inline">Summary &amp; Journal</span>
           </TabsTrigger>
-          <TabsTrigger value="location" className="min-h-10 py-2 text-[11px] sm:text-xs font-semibold cursor-pointer">
+          <TabsTrigger value="location" className="h-auto min-h-9 py-1.5 text-[11px] sm:text-xs font-semibold cursor-pointer">
             <span className="sm:hidden">Location</span>
             <span className="hidden sm:inline">Location &amp; Geofence</span>
           </TabsTrigger>
-          <TabsTrigger value="logs" className="min-h-10 py-2 text-[11px] sm:text-xs font-semibold cursor-pointer">
+          <TabsTrigger value="logs" className="h-auto min-h-9 py-1.5 text-[11px] sm:text-xs font-semibold cursor-pointer">
             <span className="sm:hidden">Audit</span>
             <span className="hidden sm:inline">Audit Logs</span>
           </TabsTrigger>

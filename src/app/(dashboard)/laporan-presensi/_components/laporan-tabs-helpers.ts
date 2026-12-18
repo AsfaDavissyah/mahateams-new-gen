@@ -1,4 +1,4 @@
-import type { DetailRecord } from "../attendance-detail-dialog";
+import type { DetailRecord } from "@/components/widgets/user-detail/user-detail-dialog";
 
 export function defaultFromKey() {
   const now = new Date();

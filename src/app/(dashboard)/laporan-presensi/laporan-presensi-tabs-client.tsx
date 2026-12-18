@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FileText, Home, Search, X } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AttendanceDetailDialog, type DetailRecord } from "./attendance-detail-dialog";
+import { AttendanceDetailDialog, type DetailRecord } from "@/components/widgets/user-detail/user-detail-dialog";
 import {
   buildEnrichedDetailRecord,
   defaultFromKey,

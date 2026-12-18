@@ -1,4 +1,4 @@
-import type { DetailRecord } from "@/app/(dashboard)/laporan-presensi/attendance-detail-dialog";
+import type { DetailRecord } from "@/components/widgets/user-detail/user-detail-dialog";
 
 export type UserWithRelations = {
   id: string;

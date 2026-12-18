@@ -7,7 +7,7 @@ import { TableCard } from "@/components/shared/card/table-card";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { formatDate } from "@/lib/calendar/dates";
 import { getMood } from "@/lib/signals/moods";
-import type { DetailRecord } from "../attendance-detail-dialog";
+import type { DetailRecord } from "@/components/widgets/user-detail/user-detail-dialog";
 import { LaporanPaginationFooter } from "./laporan-pagination-footer";
 
 type Props = {

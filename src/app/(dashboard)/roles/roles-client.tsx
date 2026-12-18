@@ -5,7 +5,7 @@ import { UserCog } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionCard } from "@/components/shared/card/section-card";
-import { AttendanceDetailDialog, type DetailRecord } from "@/app/(dashboard)/laporan-presensi/attendance-detail-dialog";
+import { AttendanceDetailDialog, type DetailRecord } from "@/components/widgets/user-detail/user-detail-dialog";
 import { createUserAction, updateUserAction, resetUserPinAction } from "./actions";
 import {
   buildDetailRecordForDialog,

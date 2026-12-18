@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { getMood } from "@/lib/signals/moods";
 import { formatDate } from "@/lib/calendar/dates";
 import { isMissedCheckout, MISSED_CHECKOUT_HINT, MISSED_CHECKOUT_LABEL } from "@/lib/attendance/missed-checkout";
-import type { DetailRecord } from "./attendance-detail-dialog";
+import type { DetailRecord } from "@/components/widgets/user-detail/user-detail-dialog";
 
 type Props = {
   records: DetailRecord[];

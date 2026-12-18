@@ -11,10 +11,10 @@ import {
   type DetailRecord,
   computeDetailStats,
   getDetailDateString,
-} from "./_components/detail-dialog-helpers";
-import { DetailTodayTabs } from "./_components/detail-today-tabs";
-import { DetailStatsRecap } from "./_components/detail-stats-recap";
-import { DetailTimeline } from "./_components/detail-timeline";
+} from "./detail-dialog-helpers";
+import { DetailTodayTabs } from "./detail-today-tabs";
+import { DetailStatsRecap } from "./detail-stats-recap";
+import { DetailTimeline } from "./detail-timeline";
 
 export type { DetailRecord };
 
@@ -84,8 +84,8 @@ export function AttendanceDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-3xl max-h-[90dvh] overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 font-sans">
-        <DialogHeader className="border-b border-zinc-100 dark:border-zinc-800/80 pb-3">
+      <DialogContent className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden p-0 gap-0 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 font-sans">
+        <DialogHeader className="shrink-0 border-b border-zinc-100 dark:border-zinc-800/80 px-4 py-3.5 sm:px-6 sm:py-4 bg-white dark:bg-zinc-950">
           <DialogTitle className="text-lg font-bold flex items-center gap-2 text-zinc-900 dark:text-zinc-50">
             <User className="size-5 text-indigo-600 dark:text-indigo-400" />
             User & Attendance Details
@@ -95,7 +95,8 @@ export function AttendanceDetailDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4 sm:gap-6 py-2 text-sm min-w-0">
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-6 sm:py-5">
+          <div className="grid gap-4 sm:gap-6 text-sm min-w-0">
           <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-900/60 p-3 sm:p-4 shadow-sm dark:shadow-lg min-w-0">
             <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between min-w-0">
               <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
@@ -151,9 +152,10 @@ export function AttendanceDetailDialog({
             statusColor={statusColor}
             statusLabel={statusLabel}
           />
+          </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-end border-t border-zinc-200 dark:border-zinc-800/80 pt-4">
+        <div className="shrink-0 flex items-center justify-end border-t border-zinc-200 dark:border-zinc-800/80 px-4 py-3 sm:px-6 sm:py-4 bg-white dark:bg-zinc-950">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="h-9 px-5 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-50 rounded-xl transition-colors cursor-pointer">
             Close
           </Button>

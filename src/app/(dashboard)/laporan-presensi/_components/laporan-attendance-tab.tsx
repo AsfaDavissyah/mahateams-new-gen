@@ -7,7 +7,7 @@ import { TableCard } from "@/components/shared/card/table-card";
 import { RangePicker } from "@/components/shared/filters/range-picker";
 import { ATTENDANCE_STATUS_LABEL } from "@/lib/attendance/attendance-report";
 import { AttendanceTableBodyClient } from "../attendance-table-body-client";
-import type { DetailRecord } from "../attendance-detail-dialog";
+import type { DetailRecord } from "@/components/widgets/user-detail/user-detail-dialog";
 import { LaporanPaginationFooter } from "./laporan-pagination-footer";
 
 const SORT_COLUMNS = [
