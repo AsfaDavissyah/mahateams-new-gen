@@ -17,6 +17,7 @@ import { createPersonalQrCredentialAction } from "@/app/(dashboard)/member/_acti
 import type { AdminDashboardData } from "./admin-dashboard-types";
 import { ApprovalsSummaryCard } from "./approvals-summary-card";
 import { PersonalTodayCard } from "./personal-today-card";
+import { StudioCheckInRankCard } from "./studio-checkin-rank-card";
 
 export function PersonalTab({
   data,
@@ -121,8 +122,8 @@ export function PersonalTab({
         ))}
       </section>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_2fr]">
-        <div className="space-y-6">
+      <div className="grid items-stretch gap-6 lg:grid-cols-[1fr_2fr]">
+        <div className="flex flex-col gap-6 min-h-0 lg:h-full">
           <PersonalTodayCard
             todayRecord={data.todayRecord}
             isWfhMode={isWfhMode}
@@ -133,8 +134,16 @@ export function PersonalTab({
             rulesReportContent={rulesReportContent}
             unresolvedMissedCheckout={data.unresolvedMissedCheckout}
           />
+          <StudioCheckInRankCard
+            studioName={data.studio?.name}
+            records={data.recentAttendance}
+          />
         </div>
-        <PersonalWorkCalendarClient initialData={initialCalendarData} initialMonthKey={data.selectedMonth.monthKey} />
+        <PersonalWorkCalendarClient
+          className="h-full"
+          initialData={initialCalendarData}
+          initialMonthKey={data.selectedMonth.monthKey}
+        />
       </div>
     </div>
   );
