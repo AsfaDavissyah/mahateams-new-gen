@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
+import Link from "next/link";
 import {
   Avatar,
   AvatarFallback,
@@ -30,7 +31,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ChevronsUpDown, Settings, LogOut, ShieldCheck, MapPin, Smile } from "lucide-react";
+import { ChevronsUpDown, Settings, LogOut, ShieldCheck, MapPin, Smile, User } from "lucide-react";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import { getMood, MOODS } from "@/lib/signals/moods";
 import { updateMoodAction } from "@/app/(dashboard)/settings/actions";
@@ -135,13 +136,17 @@ export function NavUser({ user }: { user: SidebarUser }) {
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
+                <DropdownMenuItem render={<Link href="/profile" />}>
+                  <User className="size-4" />
+                  <span>My Profile</span>
+                </DropdownMenuItem>
                 {user.role !== "SUPER_ADMIN" && (
                   <DropdownMenuItem onClick={() => setMoodOpen(true)}>
                     <Smile className="size-4 text-blue-600 dark:text-blue-400" />
                     <span>Set Daily Mood</span>
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onClick={() => { window.location.href = "/settings"; }}>
+                <DropdownMenuItem render={<Link href="/settings" />}>
                   <Settings className="size-4" />
                   <span>Settings</span>
                 </DropdownMenuItem>

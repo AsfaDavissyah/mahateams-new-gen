@@ -6,6 +6,7 @@ export const PROTECTED_PREFIXES = [
   "/schedules",
   "/laporan-presensi",
   "/settings",
+  "/profile",
   "/calendar",
   "/piket",
   "/notifications",
