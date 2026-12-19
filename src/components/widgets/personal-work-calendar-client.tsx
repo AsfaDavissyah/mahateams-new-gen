@@ -37,6 +37,7 @@ type Props = {
   initialMonthKey?: string;
   className?: string;
   onMonthChange?: (monthKey: string) => void;
+  onAttendanceSelect?: (dateKey: string) => void;
 };
 
 export function PersonalWorkCalendarClient({
@@ -44,6 +45,7 @@ export function PersonalWorkCalendarClient({
   initialMonthKey,
   className,
   onMonthChange,
+  onAttendanceSelect,
 }: Props) {
   const [activeMonthKey, setActiveMonthKey] = useState(initialMonthKey || initialData.monthKey);
   const [cache, setCache] = useState<Record<string, PersonalCalendarMonthData>>({
@@ -324,6 +326,11 @@ export function PersonalWorkCalendarClient({
                     isManualCorrection={activeDayAttendance?.isManualCorrection}
                     note={activeDaySchedule?.note}
                     holidays={activeDayHolidays}
+                    onViewDetail={
+                      activeDayAttendance && onAttendanceSelect
+                        ? () => onAttendanceSelect(activeDay.dateKey)
+                        : undefined
+                    }
                   />
                 )}
               </>
@@ -381,6 +388,11 @@ export function PersonalWorkCalendarClient({
                   mobileBadge={mobileBadge}
                   mobileTopRight={isPicket ? <span className="text-[8px] leading-none" title="Picket">🧹</span> : null}
                   onSelect={() => setSelectedDateKey(day.dateKey)}
+                  onDesktopSelect={
+                    attendanceRecord && onAttendanceSelect
+                      ? () => onAttendanceSelect(day.dateKey)
+                      : undefined
+                  }
                   desktopHeaderRight={desktopHeaderRight}
                 >
                   <div className="mt-1 flex flex-col gap-1">
