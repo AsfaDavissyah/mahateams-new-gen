@@ -8,12 +8,8 @@ import { isBirthdayToday } from "@/lib/attendance/attendance-time";
 import { requireUser } from "@/lib/auth/auth";
 import { MemberDashboardContent } from "./_components/member-dashboard-content";
 
-export default async function MemberDashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ month?: string }>;
-}) {
-  const [currentUser, params] = await Promise.all([requireUser(), searchParams]);
+export default async function MemberDashboardPage() {
+  const currentUser = await requireUser();
   const isBirthday = isBirthdayToday(currentUser.birthDate);
 
   return (
@@ -55,7 +51,6 @@ export default async function MemberDashboardPage({
           userId={currentUser.id}
           userRole={currentUser.role}
           defaultStudioId={currentUser.defaultStudioId}
-          monthParam={params.month}
         />
       </Suspense>
     </>

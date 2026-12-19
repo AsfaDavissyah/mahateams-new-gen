@@ -1,6 +1,8 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   CALENDAR_EVENT_COLORS,
   CALENDAR_STATUS_TOKENS,
@@ -65,6 +67,7 @@ export function PersonalCalendarDayDetail({
   isManualCorrection,
   note,
   holidays,
+  onViewDetail,
 }: {
   dateKey: string;
   isToday: boolean;
@@ -77,6 +80,7 @@ export function PersonalCalendarDayDetail({
   isManualCorrection?: boolean;
   note?: string | null;
   holidays: { title: string; type: string }[];
+  onViewDetail?: () => void;
 }) {
   const modeToken = isWfh ? WORK_MODE_TOKENS.WFH : WORK_MODE_TOKENS.WFO;
   const statusToken = attendanceStatus ? getCalendarStatusToken(attendanceStatus) : null;
@@ -120,6 +124,18 @@ export function PersonalCalendarDayDetail({
         </div>
       )}
       {note && <p className="text-xs text-zinc-600 dark:text-zinc-400 break-words">{note}</p>}
+      {attendanceStatus && onViewDetail && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onViewDetail}
+          className="w-full min-h-9 text-xs font-semibold justify-between cursor-pointer"
+        >
+          <span>View Attendance Details</span>
+          <ArrowUpRight className="size-3.5" />
+        </Button>
+      )}
     </div>
   );
 }

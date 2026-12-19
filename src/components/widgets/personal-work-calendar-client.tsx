@@ -36,12 +36,14 @@ type Props = {
   initialData: PersonalCalendarMonthData;
   initialMonthKey?: string;
   className?: string;
+  onMonthChange?: (monthKey: string) => void;
 };
 
 export function PersonalWorkCalendarClient({
   initialData,
   initialMonthKey,
   className,
+  onMonthChange,
 }: Props) {
   const [activeMonthKey, setActiveMonthKey] = useState(initialMonthKey || initialData.monthKey);
   const [cache, setCache] = useState<Record<string, PersonalCalendarMonthData>>({
@@ -116,17 +118,9 @@ export function PersonalWorkCalendarClient({
     return map;
   }, [currentData.calendarEvents, currentData.apiHolidays, currentData.days]);
 
-  const syncUrlMonth = (targetMonthKey: string) => {
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.searchParams.set("month", targetMonthKey);
-      window.history.replaceState(null, "", url.toString());
-    }
-  };
-
   const loadMonthData = async (targetMonthKey: string) => {
     setActiveMonthKey(targetMonthKey);
-    syncUrlMonth(targetMonthKey);
+    onMonthChange?.(targetMonthKey);
 
     const [y] = targetMonthKey.split("-").map(Number);
     setPickerYear(y);

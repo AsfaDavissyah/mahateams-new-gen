@@ -1,7 +1,9 @@
 "use server";
 
-import { requireUser } from "@/lib/auth/auth";
+import { getPersonalAttendanceRecordByDate } from "@/data/attendance-history";
 import { getPersonalWorkCalendarMonthData } from "@/data/calendar";
+import { getProfileMonthlySummary } from "@/data/profile";
+import { requireUser } from "@/lib/auth/auth";
 import type { PersonalCalendarMonthData } from "@/lib/calendar/calendar";
 
 export async function fetchPersonalWorkCalendarMonthAction({
@@ -13,6 +15,24 @@ export async function fetchPersonalWorkCalendarMonthAction({
   return getPersonalWorkCalendarMonthData(
     currentUser.id,
     currentUser.defaultStudioId,
-    monthKey
+    monthKey,
   );
+}
+
+export async function fetchPersonalMonthlySummaryAction({
+  monthKey,
+}: {
+  monthKey: string;
+}) {
+  const currentUser = await requireUser();
+  return getProfileMonthlySummary(currentUser.id, monthKey);
+}
+
+export async function fetchPersonalAttendanceDetailByDateAction({
+  dateKey,
+}: {
+  dateKey: string;
+}) {
+  const currentUser = await requireUser();
+  return getPersonalAttendanceRecordByDate(currentUser.id, dateKey);
 }

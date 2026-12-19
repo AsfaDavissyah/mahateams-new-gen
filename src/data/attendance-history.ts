@@ -1,5 +1,6 @@
 import "server-only";
 
+import { dateOnlyFromKey } from "@/lib/attendance/attendance-time";
 import { prisma } from "@/lib/infra/prisma";
 
 export type PersonalAttendanceRecord = {
@@ -133,4 +134,18 @@ export async function getPersonalAttendanceHistory(
     records,
     stats: computePersonalAttendanceStats(records),
   };
+}
+
+/** Detail satu record presensi personal berdasarkan tanggal "YYYY-MM-DD". */
+export async function getPersonalAttendanceRecordByDate(userId: string, dateKey: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
+  return prisma.attendanceRecord.findUnique({
+    where: {
+      userId_attendanceDate: {
+        userId,
+        attendanceDate: dateOnlyFromKey(dateKey),
+      },
+    },
+    select: PERSONAL_SELECT,
+  });
 }

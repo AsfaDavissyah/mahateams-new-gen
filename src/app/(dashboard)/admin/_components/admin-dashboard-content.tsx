@@ -8,7 +8,6 @@ type Props = {
   userId: string;
   userRole: "SUPER_ADMIN" | "ADMIN" | "MEMBER";
   defaultStudioId: string | null;
-  monthParam?: string;
   tabParam?: string;
 };
 
@@ -17,12 +16,11 @@ export async function AdminDashboardContent({
   userId,
   userRole,
   defaultStudioId,
-  monthParam,
   tabParam,
 }: Props) {
-  const month = parseMonthKey(monthParam);
+  const month = parseMonthKey(undefined);
   const [data, helpRules, initialCalendarData] = await Promise.all([
-    getAdminDashboardData(userId, defaultStudioId, monthParam),
+    getAdminDashboardData(userId, defaultStudioId),
     getHelpRules(defaultStudioId),
     getPersonalWorkCalendarMonthData(userId, defaultStudioId, month.monthKey),
   ]);

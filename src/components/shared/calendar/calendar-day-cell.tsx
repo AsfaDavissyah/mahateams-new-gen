@@ -23,6 +23,7 @@ export function CalendarDayCell({
   mobileBadge,
   mobileTopRight,
   onSelect,
+  onDesktopSelect,
   disabled = false,
   ariaLabel,
   desktopHeaderRight,
@@ -37,6 +38,7 @@ export function CalendarDayCell({
   mobileBadge?: { dotClass: string; pillClass: string; label: string } | null;
   mobileTopRight?: ReactNode;
   onSelect?: () => void;
+  onDesktopSelect?: () => void;
   disabled?: boolean;
   ariaLabel?: string;
   desktopHeaderRight?: ReactNode;
@@ -67,6 +69,8 @@ export function CalendarDayCell({
       )}
     </>
   );
+
+  const desktopClick = onDesktopSelect ?? (onSelect && !disabled && mobileBreakpoint === "sm" ? onSelect : undefined);
 
   return (
     <div
@@ -100,8 +104,8 @@ export function CalendarDayCell({
       )}
 
       <div
-        onClick={onSelect && !disabled && mobileBreakpoint === "sm" ? onSelect : undefined}
-        className={cn(desktopOnlyClass, "flex-col justify-between h-full w-full", onSelect && !disabled && mobileBreakpoint === "sm" && "cursor-pointer")}
+        onClick={desktopClick}
+        className={cn(desktopOnlyClass, "flex-col justify-between h-full w-full", desktopClick && "cursor-pointer")}
       >
         <div className="flex items-start justify-between gap-1">
           <span className={dayNumberClass}>{dayNumber}</span>

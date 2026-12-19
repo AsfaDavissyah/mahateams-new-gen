@@ -11,7 +11,7 @@ import { AdminDashboardContent } from "./_components/admin-dashboard-content";
 export default async function AdminDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; tab?: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
   const [currentUser, params] = await Promise.all([requireUser(), searchParams]);
   const isBirthday = isBirthdayToday(currentUser.birthDate);
@@ -55,7 +55,6 @@ export default async function AdminDashboardPage({
           userId={currentUser.id}
           userRole={currentUser.role}
           defaultStudioId={currentUser.defaultStudioId}
-          monthParam={params.month}
           tabParam={params.tab}
         />
       </Suspense>
